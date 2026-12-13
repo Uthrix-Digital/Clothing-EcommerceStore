@@ -41,7 +41,7 @@ const AuthCard = ({
       </div>
       <div className='relative hidden min-h-[520px] bg-brand-teal-soft md:block'>
         <Image
-          src='/images/home/photo-2.jpg'
+          src='/images/home/sign-in-up.jpg'
           alt=''
           fill
           sizes='448px'
