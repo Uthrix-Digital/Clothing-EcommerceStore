@@ -350,7 +350,7 @@ export default function PurchaseReceiptEmail({
                 </Link>{' '}
                 · {siteConfig.contact.phone}
                 <br />
-                Please mention your order number <strong>{ref}</strong>.
+                Please mention your order number on reference details. <strong>{ref}</strong>.
               </Text>
               <Text className='m-0 mt-4 text-xs text-gray-400'>
                 © {new Date().getFullYear()} {siteConfig.name}.{' '}
