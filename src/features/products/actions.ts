@@ -4,6 +4,7 @@ import { prisma } from '@/lib/db/prisma';
 import { formatError } from '@/lib/utils';
 import { revalidatePath, updateTag } from 'next/cache';
 import { CATEGORIES_CACHE_TAG } from '@/features/categories/constants';
+import { AGE_RANGES_CACHE_TAG } from '@/features/age-ranges/constants';
 import { after } from 'next/server';
 import { notifyIndexNow } from '@/lib/indexnow';
 import {
@@ -37,8 +38,9 @@ export async function uploadProductImage(formData: FormData) {
 // llms.txt) refresh too, and IndexNow tells Bing and others after the
 // response is sent, so the admin never waits on it.
 function revalidateProductPages(...slugs: string[]) {
-  // Which categories the store lists depends on their products
+  // Which categories and age ranges the store lists depends on their products
   updateTag(CATEGORIES_CACHE_TAG);
+  updateTag(AGE_RANGES_CACHE_TAG);
   revalidatePath('/admin/products');
   revalidatePath('/');
   revalidatePath('/search');
@@ -48,6 +50,35 @@ function revalidateProductPages(...slugs: string[]) {
   const productPaths = [...new Set(slugs)].map((slug) => `/product/${slug}`);
   for (const path of productPaths) revalidatePath(path);
   after(() => notifyIndexNow(['/', '/search', ...productPaths]));
+}
+
+// The product's subcategory must sit in its category, and its age ranges
+// must exist. Returns the age range ids without repeats.
+async function checkGrouping(product: {
+  categoryId: string;
+  subcategoryId: string | null;
+  ageRangeIds: string[];
+}) {
+  if (product.subcategoryId) {
+    const subcategory = await prisma.subcategory.findFirst({
+      where: { id: product.subcategoryId },
+      select: { categoryId: true },
+    });
+    if (!subcategory || subcategory.categoryId !== product.categoryId) {
+      throw new Error('Choose a subcategory of the selected category');
+    }
+  }
+
+  const ageRangeIds = [...new Set(product.ageRangeIds)];
+  if (ageRangeIds.length > 0) {
+    const found = await prisma.ageRange.count({
+      where: { id: { in: ageRangeIds } },
+    });
+    if (found !== ageRangeIds.length) {
+      throw new Error('An age range no longer exists. Reload and try again.');
+    }
+  }
+  return ageRangeIds;
 }
 
 // Delete a product
@@ -80,9 +111,21 @@ export async function createProduct(data: z.infer<typeof insertProductSchema>) {
   const { userId } = await requireAdmin();
 
   try {
-    const product = insertProductSchema.parse(data);
+    const { ageRangeIds: ageRangeInput, ...product } =
+      insertProductSchema.parse(data);
+    const ageRangeIds = await checkGrouping({
+      ...product,
+      ageRangeIds: ageRangeInput,
+    });
     await prisma.$transaction(async (tx) => {
-      const created = await tx.product.create({ data: product });
+      const created = await tx.product.create({
+        data: {
+          ...product,
+          ageRanges: {
+            create: ageRangeIds.map((ageRangeId) => ({ ageRangeId })),
+          },
+        },
+      });
       await recordStockSet(tx, created, 0, {
         reason: 'PRODUCT_CREATED',
         userId,
@@ -105,12 +148,17 @@ export async function updateProduct(data: z.infer<typeof updateProductSchema>) {
   const { userId } = await requireAdmin();
 
   try {
-    const product = updateProductSchema.parse(data);
+    const { ageRangeIds: ageRangeInput, ...product } =
+      updateProductSchema.parse(data);
     const productExists = await prisma.product.findFirst({
       where: { id: product.id },
     });
 
     if (!productExists) throw new Error('Product not found');
+    const ageRangeIds = await checkGrouping({
+      ...product,
+      ageRangeIds: ageRangeInput,
+    });
 
     // The stock field sets the count; the ledger records the difference
     await prisma.$transaction(async (tx) => {
@@ -120,7 +168,14 @@ export async function updateProduct(data: z.infer<typeof updateProductSchema>) {
       });
       const updated = await tx.product.update({
         where: { id: product.id },
-        data: product,
+        data: {
+          ...product,
+          // The ticked ranges replace the old ones
+          ageRanges: {
+            deleteMany: {},
+            create: ageRangeIds.map((ageRangeId) => ({ ageRangeId })),
+          },
+        },
       });
       await recordStockSet(tx, updated, before.stock, {
         reason: 'ADJUSTMENT',

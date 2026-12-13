@@ -23,3 +23,17 @@ export const insertCategorySchema = z.object({
 export const updateCategorySchema = insertCategorySchema.extend({
   id: z.string().uuid('Invalid category'),
 });
+
+// A subcategory inside a main category. Its slug only has to be unique
+// within that category: /search?category=<category>&sub=<slug>.
+export const insertSubcategorySchema = z.object({
+  categoryId: z.string().uuid('Invalid category'),
+  name: z.string().trim().min(2, 'Name must be at least 2 characters').max(60),
+  slug: insertCategorySchema.shape.slug,
+  position: z.coerce.number().int().min(0, 'Position must be 0 or more'),
+  isActive: z.boolean(),
+});
+
+export const updateSubcategorySchema = insertSubcategorySchema.extend({
+  id: z.string().uuid('Invalid subcategory'),
+});

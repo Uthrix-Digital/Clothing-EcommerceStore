@@ -12,7 +12,9 @@ import { uploadPublicImage } from '@/lib/storage';
 import { notifyIndexNow } from '@/lib/indexnow';
 import {
   insertCategorySchema,
+  insertSubcategorySchema,
   updateCategorySchema,
+  updateSubcategorySchema,
 } from '@/features/categories/schemas';
 import { deleteUnusedCategoryIcons } from '@/features/categories/service';
 
@@ -32,22 +34,22 @@ export async function uploadCategoryIcon(formData: FormData) {
 // on product pages, in the sitemap and in llms.txt.
 function revalidateCategoryPages() {
   updateTag(CATEGORIES_CACHE_TAG);
-  revalidatePath('/admin/categories');
+  revalidatePath('/admin/categories', 'layout');
   revalidatePath('/admin/products');
   revalidatePath('/', 'layout');
   after(() => notifyIndexNow(['/', '/search']));
 }
 
 // A unique name or slug clash, in words
-function categoryError(error: unknown) {
+function categoryError(error: unknown, what = 'category') {
   if (
     error instanceof Prisma.PrismaClientKnownRequestError &&
     error.code === 'P2002'
   ) {
     const target = String(error.meta?.target ?? '');
     return target.includes('slug')
-      ? 'Another category already uses this slug'
-      : 'Another category already has this name';
+      ? `Another ${what} already uses this slug`
+      : `Another ${what} already has this name`;
   }
   return formatError(error);
 }
@@ -129,6 +131,107 @@ export async function deleteCategory(id: string) {
 
     revalidateCategoryPages();
     return { success: true, message: 'Category deleted' };
+  } catch (error) {
+    return { success: false, message: formatError(error) };
+  }
+}
+
+// Subcategories (managed on their category's admin page). Same storefront
+// pages as categories: the /search sidebar, product pages, the sitemap.
+
+export async function createSubcategory(
+  data: z.input<typeof insertSubcategorySchema>
+) {
+  await requireAdmin();
+
+  try {
+    const subcategory = insertSubcategorySchema.parse(data);
+    const category = await prisma.category.findFirst({
+      where: { id: subcategory.categoryId },
+      select: { id: true },
+    });
+    if (!category) throw new Error('Category not found');
+
+    await prisma.subcategory.create({ data: subcategory });
+
+    revalidateCategoryPages();
+    return { success: true, message: 'Subcategory created' };
+  } catch (error) {
+    return {
+      success: false,
+      message: categoryError(error, 'subcategory in this category'),
+    };
+  }
+}
+
+// A subcategory stays in its category: products filed under it must stay
+// consistent with their own category.
+export async function updateSubcategory(
+  data: z.input<typeof updateSubcategorySchema>
+) {
+  await requireAdmin();
+
+  try {
+    const { id, categoryId, ...subcategory } =
+      updateSubcategorySchema.parse(data);
+
+    const existing = await prisma.subcategory.findFirst({ where: { id } });
+    if (!existing) throw new Error('Subcategory not found');
+    if (existing.categoryId !== categoryId) {
+      throw new Error('A subcategory cannot move to another category');
+    }
+
+    await prisma.subcategory.update({ where: { id }, data: subcategory });
+
+    revalidateCategoryPages();
+    return { success: true, message: 'Subcategory updated' };
+  } catch (error) {
+    return {
+      success: false,
+      message: categoryError(error, 'subcategory in this category'),
+    };
+  }
+}
+
+export async function setSubcategoryActive(id: string, isActive: boolean) {
+  await requireAdmin();
+
+  try {
+    await prisma.subcategory.update({ where: { id }, data: { isActive } });
+
+    revalidateCategoryPages();
+    return {
+      success: true,
+      message: isActive ? 'Subcategory is now shown' : 'Subcategory hidden',
+    };
+  } catch (error) {
+    return { success: false, message: formatError(error) };
+  }
+}
+
+// Its products stay in the main category, with no subcategory
+// (Product.subcategoryId is SET NULL)
+export async function deleteSubcategory(id: string) {
+  await requireAdmin();
+
+  try {
+    const existing = await prisma.subcategory.findFirst({
+      where: { id },
+      include: { _count: { select: { products: true } } },
+    });
+    if (!existing) throw new Error('Subcategory not found');
+
+    await prisma.subcategory.delete({ where: { id } });
+
+    revalidateCategoryPages();
+    const count = existing._count.products;
+    return {
+      success: true,
+      message:
+        count > 0
+          ? `Subcategory deleted. Its ${count} ${count === 1 ? 'product stays' : 'products stay'} in the main category.`
+          : 'Subcategory deleted',
+    };
   } catch (error) {
     return { success: false, message: formatError(error) };
   }

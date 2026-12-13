@@ -17,15 +17,22 @@ export type SitemapProduct = {
   slug: string;
   // null when the product's category is hidden (no listing to index)
   categorySlug: string | null;
+  // null when the product has no subcategory, or it is hidden
+  subcategorySlug?: string | null;
   images: string[];
   updatedAt: Date;
 };
 
-// The one indexable view of a category, by its slug (see the search page's
-// metadata)
-export function categoryPath(slug: string) {
-  return `/search?category=${encodeURIComponent(slug)}`;
+// The one indexable view of a category, or of a subcategory inside it, by
+// their slugs (see the search page's metadata)
+export function categoryPath(slug: string, subcategorySlug?: string | null) {
+  const path = `/search?category=${encodeURIComponent(slug)}`;
+  return subcategorySlug
+    ? `${path}&sub=${encodeURIComponent(subcategorySlug)}`
+    : path;
 }
+
+const xmlEscape = (url: string) => url.replace(/&/g, '&amp;');
 
 const latest = (dates: Date[]) =>
   dates.length
@@ -41,20 +48,24 @@ export function buildSitemap({
 }): MetadataRoute.Sitemap {
   const newest = latest(products.map((p) => p.updatedAt));
 
+  // Category and subcategory listings, by path, with their products' dates
   const categories = new Map<string, Date[]>();
+  const add = (path: string, date: Date) =>
+    categories.set(path, [...(categories.get(path) ?? []), date]);
   for (const p of products) {
     if (!p.categorySlug) continue;
-    categories.set(p.categorySlug, [
-      ...(categories.get(p.categorySlug) ?? []),
-      p.updatedAt,
-    ]);
+    add(categoryPath(p.categorySlug), p.updatedAt);
+    if (p.subcategorySlug) {
+      add(categoryPath(p.categorySlug, p.subcategorySlug), p.updatedAt);
+    }
   }
 
   return [
     { url: absoluteUrl('/'), lastModified: newest },
     { url: absoluteUrl('/search'), lastModified: newest },
-    ...[...categories].map(([slug, dates]) => ({
-      url: absoluteUrl(categoryPath(slug)),
+    ...[...categories].map(([path, dates]) => ({
+      // Next writes <loc> as given, so the & between params is escaped here
+      url: xmlEscape(absoluteUrl(path)),
       lastModified: latest(dates),
     })),
     ...products.map((p) => ({

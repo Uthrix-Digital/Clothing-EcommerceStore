@@ -1,7 +1,8 @@
 import Link from 'next/link';
-import { CheckIcon, LayoutGridIcon, ListIcon, X } from 'lucide-react';
+import { LayoutGridIcon, ListIcon, X } from 'lucide-react';
 import ProductCard from '@/features/products/components/product-card';
 import SidebarCard from '@/features/products/components/shop/sidebar-card';
+import FilterLink from '@/features/products/components/shop/filter-link';
 import MobileFilters from '@/features/products/components/shop/mobile-filters';
 import PriceFilter from '@/features/products/components/shop/price-filter';
 import SortSelect from '@/features/products/components/shop/sort-select';
@@ -13,8 +14,11 @@ import Pagination from '@/components/shared/pagination';
 import { getAllProducts } from '@/features/products/queries';
 import {
   findCategoryByParam,
+  findSubcategory,
   getStoreCategories,
 } from '@/features/categories/queries';
+import { getStoreAgeRanges } from '@/features/age-ranges/queries';
+import { ageRangeName } from '@/features/age-ranges/format';
 import { permanentRedirect } from 'next/navigation';
 import { getMyBag } from '@/features/bag/queries';
 import { Product } from '@/features/products/types';
@@ -33,15 +37,19 @@ import JsonLd from '@/components/shared/json-ld';
 import TrackEvent from '@/features/analytics/components/track-event';
 
 // Which views of this page may rank:
-// - /search (all products) and /search?category=<slug> (a listed category,
-//   first page) are the shop's listing pages: indexable, with that clean URL as
+// - /search (all products), /search?category=<slug> (a listed category) and
+//   /search?category=<slug>&sub=<slug> (a listed subcategory), first page,
+//   are the shop's listing pages: indexable, with that clean URL as
 //   canonical whatever sort or view is chosen.
 // - Page 2+ of those: not indexed, but followed to reach the products.
+// - An age filter: not indexed, but followed (it overlaps the categories).
 // - A text query or price filter: never indexed (endless near-duplicates).
 export async function generateMetadata(props: {
   searchParams: Promise<{
     q?: string;
     category?: string;
+    sub?: string;
+    age?: string;
     price?: string;
     page?: string;
   }>;
@@ -49,12 +57,15 @@ export async function generateMetadata(props: {
   const {
     q = 'all',
     category = 'all',
+    sub = 'all',
+    age = 'all',
     price = 'all',
     page = '1',
   } = await props.searchParams;
 
   const isQuerySet = q !== 'all' && q.trim() !== '';
   const isCategorySet = category !== 'all' && category.trim() !== '';
+  const isAgeSet = age !== 'all' && age.trim() !== '';
   const isPriceSet = price !== 'all' && price.trim() !== '';
   const isFirstPage = Number(page) <= 1;
 
@@ -81,10 +92,34 @@ export async function generateMetadata(props: {
     };
   }
 
+  if (isAgeSet) {
+    const ranges = await getStoreAgeRanges();
+    const known = ranges.find((r) => r.slug === age);
+    const ages = known ? ageRangeName(known) : age;
+    return {
+      title: `Toys and gifts for ages ${ages}`,
+      description: `Shop toys and gifts for kids aged ${ages} at ${siteConfig.name}. ${siteConfig.tagline} Island-wide delivery across ${siteConfig.country.name}.`,
+      robots: known ? noIndexFollow : noIndex,
+    };
+  }
+
   if (isCategorySet) {
     const categories = await getStoreCategories();
     const known = categories.find((c) => c.slug === category);
     const name = known?.name ?? category;
+    const isSubSet = sub !== 'all' && sub.trim() !== '';
+    if (isSubSet) {
+      const knownSub = known?.subcategories.find((x) => x.slug === sub);
+      const subName = knownSub?.name ?? sub;
+      return {
+        title: `${subName} | ${name}`,
+        description: `Shop ${subName} (${name}) for babies and kids at ${siteConfig.name}. ${siteConfig.tagline} Island-wide delivery across ${siteConfig.country.name}, cash on delivery or bank transfer.`,
+        alternates: pageAlternates(
+          categoryPath(known?.slug ?? category, knownSub?.slug ?? sub)
+        ),
+        ...listingRobots(known && knownSub ? isFirstPage : null),
+      };
+    }
     return {
       title: `${name} for kids in ${siteConfig.country.name}`,
       description: `Shop ${name} for babies and kids at ${siteConfig.name}. ${siteConfig.tagline} Island-wide delivery across ${siteConfig.country.name}, cash on delivery or bank transfer.`,
@@ -121,6 +156,8 @@ const SearchPage = async (props: {
   searchParams: Promise<{
     q?: string;
     category?: string;
+    sub?: string;
+    age?: string;
     price?: string;
     sort?: string;
     page?: string;
@@ -130,6 +167,8 @@ const SearchPage = async (props: {
   const {
     q = 'all',
     category = 'all',
+    sub = 'all',
+    age = 'all',
     price = 'all',
     sort = 'newest',
     page = '1',
@@ -137,9 +176,12 @@ const SearchPage = async (props: {
   } = await props.searchParams;
   const isList = view === 'list';
 
-  // Construct filter url
+  // A filter URL: the current filters with some changed. Category,
+  // subcategory, age and price combine; defaults are left out of the URL.
   const getFilterUrl = ({
     c,
+    sb,
+    a,
     p,
     s,
     pg,
@@ -147,49 +189,83 @@ const SearchPage = async (props: {
     query,
   }: {
     c?: string;
+    sb?: string;
+    a?: string;
     p?: string;
     s?: string;
     pg?: string;
     v?: string;
     query?: string;
   }) => {
-    const params = { q, category, price, sort, page, view };
+    const params = { q, category, sub, age, price, sort, page, view };
 
-    if (c) params.category = c;
+    if (c) {
+      params.category = c;
+      // A subcategory belongs to one category
+      params.sub = 'all';
+    }
+    if (sb) params.sub = sb;
+    if (a) params.age = a;
     if (p) params.price = p;
     if (s) params.sort = s;
     if (pg) params.page = pg;
     if (v) params.view = v;
     if (query) params.q = query;
     // Changing a filter starts again from the first page
-    if (c || p || query) params.page = '1';
+    if (c || sb || a || p || query) params.page = '1';
 
-    return `/search?${new URLSearchParams(params).toString()}`;
+    const defaults: Record<string, string> = {
+      q: 'all',
+      category: 'all',
+      sub: 'all',
+      age: 'all',
+      price: 'all',
+      sort: 'newest',
+      page: '1',
+      view: 'grid',
+    };
+    const search = new URLSearchParams(
+      Object.entries(params).filter(
+        ([key, value]) => value !== '' && value !== defaults[key]
+      )
+    ).toString();
+    return search ? `/search?${search}` : '/search';
   };
 
   const hasCategory = category !== 'all' && category !== '';
   const isNewArrivals = category === NEW_ARRIVALS_CATEGORY;
+  const hasAge = age !== 'all' && age !== '';
 
   // Links from before categories had slugs used the name
   // (?category=Felt%20Toys): send them to the slug URL for good.
   const current =
     hasCategory && !isNewArrivals ? await findCategoryByParam(category) : null;
   if (current && current.slug !== category) {
-    permanentRedirect(getFilterUrl({ c: current.slug }));
+    permanentRedirect(getFilterUrl({ c: current.slug, sb: sub }));
   }
 
-  const [products, categories, popular, bag] = await Promise.all([
+  // The subcategory only counts inside a real category
+  const hasSub = Boolean(current) && sub !== 'all' && sub !== '';
+  const currentSub =
+    current && hasSub ? await findSubcategory(current.id, sub) : null;
+
+  const [products, categories, ageRanges, popular, bag] = await Promise.all([
     getAllProducts({
       query: q,
       category,
+      subcategory: hasSub ? sub : undefined,
+      age,
       price,
       sort,
       page: Number(page),
     }),
     getStoreCategories(),
+    getStoreAgeRanges(),
     getAllProducts({ query: 'all', page: 1, limit: 3, sort: 'rating' }),
     getBagSafe(),
   ]);
+  const currentAge = hasAge ? ageRanges.find((r) => r.slug === age) : undefined;
+  const ageLabel = currentAge ? ageRangeName(currentAge) : age;
 
   const items = convertToPlainObject(products.data) as Product[];
   const popularItems = convertToPlainObject(popular.data) as Product[];
@@ -198,22 +274,34 @@ const SearchPage = async (props: {
   const categoryLabel = isNewArrivals
     ? NEW_ARRIVALS_LABEL
     : (current?.name ?? category);
+  const subLabel = currentSub?.name ?? sub;
   const title = hasQuery
     ? `Results for “${q}”`
-    : hasCategory
-      ? categoryLabel
-      : 'All Products';
+    : hasSub
+      ? subLabel
+      : hasCategory
+        ? categoryLabel
+        : hasAge
+          ? `Ages ${ageLabel}`
+          : 'All Products';
 
   const crumbs: Crumb[] = [
     { label: 'Home', href: '/' },
     { label: 'Products', href: '/search' },
   ];
-  if (hasCategory) crumbs.push({ label: categoryLabel });
+  if (hasSub && current) {
+    crumbs.push({ label: categoryLabel, href: categoryPath(current.slug) });
+    crumbs.push({ label: subLabel });
+  } else if (hasCategory) {
+    crumbs.push({ label: categoryLabel });
+  }
 
   // Active filter chips (each removes its own filter)
   const chips = [
     hasQuery && { label: `Search: ${q}`, href: getFilterUrl({ query: 'all' }) },
     hasCategory && { label: categoryLabel, href: getFilterUrl({ c: 'all' }) },
+    hasSub && { label: subLabel, href: getFilterUrl({ sb: 'all' }) },
+    hasAge && { label: `Ages ${ageLabel}`, href: getFilterUrl({ a: 'all' }) },
     price !== 'all' && {
       label: price
         .split('-')
@@ -230,50 +318,71 @@ const SearchPage = async (props: {
     <>
       <SidebarCard title='Product categories'>
         <ul className='flex flex-col gap-3.5'>
-          {[
-            { category: NEW_ARRIVALS_CATEGORY, label: NEW_ARRIVALS_LABEL },
-            { category: 'all', label: 'All products' },
-          ]
-            .concat(
-              categories.map((x) => ({
-                category: x.slug,
-                label: x.name,
-              }))
-            )
-            .map((x) => {
-              const active =
-                x.category === 'all' ? !hasCategory : category === x.category;
-              return (
-                <li key={x.category}>
-                  <Link
-                    href={getFilterUrl({ c: x.category })}
-                    aria-current={active ? 'page' : undefined}
-                    className={cn(
-                      'group flex items-center gap-2.5 text-[15px] font-semibold leading-tight transition-colors hover:text-brand-teal',
-                      active ? 'text-brand-teal' : 'text-brand-body'
-                    )}
-                  >
-                    {/* Looks like a checkbox; it is a link to the filter */}
-                    <span
-                      aria-hidden='true'
-                      className={cn(
-                        'flex size-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-colors',
-                        active
-                          ? 'border-brand-teal bg-brand-teal text-white'
-                          : 'border-brand-line bg-white group-hover:border-brand-teal'
-                      )}
-                    >
-                      {active && (
-                        <CheckIcon className='size-3' strokeWidth={3} />
-                      )}
-                    </span>
-                    {x.label}
-                  </Link>
-                </li>
-              );
-            })}
+          <li>
+            <FilterLink
+              href={getFilterUrl({ c: NEW_ARRIVALS_CATEGORY })}
+              label={NEW_ARRIVALS_LABEL}
+              active={isNewArrivals}
+            />
+          </li>
+          <li>
+            <FilterLink
+              href={getFilterUrl({ c: 'all' })}
+              label='All products'
+              active={!hasCategory}
+            />
+          </li>
+          {categories.map((x) => (
+            <li key={x.id} className='flex flex-col gap-3'>
+              <FilterLink
+                href={getFilterUrl({ c: x.slug })}
+                label={x.name}
+                active={category === x.slug}
+              />
+              {x.subcategories.length > 0 && (
+                <ul
+                  aria-label={`${x.name} subcategories`}
+                  className='ml-[8px] flex flex-col gap-2.5 border-l border-brand-line pl-4'
+                >
+                  {x.subcategories.map((y) => (
+                    <li key={y.id}>
+                      <FilterLink
+                        nested
+                        href={getFilterUrl({ c: x.slug, sb: y.slug })}
+                        label={y.name}
+                        active={category === x.slug && hasSub && sub === y.slug}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
         </ul>
       </SidebarCard>
+
+      {ageRanges.length > 0 && (
+        <SidebarCard title='Shop by age'>
+          <ul className='flex flex-col gap-3.5'>
+            <li>
+              <FilterLink
+                href={getFilterUrl({ a: 'all' })}
+                label='All ages'
+                active={!hasAge}
+              />
+            </li>
+            {ageRanges.map((range) => (
+              <li key={range.id}>
+                <FilterLink
+                  href={getFilterUrl({ a: range.slug })}
+                  label={ageRangeName(range)}
+                  active={age === range.slug}
+                />
+              </li>
+            ))}
+          </ul>
+        </SidebarCard>
+      )}
 
       <SidebarCard title='Filter by price'>
         <PriceFilter key={price} />
@@ -290,9 +399,11 @@ const SearchPage = async (props: {
         />
       )}
       {/* The products on an indexable listing page (see generateMetadata) */}
-      {!hasQuery && !isNewArrivals && price === 'all' && Number(page) <= 1 && (
-        <JsonLd data={itemListJsonLd(title, items)} />
-      )}
+      {!hasQuery &&
+        !isNewArrivals &&
+        !hasAge &&
+        price === 'all' &&
+        Number(page) <= 1 && <JsonLd data={itemListJsonLd(title, items)} />}
       <PageBanner title={title} crumbs={crumbs} />
       <div className='wrapper flex flex-col gap-10 !pb-20 !pt-8 max-md:gap-6 md:!pt-14 lg:flex-row lg:gap-8'>
         {/* Sidebar */}
@@ -380,7 +491,7 @@ const SearchPage = async (props: {
                 No toys found
               </p>
               <p className='text-brand-gray'>
-                Try another category or widen the price range.
+                Try another category or age, or widen the price range.
               </p>
               <Link href='/search' className='btn-pill'>
                 Show all toys

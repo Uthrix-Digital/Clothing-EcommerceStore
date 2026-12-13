@@ -5,6 +5,7 @@ import {
   getFeaturedProducts,
 } from '@/features/products/queries';
 import { getStoreCategories } from '@/features/categories/queries';
+import { getStoreAgeRanges } from '@/features/age-ranges/queries';
 import { Product } from '@/features/products/types';
 import { HOME_NEW_ARRIVALS_LIMIT } from '@/features/products/constants';
 import { getHeaderBag } from '@/components/layout/header-bag';
@@ -17,6 +18,7 @@ import {
   getActiveHeroSlides,
 } from '@/features/banners/queries';
 import CategoryCollection from '@/features/home/components/category-collection';
+import ShopByAge from '@/features/home/components/shop-by-age';
 import TopPicks from '@/features/home/components/top-picks';
 import PromoBanners from '@/features/home/components/promo-banners';
 import SectionHeading from '@/features/home/components/section-heading';
@@ -47,6 +49,7 @@ const Homepage = async () => {
     promoBanners,
     galleryPhotos,
     categories,
+    ageRanges,
     featured,
     newest,
     topRated,
@@ -58,6 +61,7 @@ const Homepage = async () => {
     getActiveFeaturedBanners(),
     getActiveGalleryPhotos(),
     getStoreCategories(),
+    getStoreAgeRanges(),
     getFeaturedProducts(),
     getAllProducts({
       query: 'all',
@@ -93,6 +97,7 @@ const Homepage = async () => {
         ]}
       />
       <PromoBanners banners={promoBanners} />
+      <ShopByAge ageRanges={ageRanges} />
       <section className='wrapper flex flex-col gap-8 !pb-0 !pt-16 md:gap-10 md:!pt-24'>
         <SectionHeading
           align='left'

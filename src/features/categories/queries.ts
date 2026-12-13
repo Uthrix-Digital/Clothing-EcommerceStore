@@ -5,7 +5,7 @@ import { unstable_cache } from 'next/cache';
 import { z } from 'zod';
 import { prisma } from '@/lib/db/prisma';
 import { convertToPlainObject } from '@/lib/utils';
-import { StoreCategory } from '@/features/categories/types';
+import { CategoryOption, StoreCategory } from '@/features/categories/types';
 import {
   CATEGORIES_CACHE_SECONDS,
   CATEGORIES_CACHE_TAG,
@@ -29,12 +29,26 @@ export const getStoreCategories = cache(
           slug: true,
           icon: true,
           _count: { select: { products: true } },
+          subcategories: {
+            where: { isActive: true, products: { some: {} } },
+            orderBy: categoryOrder,
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+              _count: { select: { products: true } },
+            },
+          },
         },
       });
 
-      return data.map(({ _count, ...category }) => ({
+      return data.map(({ _count, subcategories, ...category }) => ({
         ...category,
         productCount: _count.products,
+        subcategories: subcategories.map(({ _count, ...sub }) => ({
+          ...sub,
+          productCount: _count.products,
+        })),
       }));
     },
     ['store-categories'],
@@ -53,11 +67,18 @@ export async function findCategoryByParam(param: string) {
   });
 }
 
-// Every category with its product count, for /admin/categories
+// Every category with its product count and subcategory names, for
+// /admin/categories
 export async function getAllCategoriesForAdmin() {
   const data = await prisma.category.findMany({
     orderBy: categoryOrder,
-    include: { _count: { select: { products: true } } },
+    include: {
+      _count: { select: { products: true } },
+      subcategories: {
+        orderBy: categoryOrder,
+        select: { id: true, name: true, isActive: true },
+      },
+    },
   });
 
   return convertToPlainObject(data);
@@ -65,10 +86,18 @@ export async function getAllCategoriesForAdmin() {
 
 // Choices for the product form's category picker (hidden ones included, so
 // a product can be filed before its category goes live)
-export async function getCategoryOptions() {
+export async function getCategoryOptions(): Promise<CategoryOption[]> {
   return prisma.category.findMany({
     orderBy: categoryOrder,
-    select: { id: true, name: true, isActive: true },
+    select: {
+      id: true,
+      name: true,
+      isActive: true,
+      subcategories: {
+        orderBy: categoryOrder,
+        select: { id: true, name: true, isActive: true },
+      },
+    },
   });
 }
 
@@ -78,4 +107,30 @@ export async function getCategoryById(id: string) {
 
   const data = await prisma.category.findFirst({ where: { id } });
   return data ? convertToPlainObject(data) : null;
+}
+
+// A category's subcategories with their product counts, for its admin page
+export async function getSubcategoriesForAdmin(categoryId: string) {
+  const data = await prisma.subcategory.findMany({
+    where: { categoryId },
+    orderBy: categoryOrder,
+    include: { _count: { select: { products: true } } },
+  });
+
+  return convertToPlainObject(data);
+}
+
+export async function getSubcategoryById(id: string) {
+  if (!z.string().uuid().safeParse(id).success) return null;
+
+  const data = await prisma.subcategory.findFirst({ where: { id } });
+  return data ? convertToPlainObject(data) : null;
+}
+
+// The subcategory behind ?category=<slug>&sub=<slug>, or null
+export async function findSubcategory(categoryId: string, slug: string) {
+  return prisma.subcategory.findUnique({
+    where: { categoryId_slug: { categoryId, slug } },
+    select: { id: true, name: true, slug: true, isActive: true },
+  });
 }

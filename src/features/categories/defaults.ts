@@ -1,4 +1,4 @@
-import { CategoryInput } from '@/features/categories/types';
+import { CategoryInput, SubcategoryInput } from '@/features/categories/types';
 
 export const categoryDefaultValues: CategoryInput = {
   name: '',
@@ -7,3 +7,13 @@ export const categoryDefaultValues: CategoryInput = {
   position: 0,
   isActive: true,
 };
+
+export const subcategoryDefaultValues = (
+  categoryId: string
+): SubcategoryInput => ({
+  categoryId,
+  name: '',
+  slug: '',
+  position: 0,
+  isActive: true,
+});

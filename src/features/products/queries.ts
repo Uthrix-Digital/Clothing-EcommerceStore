@@ -32,11 +32,28 @@ export async function getLatestProducts() {
 export const getProductBySlug = cache(async (slug: string) => {
   const product = await prisma.product.findFirst({
     where: { slug: slug },
-    include: { category: { select: { name: true, slug: true } } },
+    include: {
+      category: { select: { name: true, slug: true } },
+      subcategory: { select: { name: true, slug: true, isActive: true } },
+      ageRanges: {
+        where: { ageRange: { isActive: true } },
+        orderBy: { ageRange: { position: 'asc' } },
+        select: {
+          ageRange: { select: { label: true, unit: true, slug: true } },
+        },
+      },
+    },
   });
-  return product
-    ? { ...product, colors: parseProductColors(product.colors) }
-    : null;
+  if (!product) return null;
+
+  // Hidden subcategories and age ranges don't show in the store
+  const { subcategory, ageRanges, ...rest } = product;
+  return {
+    ...rest,
+    colors: parseProductColors(product.colors),
+    subcategory: subcategory?.isActive ? subcategory : null,
+    ageRanges: ageRanges.map((a) => a.ageRange),
+  };
 });
 
 // Every product, lightest fields first: for the sitemap and llms.txt
@@ -47,6 +64,7 @@ export async function getCatalogForCrawlers() {
       name: true,
       slug: true,
       category: { select: { name: true, slug: true, isActive: true } },
+      subcategory: { select: { slug: true, isActive: true } },
       brand: true,
       description: true,
       images: true,
@@ -61,10 +79,12 @@ export async function getCatalogForCrawlers() {
 
   // Hidden categories have no listing to point crawlers at
   return convertToPlainObject(
-    data.map(({ category, ...p }) => ({
+    data.map(({ category, subcategory, ...p }) => ({
       ...p,
       category: category.name,
       categorySlug: category.isActive ? category.slug : null,
+      subcategorySlug:
+        category.isActive && subcategory?.isActive ? subcategory.slug : null,
     }))
   );
 }
@@ -73,14 +93,16 @@ export async function getCatalogForCrawlers() {
 export async function getProductById(productId: string) {
   const data = await prisma.product.findFirst({
     where: { id: productId },
+    include: { ageRanges: { select: { ageRangeId: true } } },
   });
+  if (!data) return null;
 
-  return data
-    ? convertToPlainObject({
-        ...data,
-        colors: parseProductColors(data.colors),
-      })
-    : null;
+  const { ageRanges, ...product } = data;
+  return convertToPlainObject({
+    ...product,
+    colors: parseProductColors(product.colors),
+    ageRangeIds: ageRanges.map((a) => a.ageRangeId),
+  });
 }
 
 // Get all products
@@ -89,6 +111,8 @@ export async function getAllProducts({
   limit = PAGE_SIZE,
   page,
   category,
+  subcategory,
+  age,
   price,
   sort,
 }: {
@@ -96,6 +120,10 @@ export async function getAllProducts({
   limit?: number;
   page: number;
   category?: string;
+  // A subcategory slug: only counts together with a (real) category
+  subcategory?: string;
+  // An age range slug
+  age?: string;
   price?: string;
   sort?: string;
 }) {
@@ -126,8 +154,25 @@ export async function getAllProducts({
           },
         }
       : category && category !== 'all'
-        ? { category: { slug: category } }
+        ? {
+            category: { slug: category },
+            // Subcategory slugs are unique within their category only
+            ...(subcategory && subcategory !== 'all'
+              ? {
+                  subcategory: {
+                    slug: subcategory,
+                    category: { slug: category },
+                  },
+                }
+              : {}),
+          }
         : {};
+
+  // Age filter, by the range's slug
+  const ageFilter: Prisma.ProductWhereInput =
+    age && age !== 'all'
+      ? { ageRanges: { some: { ageRange: { slug: age } } } }
+      : {};
 
   // Price filter
   const priceFilter: Prisma.ProductWhereInput =
@@ -143,6 +188,7 @@ export async function getAllProducts({
   const where: Prisma.ProductWhereInput = {
     ...queryFilter,
     ...categoryFilter,
+    ...ageFilter,
     ...priceFilter,
   };
 

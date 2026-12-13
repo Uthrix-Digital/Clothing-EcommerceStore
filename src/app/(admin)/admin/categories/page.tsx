@@ -34,7 +34,7 @@ const AdminCategoriesPage = async () => {
           <p className='text-sm text-muted-foreground'>
             The store lists shown categories that have products, by position.
             Their icons appear in the home page&apos;s &quot;Shop by
-            category&quot;.
+            category&quot;. Open a category to manage its subcategories.
           </p>
         </div>
         <Button
@@ -70,7 +70,18 @@ const AdminCategoriesPage = async () => {
                     className='w-[72px]'
                   />
                 </TableCell>
-                <TableCell className='font-medium'>{category.name}</TableCell>
+                <TableCell>
+                  <div className='font-medium'>{category.name}</div>
+                  {category.subcategories.length > 0 && (
+                    <div className='mt-1 max-w-xs text-xs text-muted-foreground'>
+                      {category.subcategories
+                        .map((sub) =>
+                          sub.isActive ? sub.name : `${sub.name} (hidden)`
+                        )
+                        .join(', ')}
+                    </div>
+                  )}
+                </TableCell>
                 <TableCell className='text-muted-foreground'>
                   {category.slug}
                 </TableCell>

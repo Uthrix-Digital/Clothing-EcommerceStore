@@ -14,6 +14,15 @@ const productFields = z.object({
   categoryId: z
     .string({ required_error: 'Choose a category' })
     .uuid('Choose a category'),
+  // Optional; must belong to categoryId (checked by the actions)
+  subcategoryId: z
+    .string()
+    .uuid('Choose a subcategory')
+    .nullable()
+    .default(null)
+    .or(z.literal('').transform(() => null)),
+  // The age ranges the product suits (any number)
+  ageRangeIds: z.array(z.string().uuid()).default([]),
   brand: z.string().min(3, 'Brand must be at least 3 characters'),
   description: z.string().min(3, 'Description must be at least 3 characters'),
   stock: z.coerce.number(),

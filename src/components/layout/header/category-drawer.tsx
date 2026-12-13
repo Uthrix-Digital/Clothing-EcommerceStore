@@ -44,21 +44,39 @@ const CategoryDrawer = async ({
           </DrawerTitle>
           <div className='space-y-1 mt-4'>
             {categories.map((x) => (
-              <DrawerClose
-                key={x.id}
-                nativeButton={false}
-                render={
-                  <Link
-                    href={categoryPath(x.slug)}
-                    className={cn(
-                      buttonVariants({ variant: 'ghost' }),
-                      'w-full justify-start'
-                    )}
-                  />
-                }
-              >
-                {x.name} ({x.productCount})
-              </DrawerClose>
+              <div key={x.id}>
+                <DrawerClose
+                  nativeButton={false}
+                  render={
+                    <Link
+                      href={categoryPath(x.slug)}
+                      className={cn(
+                        buttonVariants({ variant: 'ghost' }),
+                        'w-full justify-start'
+                      )}
+                    />
+                  }
+                >
+                  {x.name} ({x.productCount})
+                </DrawerClose>
+                {x.subcategories.map((sub) => (
+                  <DrawerClose
+                    key={sub.id}
+                    nativeButton={false}
+                    render={
+                      <Link
+                        href={categoryPath(x.slug, sub.slug)}
+                        className={cn(
+                          buttonVariants({ variant: 'ghost', size: 'sm' }),
+                          'w-full justify-start pl-8 font-normal text-muted-foreground'
+                        )}
+                      />
+                    }
+                  >
+                    {sub.name} ({sub.productCount})
+                  </DrawerClose>
+                ))}
+              </div>
             ))}
           </div>
         </DrawerHeader>

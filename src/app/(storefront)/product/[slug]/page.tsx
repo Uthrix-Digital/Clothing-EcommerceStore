@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { categoryPath } from '@/lib/sitemap';
+import { ageRangeName } from '@/features/age-ranges/format';
 import { notFound } from 'next/navigation';
 import { Banknote } from 'lucide-react';
 import { getAllProducts, getProductBySlug } from '@/features/products/queries';
@@ -260,8 +261,42 @@ const ProductDetailsPage = async (props: {
                       >
                         {product.category.name}
                       </Link>
+                      {product.subcategory && (
+                        <>
+                          {' › '}
+                          <Link
+                            href={categoryPath(
+                              product.category.slug,
+                              product.subcategory.slug
+                            )}
+                            className='hover:text-brand-teal'
+                          >
+                            {product.subcategory.name}
+                          </Link>
+                        </>
+                      )}
                     </dd>
                   </div>
+                  {product.ageRanges.length > 0 && (
+                    <div>
+                      <dt className='inline font-bold text-brand-navy'>
+                        Ages:{' '}
+                      </dt>
+                      <dd className='inline'>
+                        {product.ageRanges.map((range, i) => (
+                          <span key={range.slug}>
+                            {i > 0 && ', '}
+                            <Link
+                              href={`/search?age=${encodeURIComponent(range.slug)}`}
+                              className='hover:text-brand-teal'
+                            >
+                              {ageRangeName(range)}
+                            </Link>
+                          </span>
+                        ))}
+                      </dd>
+                    </div>
+                  )}
                   <div>
                     <dt className='inline font-bold text-brand-navy'>
                       Availability:{' '}

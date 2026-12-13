@@ -27,6 +27,7 @@ describe('buildSitemap', () => {
       {
         slug: 'puppets',
         categorySlug: 'soft-toys',
+        subcategorySlug: 'hand-puppets',
         images: [],
         updatedAt: new Date('2026-11-20T00:00:00Z'),
       },
@@ -64,11 +65,24 @@ describe('buildSitemap', () => {
     ).toEqual(new Date('2026-11-20T00:00:00Z'));
   });
 
+  it('lists subcategories with their newest product, & escaped for XML', () => {
+    expect(categoryPath('soft-toys', 'hand-puppets')).toBe(
+      '/search?category=soft-toys&sub=hand-puppets'
+    );
+    expect(
+      byUrl.get(`${base}/search?category=soft-toys&amp;sub=hand-puppets`)
+        ?.lastModified
+    ).toEqual(new Date('2026-11-20T00:00:00Z'));
+  });
+
   it('leaves out hidden categories but keeps their products', () => {
     const categoryUrls = [...byUrl.keys()].filter((url) =>
       url.includes('?category=')
     );
-    expect(categoryUrls).toEqual([`${base}/search?category=soft-toys`]);
+    expect(categoryUrls).toEqual([
+      `${base}/search?category=soft-toys`,
+      `${base}/search?category=soft-toys&amp;sub=hand-puppets`,
+    ]);
     expect(byUrl.has(`${base}/product/secret`)).toBe(true);
   });
 

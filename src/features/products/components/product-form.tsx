@@ -29,6 +29,8 @@ import {
 } from '@/components/ui/select';
 import Link from 'next/link';
 import { CategoryOption } from '@/features/categories/types';
+import { AgeRangeOption } from '@/features/age-ranges/types';
+import { ageRangeName } from '@/features/age-ranges/format';
 import slugify from 'slugify';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -61,16 +63,21 @@ const RemoveImageButton = ({
   </button>
 );
 
+// Select value for "no subcategory" (the field itself holds null)
+const NO_SUBCATEGORY = 'none';
+
 const ProductForm = ({
   type,
   product,
   productId,
   categories,
+  ageRanges,
 }: {
   type: 'Create' | 'Update';
   product?: ProductWithColors;
   productId?: string;
   categories: CategoryOption[];
+  ageRanges: AgeRangeOption[];
 }) => {
   const router = useRouter();
   const { toast } = useToast();
@@ -140,6 +147,17 @@ const ProductForm = ({
           .map((image) => ({ image, color }))
       )
     : [];
+  // The subcategory picker offers the chosen category's subcategories
+  const categoryId = form.watch('categoryId');
+  const subcategories =
+    categories.find((c) => c.id === categoryId)?.subcategories ?? [];
+  const subcategoryItems = [
+    { value: NO_SUBCATEGORY, label: 'None' },
+    ...subcategories.map((sub) => ({
+      value: sub.id,
+      label: sub.isActive ? sub.name : `${sub.name} (hidden)`,
+    })),
+  ];
   const isFeatured = form.watch('isFeatured');
   const banner = form.watch('banner');
 
@@ -229,7 +247,15 @@ const ProductForm = ({
                     value: c.id,
                     label: c.isActive ? c.name : `${c.name} (hidden)`,
                   }))}
-                  onValueChange={field.onChange}
+                  onValueChange={(value) => {
+                    field.onChange(value);
+                    // A subcategory belongs to one category
+                    const sub = form.getValues('subcategoryId');
+                    const next = categories.find((c) => c.id === value);
+                    if (sub && !next?.subcategories.some((x) => x.id === sub)) {
+                      form.setValue('subcategoryId', null);
+                    }
+                  }}
                 >
                   <FormControl>
                     <SelectTrigger ref={field.ref} onBlur={field.onBlur}>
@@ -276,6 +302,114 @@ const ProductForm = ({
                 <FormControl>
                   <Input placeholder='Enter brand' {...field} />
                 </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+        <div className='flex flex-col md:flex-row gap-5'>
+          {/* Subcategory */}
+          <FormField
+            control={form.control}
+            name='subcategoryId'
+            render={({ field }) => (
+              <FormItem className='w-full'>
+                <FormLabel>Subcategory (optional)</FormLabel>
+                <Select
+                  value={field.value || NO_SUBCATEGORY}
+                  items={subcategoryItems}
+                  disabled={subcategories.length === 0}
+                  onValueChange={(value) =>
+                    field.onChange(value === NO_SUBCATEGORY ? null : value)
+                  }
+                >
+                  <FormControl>
+                    <SelectTrigger ref={field.ref} onBlur={field.onBlur}>
+                      <SelectValue placeholder='None' />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {subcategoryItems.map((item) => (
+                      <SelectItem key={item.value} value={item.value}>
+                        {item.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormDescription>
+                  {categoryId && subcategories.length === 0 ? (
+                    <>
+                      This category has no subcategories.{' '}
+                      <Link
+                        href={`/admin/categories/${categoryId}`}
+                        target='_blank'
+                        className='underline'
+                      >
+                        Add one
+                      </Link>
+                      , then reload this page.
+                    </>
+                  ) : (
+                    'Groups the product inside its category in the shop.'
+                  )}
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          {/* Age ranges */}
+          <FormField
+            control={form.control}
+            name='ageRangeIds'
+            render={({ field }) => (
+              <FormItem className='w-full'>
+                <FormLabel>Suitable ages</FormLabel>
+                {ageRanges.length === 0 ? (
+                  <FormDescription>
+                    No age ranges yet.{' '}
+                    <Link
+                      href='/admin/age-ranges/create'
+                      target='_blank'
+                      className='underline'
+                    >
+                      Add one
+                    </Link>
+                    , then reload this page.
+                  </FormDescription>
+                ) : (
+                  <>
+                    <div className='flex flex-wrap gap-x-5 gap-y-2 pt-1'>
+                      {ageRanges.map((range) => {
+                        const checked = (field.value ?? []).includes(range.id);
+                        return (
+                          <label
+                            key={range.id}
+                            className='flex items-center gap-2 text-sm font-normal'
+                          >
+                            <Checkbox
+                              checked={checked}
+                              onCheckedChange={(on) =>
+                                field.onChange(
+                                  on === true
+                                    ? [...(field.value ?? []), range.id]
+                                    : (field.value ?? []).filter(
+                                        (id) => id !== range.id
+                                      )
+                                )
+                              }
+                            />
+                            {ageRangeName(range)}
+                            {!range.isActive && ' (hidden)'}
+                          </label>
+                        );
+                      })}
+                    </div>
+                    <FormDescription>
+                      Tick every range the product suits. It shows under each
+                      one in &quot;Shop by age&quot;.
+                    </FormDescription>
+                  </>
+                )}
                 <FormMessage />
               </FormItem>
             )}
