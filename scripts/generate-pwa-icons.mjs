@@ -79,3 +79,6 @@ await icon(m, 512, 0.8, 'public/icons/icon-512.png');
 await icon(m, 512, 0.56, 'public/icons/icon-maskable-512.png');
 // iOS rounds the corners itself and wants no transparency
 await icon(m, 180, 0.76, 'src/app/apple-icon.png');
+// Search results favicon: Google needs a square that is a multiple of 48px
+// (favicon.ico is 32x32, so Google skips it). Next links app/icon.png itself.
+await icon(m, 192, 0.8, 'src/app/icon.png');
