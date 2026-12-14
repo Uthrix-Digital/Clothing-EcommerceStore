@@ -9,7 +9,7 @@ const ProductTabs = ({
   reviewCount,
   reviews,
 }: {
-  description: string;
+  description: React.ReactNode;
   reviewCount: number;
   reviews: React.ReactNode;
 }) => {
@@ -45,9 +45,7 @@ const ProductTabs = ({
       </div>
       <div role='tabpanel'>
         {tab === 'description' ? (
-          <p className='whitespace-pre-line text-[15px] leading-relaxed text-brand-body'>
-            {description}
-          </p>
+          description
         ) : (
           reviews
         )}

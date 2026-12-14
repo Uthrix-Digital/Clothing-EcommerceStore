@@ -7,6 +7,7 @@ import { Banknote } from 'lucide-react';
 import { getAllProducts, getProductBySlug } from '@/features/products/queries';
 import WatchlistButton from '@/features/watchlist/components/watchlist-button';
 import ProductTabs from '@/features/products/components/product-tabs';
+import ProductDescription from '@/features/products/components/product-description';
 import ProductCard from '@/features/products/components/product-card';
 import Rating from '@/features/products/components/rating';
 import {
@@ -200,7 +201,7 @@ const ProductDetailsPage = async (props: {
                 <p className='text-[28px] font-bold text-brand-teal md:text-[32px]'>
                   {formatCurrency(product.price)}
                 </p>
-                <p className='line-clamp-6 text-[15px] leading-relaxed text-brand-body'>
+                <p className='line-clamp-6 whitespace-pre-line text-[15px] leading-relaxed text-brand-body'>
                   {product.description}
                 </p>
               </div>
@@ -340,7 +341,12 @@ const ProductDetailsPage = async (props: {
           </section>
 
           <ProductTabs
-            description={product.description}
+            description={
+              <ProductDescription
+                description={product.description}
+                fullDescription={product.fullDescription}
+              />
+            }
             reviewCount={product.numReviews}
             reviews={
               <ReviewList

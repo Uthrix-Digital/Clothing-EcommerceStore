@@ -24,7 +24,17 @@ const productFields = z.object({
   // The age ranges the product suits (any number)
   ageRangeIds: z.array(z.string().uuid()).default([]),
   brand: z.string().min(3, 'Brand must be at least 3 characters'),
-  description: z.string().min(3, 'Description must be at least 3 characters'),
+  // Short plain text under the price; also listings, meta and JSON-LD
+  description: z
+    .string()
+    .trim()
+    .min(3, 'Short description must be at least 3 characters')
+    .max(1000, 'Keep the short description under 1,000 characters'),
+  // Rich text (HTML) for the Description tab; sanitized by the actions
+  fullDescription: z
+    .string()
+    .max(100_000, 'The full description is too long')
+    .default(''),
   stock: z.coerce.number(),
   images: z.array(z.string()).min(1, 'Product must have at least one image'),
   isFeatured: z.boolean(),

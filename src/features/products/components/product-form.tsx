@@ -42,6 +42,7 @@ import Image from 'next/image';
 import { Checkbox } from '@/components/ui/checkbox';
 import { X } from 'lucide-react';
 import ProductOptionsFields from '@/features/products/components/admin/product-options-fields';
+import RichTextEditor from '@/components/shared/rich-text-editor';
 
 // Removes an image from the form only. The stored file is deleted when the
 // product is saved, if nothing else still uses it (features/products/service.ts).
@@ -609,8 +610,8 @@ const ProductForm = ({
             </CardContent>
           </Card>
         </div>
-        <div>
-          {/* Description */}
+        <div className='flex flex-col gap-5'>
+          {/* Short description: plain text under the price */}
           <FormField
             control={form.control}
             name='description'
@@ -623,14 +624,43 @@ const ProductForm = ({
               >;
             }) => (
               <FormItem className='w-full'>
-                <FormLabel>Description</FormLabel>
+                <FormLabel>Short description</FormLabel>
                 <FormControl>
                   <Textarea
-                    placeholder='Enter product description'
-                    className='resize-none'
+                    placeholder='One or two sentences shown under the price'
+                    className='min-h-24 resize-y'
                     {...field}
                   />
                 </FormControl>
+                <FormDescription>
+                  Plain text under the price on the product page, and in shop
+                  lists and search results.
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          {/* Full description: rich text for the Description tab */}
+          <FormField
+            control={form.control}
+            name='fullDescription'
+            render={({ field, fieldState }) => (
+              <FormItem className='w-full'>
+                <FormLabel>Full description</FormLabel>
+                <FormControl>
+                  <RichTextEditor
+                    value={field.value ?? ''}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    placeholder='Materials, sizes, care instructions…'
+                    aria-invalid={!!fieldState.error}
+                  />
+                </FormControl>
+                <FormDescription>
+                  Shown with this formatting under the Description tab. Left
+                  empty, the tab shows the short description.
+                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}

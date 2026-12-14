@@ -14,6 +14,7 @@ import {
 import { z } from 'zod';
 import { requireAdmin } from '@/lib/auth/guards';
 import { uploadPublicImage } from '@/lib/storage';
+import { sanitizeRichText } from '@/lib/rich-text';
 import {
   deleteUnusedProductImages,
   productImageUrls,
@@ -121,6 +122,7 @@ export async function createProduct(data: z.infer<typeof insertProductSchema>) {
       const created = await tx.product.create({
         data: {
           ...product,
+          fullDescription: sanitizeRichText(product.fullDescription),
           ageRanges: {
             create: ageRangeIds.map((ageRangeId) => ({ ageRangeId })),
           },
@@ -170,6 +172,7 @@ export async function updateProduct(data: z.infer<typeof updateProductSchema>) {
         where: { id: product.id },
         data: {
           ...product,
+          fullDescription: sanitizeRichText(product.fullDescription),
           // The ticked ranges replace the old ones
           ageRanges: {
             deleteMany: {},

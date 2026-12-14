@@ -307,3 +307,69 @@
 .price-range input[type='range']:focus-visible::-webkit-slider-thumb {
   @apply ring-2 ring-brand-teal ring-offset-2;
 }
+
+/* Rich text from the admin editor (product full description): the editor
+   (components/shared/rich-text-editor.tsx) and the storefront Description
+   tab use the same rules, so what an admin sees is what customers get.
+   Logical properties keep lists and quotes right for right-to-left lines. */
+@layer components {
+  .rich-text > * + * {
+    margin-top: 0.85em;
+  }
+  .rich-text h2,
+  .rich-text h3,
+  .rich-text h4 {
+    @apply font-bold leading-tight text-brand-navy;
+    margin-top: 1.4em;
+  }
+  .rich-text > :first-child {
+    margin-top: 0;
+  }
+  .rich-text h2 {
+    @apply text-[22px] md:text-2xl;
+  }
+  .rich-text h3 {
+    @apply text-lg md:text-xl;
+  }
+  .rich-text h4 {
+    @apply text-base;
+  }
+  .rich-text strong,
+  .rich-text b {
+    @apply font-bold text-brand-navy;
+  }
+  .rich-text a {
+    @apply font-semibold text-brand-teal underline underline-offset-2 hover:text-brand-teal-deep;
+  }
+  .rich-text ul,
+  .rich-text ol {
+    padding-inline-start: 1.4em;
+  }
+  .rich-text ul {
+    list-style: disc;
+  }
+  .rich-text ol {
+    list-style: decimal;
+  }
+  .rich-text li + li,
+  .rich-text li > * + * {
+    margin-top: 0.35em;
+  }
+  .rich-text li::marker {
+    @apply text-brand-teal;
+  }
+  .rich-text blockquote {
+    @apply rounded-e-xl border-s-4 border-brand-teal bg-brand-teal-soft py-3 italic text-brand-navy;
+    padding-inline: 1.1em;
+  }
+  .rich-text code {
+    @apply rounded bg-brand-teal-soft px-1.5 py-0.5 font-mono text-[0.9em] text-brand-navy;
+  }
+  .rich-text hr {
+    @apply border-brand-line;
+    margin-block: 1.6em;
+  }
+  .rich-text [dir='rtl'] {
+    text-align: right;
+  }
+}

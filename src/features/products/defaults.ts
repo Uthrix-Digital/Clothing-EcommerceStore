@@ -11,6 +11,7 @@ export const productDefaultValues = {
   images: [],
   brand: '',
   description: '',
+  fullDescription: '',
   price: '0',
   stock: 0,
   isFeatured: false,
