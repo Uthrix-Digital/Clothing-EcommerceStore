@@ -39,7 +39,9 @@
     "title": "Customer loves",
     "subtitle": "Popular products"
   },
-  "emptyGrid": "No toys here yet. Check back soon!",
+  "grid": {
+    "empty": "No toys here yet. Check back soon!"
+  },
   "offer": {
     "title": "Free island-wide delivery on orders over <amount></amount>",
     "text": "Pay cash when it arrives, or by bank transfer. Easy, safe and made for busy parents.",
