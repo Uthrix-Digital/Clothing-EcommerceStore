@@ -107,9 +107,7 @@ const ReviewForm = ({
           <form method='post' onSubmit={form.handleSubmit(onSubmit)}>
             <DialogHeader>
               <DialogTitle>{t('write')}</DialogTitle>
-              <DialogDescription>
-                {t('writeHint')}
-              </DialogDescription>
+              <DialogDescription>{t('writeHint')}</DialogDescription>
             </DialogHeader>
             <div className='grid gap-4 py-4'>
               <FormField

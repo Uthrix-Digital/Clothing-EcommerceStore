@@ -63,9 +63,7 @@ export default function AuthLinkEmail({
                 {buttonLabel}
               </Button>
             </Section>
-            <Text className='text-sm text-gray-600'>
-              {t('linkExpires')}
-            </Text>
+            <Text className='text-sm text-gray-600'>{t('linkExpires')}</Text>
             <Text className='text-sm break-all text-gray-600'>{url}</Text>
             <Text className='text-sm text-gray-600'>{footer}</Text>
           </Container>

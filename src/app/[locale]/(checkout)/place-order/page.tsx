@@ -41,7 +41,8 @@ const PlaceOrderPage = async () => {
 
   if (!bag || bag.items.length === 0) return localizedRedirect('/bag');
   // The courier needs a phone number to deliver
-  if (!user.address || !user.phoneNumber) return localizedRedirect('/shipping-address');
+  if (!user.address || !user.phoneNumber)
+    return localizedRedirect('/shipping-address');
   // A saved method the store no longer offers (e.g. PayPal, or bank transfer
   // with no active bank account) must be re-picked
   if (!(await isPaymentMethodAvailable(user.paymentMethod))) {

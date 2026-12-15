@@ -84,9 +84,7 @@ export async function createOrder(formData: FormData = new FormData()) {
     if (!user.address || !user.phoneNumber) {
       return {
         success: false,
-        message: user.address
-          ? t('errors.noPhone')
-          : t('errors.noAddress'),
+        message: user.address ? t('errors.noPhone') : t('errors.noAddress'),
         redirectTo: '/shipping-address',
       };
     }

@@ -20,13 +20,8 @@ const ResetPasswordPage = async (props: {
 
   if (error || !token) {
     return (
-      <AuthCard
-        title={t('expiredTitle')}
-        description={t('expiredDescription')}
-      >
-        <AuthNotice variant='error'>
-          {t('expiredNotice')}
-        </AuthNotice>
+      <AuthCard title={t('expiredTitle')} description={t('expiredDescription')}>
+        <AuthNotice variant='error'>{t('expiredNotice')}</AuthNotice>
         <Button
           render={<Link href='/forgot-password' />}
           nativeButton={false}

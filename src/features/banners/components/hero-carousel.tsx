@@ -118,9 +118,7 @@ const HeroCarousel = ({ slides }: { slides: Slide[] }) => {
     >
       {/* Slides are images, so the page's one H1 names the store for search
           engines and screen readers (the static Hero shows its own). */}
-      <h1 className='sr-only'>
-        {t('h1', { name: siteConfig.name })}
-      </h1>
+      <h1 className='sr-only'>{t('h1', { name: siteConfig.name })}</h1>
       <Carousel
         setApi={setApi}
         opts={{ loop: multiple, active: multiple }}

@@ -181,9 +181,7 @@ const InstallPrompt = () => {
             <DrawerTitle className='font-heading text-2xl'>
               {t('iosTitle', { name: siteConfig.name })}
             </DrawerTitle>
-            <DrawerDescription>
-              {t('iosDescription')}
-            </DrawerDescription>
+            <DrawerDescription>{t('iosDescription')}</DrawerDescription>
           </DrawerHeader>
           <ol className='flex flex-col gap-4 px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-brand-ink'>
             <li className='flex items-center gap-3'>

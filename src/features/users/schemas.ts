@@ -27,9 +27,6 @@ export const phoneCodeSchema = z.object({
     .string()
     .transform((v) => v.replace(/\s/g, ''))
     .pipe(
-      z
-        .string()
-        .length(OTP_LENGTH, 'codeDigits')
-        .regex(/^\d+$/, 'codeDigits')
+      z.string().length(OTP_LENGTH, 'codeDigits').regex(/^\d+$/, 'codeDigits')
     ),
 });

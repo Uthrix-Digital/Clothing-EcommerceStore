@@ -169,9 +169,7 @@ const ProfileForm = ({
           // key: a new number starts the panel afresh
           <PhoneVerification key={phoneNumber} phone={phoneNumber} />
         ) : (
-          <p className='text-sm text-brand-body'>
-            {t('mobileOnly')}
-          </p>
+          <p className='text-sm text-brand-body'>{t('mobileOnly')}</p>
         ))}
     </div>
   );

@@ -15,43 +15,43 @@ import { siteConfig } from '@/config/site';
 const FeatureBoxes = () => {
   const t = useTranslations('home.promises');
   const features: {
-  icon: LucideIcon;
-  title: string;
-  text: string;
-  tile: string;
-  badge: string;
-}[] = [
-  {
-    icon: TruckIcon,
-    title: t('freeShipping'),
-    text: t('freeShippingText', {
+    icon: LucideIcon;
+    title: string;
+    text: string;
+    tile: string;
+    badge: string;
+  }[] = [
+    {
+      icon: TruckIcon,
+      title: t('freeShipping'),
+      text: t('freeShippingText', {
         amount: formatCurrency(FREE_SHIPPING_THRESHOLD, { cents: false }),
       }),
-    tile: 'bg-brand-sky',
-    badge: 'bg-brand-teal-bright',
-  },
-  {
-    icon: BanknoteIcon,
-    title: t('payYourWay'),
-    text: t('payYourWayText'),
-    tile: 'bg-brand-lilac',
-    badge: 'bg-[#B661D2]',
-  },
-  {
-    icon: HeadsetIcon,
-    title: t('care'),
-    text: t('careText'),
-    tile: 'bg-brand-mint',
-    badge: 'bg-[#4CB944]',
-  },
-  {
-    icon: RotateCcwIcon,
-    title: t('returns'),
-    text: t('returnsText', { days: RETURN_WINDOW_DAYS }),
-    tile: 'bg-brand-peach',
-    badge: 'bg-brand-orange',
-  },
-];
+      tile: 'bg-brand-sky',
+      badge: 'bg-brand-teal-bright',
+    },
+    {
+      icon: BanknoteIcon,
+      title: t('payYourWay'),
+      text: t('payYourWayText'),
+      tile: 'bg-brand-lilac',
+      badge: 'bg-[#B661D2]',
+    },
+    {
+      icon: HeadsetIcon,
+      title: t('care'),
+      text: t('careText'),
+      tile: 'bg-brand-mint',
+      badge: 'bg-[#4CB944]',
+    },
+    {
+      icon: RotateCcwIcon,
+      title: t('returns'),
+      text: t('returnsText', { days: RETURN_WINDOW_DAYS }),
+      tile: 'bg-brand-peach',
+      badge: 'bg-brand-orange',
+    },
+  ];
 
   return (
     <section

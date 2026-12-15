@@ -19,15 +19,18 @@ const ProductTabs = ({
 
   const tabs = [
     { id: 'description' as const, label: t('description') },
-    { id: 'reviews' as const, label: t('reviewsCount', { count: reviewCount }) },
+    {
+      id: 'reviews' as const,
+      label: t('reviewsCount', { count: reviewCount }),
+    },
   ];
 
   return (
-    <section
-      id='reviews'
-      className='flex scroll-mt-24 flex-col gap-8'
-    >
-      <div role='tablist' className='flex justify-center gap-8 border-b border-brand-line md:gap-12'>
+    <section id='reviews' className='flex scroll-mt-24 flex-col gap-8'>
+      <div
+        role='tablist'
+        className='flex justify-center gap-8 border-b border-brand-line md:gap-12'
+      >
         {tabs.map((item) => (
           <button
             key={item.id}
@@ -45,13 +48,7 @@ const ProductTabs = ({
           </button>
         ))}
       </div>
-      <div role='tabpanel'>
-        {tab === 'description' ? (
-          description
-        ) : (
-          reviews
-        )}
-      </div>
+      <div role='tabpanel'>{tab === 'description' ? description : reviews}</div>
     </section>
   );
 };

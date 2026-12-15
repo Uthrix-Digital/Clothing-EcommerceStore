@@ -160,9 +160,7 @@ const BagTable = ({ bag }: { bag?: Bag }) => {
     return (
       <div className='flex flex-col items-center gap-4 rounded-2xl border border-dashed border-brand-line bg-muted/50 px-6 py-16 text-center'>
         <p className='text-2xl font-bold text-brand-navy'>{t('empty')}</p>
-        <p className='text-brand-gray'>
-          {t('findSomething')}
-        </p>
+        <p className='text-brand-gray'>{t('findSomething')}</p>
         <Link href='/search' className='btn-pill'>
           {t('startShopping')}
         </Link>

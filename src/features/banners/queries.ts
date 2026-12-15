@@ -137,16 +137,8 @@ export async function getActiveFeaturedBanners() {
     ({ titleSi, descriptionSi, buttonLabelSi, ...banner }) => ({
       ...banner,
       title: localized(locale, banner.title, titleSi),
-      description: localizedOptional(
-        locale,
-        banner.description,
-        descriptionSi
-      ),
-      buttonLabel: localizedOptional(
-        locale,
-        banner.buttonLabel,
-        buttonLabelSi
-      ),
+      description: localizedOptional(locale, banner.description, descriptionSi),
+      buttonLabel: localizedOptional(locale, banner.buttonLabel, buttonLabelSi),
     })
   );
 }

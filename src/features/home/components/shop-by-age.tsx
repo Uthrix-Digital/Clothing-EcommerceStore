@@ -29,10 +29,7 @@ const ShopByAge = ({ ageRanges }: { ageRanges: StoreAgeRange[] }) => {
 
   return (
     <section className='wrapper flex flex-col gap-6 !pb-0 !pt-16 md:gap-10 md:!pt-24'>
-      <SectionHeading
-        title={t('title')}
-        subtitle={t('subtitle')}
-      />
+      <SectionHeading title={t('title')} subtitle={t('subtitle')} />
       <Carousel opts={{ align: 'start', dragFree: true }} className='md:px-6'>
         <CarouselContent
           className={cn(ageRanges.length <= PER_ROW_LG && 'lg:justify-center')}

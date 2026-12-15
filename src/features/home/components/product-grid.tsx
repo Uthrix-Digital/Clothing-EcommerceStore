@@ -9,9 +9,7 @@ const ProductGrid = ({ products, bag }: { products: Product[]; bag?: Bag }) => {
   const t = useTranslations('home');
   if (products.length === 0) {
     return (
-      <p className='py-10 text-center text-brand-gray'>
-        {t('emptyGrid')}
-      </p>
+      <p className='py-10 text-center text-brand-gray'>{t('emptyGrid')}</p>
     );
   }
 

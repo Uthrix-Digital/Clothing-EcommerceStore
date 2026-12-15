@@ -20,60 +20,58 @@ const categoryOrder = [{ position: 'asc' as const }, { name: 'asc' as const }];
 // order. Cached per request (the header and the page both ask for it) and
 // across requests under CATEGORIES_CACHE_TAG.
 const getCachedStoreCategories = unstable_cache(
-    async (): Promise<StoreCategory[]> => {
-      const data = await prisma.category.findMany({
-        where: { isActive: true, products: { some: {} } },
-        orderBy: categoryOrder,
-        select: {
-          id: true,
-          name: true,
-          nameSi: true,
-          slug: true,
-          icon: true,
-          _count: { select: { products: true } },
-          subcategories: {
-            where: { isActive: true, products: { some: {} } },
-            orderBy: categoryOrder,
-            select: {
-              id: true,
-              name: true,
-              nameSi: true,
-              slug: true,
-              _count: { select: { products: true } },
-            },
+  async (): Promise<StoreCategory[]> => {
+    const data = await prisma.category.findMany({
+      where: { isActive: true, products: { some: {} } },
+      orderBy: categoryOrder,
+      select: {
+        id: true,
+        name: true,
+        nameSi: true,
+        slug: true,
+        icon: true,
+        _count: { select: { products: true } },
+        subcategories: {
+          where: { isActive: true, products: { some: {} } },
+          orderBy: categoryOrder,
+          select: {
+            id: true,
+            name: true,
+            nameSi: true,
+            slug: true,
+            _count: { select: { products: true } },
           },
         },
-      });
+      },
+    });
 
-      return data.map(({ _count, subcategories, ...category }) => ({
-        ...category,
+    return data.map(({ _count, subcategories, ...category }) => ({
+      ...category,
+      productCount: _count.products,
+      subcategories: subcategories.map(({ _count, ...sub }) => ({
+        ...sub,
         productCount: _count.products,
-        subcategories: subcategories.map(({ _count, ...sub }) => ({
-          ...sub,
-          productCount: _count.products,
-        })),
-      }));
-    },
-    // v2: rows carry nameSi
-    ['store-categories-v2'],
-    { tags: [CATEGORIES_CACHE_TAG], revalidate: CATEGORIES_CACHE_SECONDS }
-  );
+      })),
+    }));
+  },
+  // v2: rows carry nameSi
+  ['store-categories-v2'],
+  { tags: [CATEGORIES_CACHE_TAG], revalidate: CATEGORIES_CACHE_SECONDS }
+);
 
 // Names in the shopper's language (both languages share one cache entry)
-export const getStoreCategories = cache(
-  async (): Promise<StoreCategory[]> => {
-    const [categories, locale] = await Promise.all([
-      getCachedStoreCategories(),
-      getLocale(),
-    ]);
-    return categories.map((category) => ({
-      ...localizeNamed(category, locale),
-      subcategories: category.subcategories.map((sub) =>
-        localizeNamed(sub, locale)
-      ),
-    }));
-  }
-);
+export const getStoreCategories = cache(async (): Promise<StoreCategory[]> => {
+  const [categories, locale] = await Promise.all([
+    getCachedStoreCategories(),
+    getLocale(),
+  ]);
+  return categories.map((category) => ({
+    ...localizeNamed(category, locale),
+    subcategories: category.subcategories.map((sub) =>
+      localizeNamed(sub, locale)
+    ),
+  }));
+});
 
 // The category behind a /search?category= value: its slug, or (for links
 // from before categories had slugs) its exact name, ignoring case.

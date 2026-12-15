@@ -22,34 +22,32 @@ const ageRangeOrder = [
 // active ones with at least one product, in position order. Cached per
 // request and across requests under AGE_RANGES_CACHE_TAG.
 const getCachedStoreAgeRanges = unstable_cache(
-    async (): Promise<StoreAgeRange[]> =>
-      prisma.ageRange.findMany({
-        where: { isActive: true, products: { some: {} } },
-        orderBy: ageRangeOrder,
-        select: {
-          id: true,
-          label: true,
-          unit: true,
-          unitSi: true,
-          slug: true,
-          image: true,
-        },
-      }),
-    // v2: rows carry unitSi
-    ['store-age-ranges-v2'],
-    { tags: [AGE_RANGES_CACHE_TAG], revalidate: AGE_RANGES_CACHE_SECONDS }
-  );
+  async (): Promise<StoreAgeRange[]> =>
+    prisma.ageRange.findMany({
+      where: { isActive: true, products: { some: {} } },
+      orderBy: ageRangeOrder,
+      select: {
+        id: true,
+        label: true,
+        unit: true,
+        unitSi: true,
+        slug: true,
+        image: true,
+      },
+    }),
+  // v2: rows carry unitSi
+  ['store-age-ranges-v2'],
+  { tags: [AGE_RANGES_CACHE_TAG], revalidate: AGE_RANGES_CACHE_SECONDS }
+);
 
 // Units in the shopper's language (both languages share one cache entry)
-export const getStoreAgeRanges = cache(
-  async (): Promise<StoreAgeRange[]> => {
-    const [ranges, locale] = await Promise.all([
-      getCachedStoreAgeRanges(),
-      getLocale(),
-    ]);
-    return ranges.map((range) => localizeAgeRange(range, locale));
-  }
-);
+export const getStoreAgeRanges = cache(async (): Promise<StoreAgeRange[]> => {
+  const [ranges, locale] = await Promise.all([
+    getCachedStoreAgeRanges(),
+    getLocale(),
+  ]);
+  return ranges.map((range) => localizeAgeRange(range, locale));
+});
 
 // Every age range with its product count, for /admin/age-ranges
 export async function getAllAgeRangesForAdmin() {

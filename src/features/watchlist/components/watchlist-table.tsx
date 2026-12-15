@@ -30,12 +30,8 @@ const WatchlistTable = ({
     return (
       <div className='flex flex-col items-center gap-4 rounded-2xl border border-dashed border-brand-line bg-muted/50 px-6 py-16 text-center'>
         <Heart className='size-12 text-brand-rose' strokeWidth={1.25} />
-        <p className='text-2xl font-bold text-brand-navy'>
-          {t('empty')}
-        </p>
-        <p className='text-brand-gray'>
-          {t('emptyHint')}
-        </p>
+        <p className='text-2xl font-bold text-brand-navy'>{t('empty')}</p>
+        <p className='text-brand-gray'>{t('emptyHint')}</p>
         <Link href='/search' className='btn-pill'>
           {t('startShopping')}
         </Link>

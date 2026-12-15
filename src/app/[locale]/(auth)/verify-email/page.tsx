@@ -23,13 +23,8 @@ const VerifyEmailPage = async (props: {
 
   if (error) {
     return (
-      <AuthCard
-        title={t('expiredTitle')}
-        description={t('expiredDescription')}
-      >
-        <AuthNotice variant='error'>
-          {t('expiredNotice')}
-        </AuthNotice>
+      <AuthCard title={t('expiredTitle')} description={t('expiredDescription')}>
+        <AuthNotice variant='error'>{t('expiredNotice')}</AuthNotice>
         <p className='text-center text-sm text-muted-foreground'>
           {t('newLinkHint')}
         </p>

@@ -77,9 +77,7 @@ const BankDetails = ({
         </dl>
       )}
       {accounts.length > 1 && (
-        <p className='text-sm text-brand-ink2'>
-          {t('anyAccount')}
-        </p>
+        <p className='text-sm text-brand-ink2'>{t('anyAccount')}</p>
       )}
       {accounts.map((account) => (
         <dl

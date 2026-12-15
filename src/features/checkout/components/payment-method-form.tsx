@@ -31,11 +31,13 @@ import BankTransferNote from '@/features/checkout/components/bank-transfer-note'
 import { cn } from '@/lib/utils';
 
 // Label and hint: checkout.methods.<method>
-const METHOD_ICONS: Record<string, React.ComponentType<{ className?: string }>> =
-  {
-    [CASH_ON_DELIVERY]: Banknote,
-    [BANK_TRANSFER]: Landmark,
-  };
+const METHOD_ICONS: Record<
+  string,
+  React.ComponentType<{ className?: string }>
+> = {
+  [CASH_ON_DELIVERY]: Banknote,
+  [BANK_TRANSFER]: Landmark,
+};
 
 const PaymentMethodForm = ({
   preferredPaymentMethod,

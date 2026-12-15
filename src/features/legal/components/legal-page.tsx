@@ -2,7 +2,6 @@ import type { LegalDocument } from '@/features/legal/types';
 import { useFormatter, useTranslations } from 'next-intl';
 import PageBanner from '@/components/shared/page-banner';
 
-
 // Shared layout for Privacy Policy and Terms & Conditions
 const LegalPage = ({
   document: { title, updated, intro, sections },

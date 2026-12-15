@@ -72,9 +72,7 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
         {items.length === 0 ? (
           <div className='flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center'>
             <Heart className='size-12 text-brand-gray' strokeWidth={1.25} />
-            <p className='text-brand-gray'>
-              {t('emptyHint')}
-            </p>
+            <p className='text-brand-gray'>{t('emptyHint')}</p>
             {!signedIn ? (
               <DrawerClose
                 render={

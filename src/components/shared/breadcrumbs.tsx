@@ -29,7 +29,10 @@ const Breadcrumbs = async ({
   }));
 
   return (
-    <nav aria-label={t('breadcrumb')} className={cn('wrapper !py-3', className)}>
+    <nav
+      aria-label={t('breadcrumb')}
+      className={cn('wrapper !py-3', className)}
+    >
       <JsonLd data={breadcrumbJsonLd(localized)} />
       <ol className='flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm font-semibold leading-snug'>
         {items.map((item, i) => {

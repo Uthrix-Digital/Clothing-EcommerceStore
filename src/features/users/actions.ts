@@ -152,9 +152,7 @@ export async function updateProfile(
     return {
       success: true,
       message:
-        phoneChanged && phone
-          ? t('profileUpdatedVerify')
-          : t('profileUpdated'),
+        phoneChanged && phone ? t('profileUpdatedVerify') : t('profileUpdated'),
     };
   } catch (error) {
     return { success: false, message: await localizedError(error) };

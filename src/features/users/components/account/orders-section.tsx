@@ -53,29 +53,29 @@ const StatusBadge = ({
 }) => {
   const format = useFormatter();
   return (
-  <span
-    className={cn(
-      'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold',
-      done
-        ? 'bg-brand-green/10 text-[#1b8a09]'
-        : 'bg-brand-orange/10 text-[#b85d0c]'
-    )}
-    title={
-      done && date
-        ? format.dateTime(new Date(date), {
-            dateStyle: 'medium',
-            timeStyle: 'short',
-          })
-        : undefined
-    }
-  >
-    {done ? (
-      <CheckCircle2Icon className='size-3.5' aria-hidden='true' />
-    ) : (
-      <ClockIcon className='size-3.5' aria-hidden='true' />
-    )}
-    {done ? doneLabel : pendingLabel}
-  </span>
+    <span
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold',
+        done
+          ? 'bg-brand-green/10 text-[#1b8a09]'
+          : 'bg-brand-orange/10 text-[#b85d0c]'
+      )}
+      title={
+        done && date
+          ? format.dateTime(new Date(date), {
+              dateStyle: 'medium',
+              timeStyle: 'short',
+            })
+          : undefined
+      }
+    >
+      {done ? (
+        <CheckCircle2Icon className='size-3.5' aria-hidden='true' />
+      ) : (
+        <ClockIcon className='size-3.5' aria-hidden='true' />
+      )}
+      {done ? doneLabel : pendingLabel}
+    </span>
   );
 };
 
@@ -110,7 +110,9 @@ const OrderCard = ({ order }: { order: AccountOrder }) => {
             </span>
           </div>
           <div className='text-brand-body'>
-            {format.dateTime(new Date(order.createdAt), { dateStyle: 'medium' })}
+            {format.dateTime(new Date(order.createdAt), {
+              dateStyle: 'medium',
+            })}
           </div>
           <div className='text-brand-body'>
             {t('items', { count: itemCount })}
@@ -212,7 +214,8 @@ const OrderCard = ({ order }: { order: AccountOrder }) => {
           href={`/order/${order.id}`}
           className='inline-flex items-center gap-1.5 justify-self-start font-semibold text-brand-teal hover:underline sm:col-span-2 xl:col-span-1 xl:justify-self-end'
         >
-          {t('details')} <ArrowRightIcon className='size-4' aria-hidden='true' />
+          {t('details')}{' '}
+          <ArrowRightIcon className='size-4' aria-hidden='true' />
         </Link>
       </footer>
     </article>
@@ -241,7 +244,10 @@ const OrdersSection = ({
       <div className='mb-6 grid grid-cols-3 gap-2 sm:gap-3'>
         <Stat label={t('stats.orders')} value={String(stats.total)} />
         <Stat label={t('stats.inProgress')} value={String(stats.inProgress)} />
-        <Stat label={t('stats.totalPaid')} value={formatCurrency(stats.totalSpent)} />
+        <Stat
+          label={t('stats.totalPaid')}
+          value={formatCurrency(stats.totalSpent)}
+        />
       </div>
 
       {orders.length === 0 ? (
@@ -249,9 +255,7 @@ const OrdersSection = ({
           <PackageIcon className='size-10 text-brand-gray' aria-hidden='true' />
           <div>
             <p className='font-semibold text-brand-ink'>{t('empty')}</p>
-            <p className='text-sm text-brand-body'>
-              {t('emptyHint')}
-            </p>
+            <p className='text-sm text-brand-body'>{t('emptyHint')}</p>
           </div>
           <Link href='/search' className={primaryButtonClass}>
             {t('startShopping')}

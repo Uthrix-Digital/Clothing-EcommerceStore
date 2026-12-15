@@ -79,9 +79,7 @@ const TabContent = async ({
           id='address'
           icon={MapPinIcon}
           title={t('addressTitle')}
-          description={
-            account.address ? t('addressSaved') : t('addressEmpty')
-          }
+          description={account.address ? t('addressSaved') : t('addressEmpty')}
         >
           <AddressForm address={account.address} />
         </AccountCard>
@@ -131,10 +129,12 @@ const AccountPage = async (props: {
   ]);
 
   const memberSince = new Date(account.createdAt).toLocaleDateString(
-    LOCALE_TAGS[locale], {
-    month: 'long',
-    year: 'numeric',
-  });
+    LOCALE_TAGS[locale],
+    {
+      month: 'long',
+      year: 'numeric',
+    }
+  );
 
   return (
     <>
@@ -146,9 +146,7 @@ const AccountPage = async (props: {
         ]}
       />
       <div className='wrapper flex flex-col gap-6 !pb-16 !pt-8 md:gap-8 md:!pb-20 md:!pt-12'>
-        <p className='text-brand-body'>
-          {t('intro')}
-        </p>
+        <p className='text-brand-body'>{t('intro')}</p>
 
         {/* grid-cols-1 (minmax(0,1fr)) keeps the column at screen width on
             phones; without it the column grows to its widest content. */}

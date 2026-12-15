@@ -10,11 +10,7 @@ export const insertReviewSchema = z.object({
   description: z.string().min(3, 'reviewDescriptionMin'),
   productId: z.string().min(1, 'Product is required'),
   userId: z.string().min(1, 'User is required'),
-  rating: z.coerce
-    .number()
-    .int()
-    .min(1, 'ratingRange')
-    .max(5, 'ratingRange'),
+  rating: z.coerce.number().int().min(1, 'ratingRange').max(5, 'ratingRange'),
 });
 
 // Optional text: blank means "use the default" and is stored as null

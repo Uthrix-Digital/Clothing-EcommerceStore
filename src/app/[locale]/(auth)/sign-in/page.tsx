@@ -35,9 +35,7 @@ const SignInPage = async (props: {
   return (
     <AuthCard title={t('title')} description={t('description')}>
       {reset === 'success' && (
-        <AuthNotice variant='success'>
-          {t('resetDone')}
-        </AuthNotice>
+        <AuthNotice variant='success'>{t('resetDone')}</AuthNotice>
       )}
       {error && (
         <AuthNotice variant='error'>

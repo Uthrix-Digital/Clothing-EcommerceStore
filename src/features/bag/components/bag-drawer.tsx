@@ -68,9 +68,7 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
               className='size-12 text-brand-gray'
               strokeWidth={1.25}
             />
-            <p className='text-brand-gray'>
-              {t('findSomething')}
-            </p>
+            <p className='text-brand-gray'>{t('findSomething')}</p>
             <DrawerClose
               render={
                 <Link

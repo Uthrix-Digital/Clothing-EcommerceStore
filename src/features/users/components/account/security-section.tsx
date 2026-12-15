@@ -129,22 +129,22 @@ const SignInMethod = ({
 }) => {
   const t = useTranslations('account.security');
   return (
-  <li className='flex items-center justify-between gap-3 rounded-xl border border-brand-line px-4 py-3'>
-    <span className='flex items-center gap-3 font-semibold text-brand-ink'>
-      {icon}
-      {label}
-    </span>
-    {connected ? (
-      <span className='inline-flex items-center gap-1 text-xs font-bold text-[#1b8a09]'>
-        <CheckCircle2Icon className='size-4' aria-hidden='true' />{' '}
-        {t('connected')}
+    <li className='flex items-center justify-between gap-3 rounded-xl border border-brand-line px-4 py-3'>
+      <span className='flex items-center gap-3 font-semibold text-brand-ink'>
+        {icon}
+        {label}
       </span>
-    ) : (
-      <span className='text-xs font-semibold text-brand-gray'>
-        {t('notSetUp')}
-      </span>
-    )}
-  </li>
+      {connected ? (
+        <span className='inline-flex items-center gap-1 text-xs font-bold text-[#1b8a09]'>
+          <CheckCircle2Icon className='size-4' aria-hidden='true' />{' '}
+          {t('connected')}
+        </span>
+      ) : (
+        <span className='text-xs font-semibold text-brand-gray'>
+          {t('notSetUp')}
+        </span>
+      )}
+    </li>
   );
 };
 
@@ -203,18 +203,16 @@ const SecuritySection = ({
             )}
           </ul>
           {googleAvailable && !hasGoogle && (
-            <p className='text-sm text-brand-body'>
-              {t('connectGoogle')}
-            </p>
+            <p className='text-sm text-brand-body'>{t('connectGoogle')}</p>
           )}
         </div>
 
         <div className='flex flex-wrap items-center justify-between gap-4 border-t border-brand-line pt-6'>
           <div>
-            <h3 className='font-semibold text-brand-ink'>{t('otherDevices')}</h3>
-            <p className='text-sm text-brand-body'>
-              {t('otherDevicesHint')}
-            </p>
+            <h3 className='font-semibold text-brand-ink'>
+              {t('otherDevices')}
+            </h3>
+            <p className='text-sm text-brand-body'>{t('otherDevicesHint')}</p>
           </div>
           <button
             type='button'

@@ -33,10 +33,7 @@ const CategoryCollection = ({
 
   return (
     <section className='wrapper flex flex-col gap-6 !pb-2 !pt-8 md:gap-8 md:!pb-4 md:!pt-10'>
-      <SectionHeading
-        title={t('title')}
-        subtitle={t('subtitle')}
-      />
+      <SectionHeading title={t('title')} subtitle={t('subtitle')} />
       <Carousel opts={{ align: 'start', dragFree: true }} className='md:px-6'>
         <CarouselContent
           className={cn(categories.length <= PER_ROW_LG && 'lg:justify-center')}

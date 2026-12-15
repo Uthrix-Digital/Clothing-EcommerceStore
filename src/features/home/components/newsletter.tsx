@@ -36,9 +36,7 @@ const Newsletter = () => {
         <div className='flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-12'>
           <div className='flex max-w-xl flex-col gap-2'>
             <h2 className='section-title'>{t('title')}</h2>
-            <p className='section-subtitle'>
-              {t('text')}
-            </p>
+            <p className='section-subtitle'>{t('text')}</p>
           </div>
           <form
             onSubmit={handleSubmit}

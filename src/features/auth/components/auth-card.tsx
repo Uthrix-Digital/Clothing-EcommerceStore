@@ -21,7 +21,10 @@ const AuthCard = ({
     <div className='mx-auto grid w-full max-w-4xl overflow-hidden rounded-[24px] border border-brand-line bg-white shadow-card md:grid-cols-2 md:rounded-[32px]'>
       <div className='flex flex-col gap-6 px-6 py-8 sm:px-10 md:py-12'>
         <div className='flex flex-col items-center gap-4 text-center'>
-          <Link href='/' aria-label={tCommon('homeLabel', { name: siteConfig.name })}>
+          <Link
+            href='/'
+            aria-label={tCommon('homeLabel', { name: siteConfig.name })}
+          >
             <Image
               src='/images/brand/logo.svg'
               width={792}
@@ -52,9 +55,7 @@ const AuthCard = ({
         />
         <div className='absolute inset-x-6 bottom-6 rounded-2xl bg-white/90 p-5 backdrop-blur'>
           <p className='font-bold text-brand-navy'>{t('cardTagline')}</p>
-          <p className='mt-1 text-sm text-brand-body'>
-            {t('cardPerks')}
-          </p>
+          <p className='mt-1 text-sm text-brand-body'>{t('cardPerks')}</p>
         </div>
       </div>
     </div>

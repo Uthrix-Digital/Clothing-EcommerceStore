@@ -149,7 +149,11 @@ export function resolveSelection(
     const found = findSize(options.sizes, pick.size);
     if (!found) {
       return pick.size
-        ? { ok: false, code: 'sizeUnavailable', message: 'That size is not available' }
+        ? {
+            ok: false,
+            code: 'sizeUnavailable',
+            message: 'That size is not available',
+          }
         : { ok: false, code: 'chooseSize', message: 'Choose a size' };
     }
     size = found;

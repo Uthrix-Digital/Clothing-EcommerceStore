@@ -74,7 +74,9 @@ const BlogSidebar = async ({
                           : 'border-brand-line bg-white group-hover:border-brand-teal'
                       )}
                     >
-                      {active && <CheckIcon className='size-3' strokeWidth={3} />}
+                      {active && (
+                        <CheckIcon className='size-3' strokeWidth={3} />
+                      )}
                     </span>
                     {c}
                   </Link>

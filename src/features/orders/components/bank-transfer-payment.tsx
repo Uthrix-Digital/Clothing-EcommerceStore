@@ -148,9 +148,7 @@ const BankTransferPayment = ({
         {accounts.length > 0 ? (
           <BankDetails accounts={accounts} amount={amount} />
         ) : (
-          <p className='text-sm text-brand-ink2'>
-            {t('contactForBank')}
-          </p>
+          <p className='text-sm text-brand-ink2'>{t('contactForBank')}</p>
         )}
       </Step>
 
@@ -236,9 +234,7 @@ const BankTransferPayment = ({
             {hasSlip ? t('uploadDifferent') : t('uploadPayment')}
           </button>
         )}
-        <p className='text-xs text-brand-ink2'>
-          {t('formats')}
-        </p>
+        <p className='text-xs text-brand-ink2'>{t('formats')}</p>
         {error && (
           <p
             id={`${inputId}-error`}
@@ -280,9 +276,7 @@ const BankTransferPayment = ({
         )}
       </Step>
 
-      <p className='text-sm text-brand-ink2'>
-        {t('confirmNote')}
-      </p>
+      <p className='text-sm text-brand-ink2'>{t('confirmNote')}</p>
     </div>
   );
 };

@@ -87,22 +87,20 @@ const PhoneVerification = ({ phone }: { phone: string }) => {
           aria-hidden='true'
         />
         <p className='text-sm text-brand-body'>
-          {codeSent ? (
-            t.rich('codeSent', {
-              length: OTP_LENGTH,
-              phone: formatPhone(phone),
-              strong: (chunks) => (
-                <span className='font-semibold text-brand-ink'>{chunks}</span>
-              ),
-            })
-          ) : (
-            t.rich('intro', {
-              phone: formatPhone(phone),
-              strong: (chunks) => (
-                <span className='font-semibold text-brand-ink'>{chunks}</span>
-              ),
-            })
-          )}
+          {codeSent
+            ? t.rich('codeSent', {
+                length: OTP_LENGTH,
+                phone: formatPhone(phone),
+                strong: (chunks) => (
+                  <span className='font-semibold text-brand-ink'>{chunks}</span>
+                ),
+              })
+            : t.rich('intro', {
+                phone: formatPhone(phone),
+                strong: (chunks) => (
+                  <span className='font-semibold text-brand-ink'>{chunks}</span>
+                ),
+              })}
         </p>
       </div>
 

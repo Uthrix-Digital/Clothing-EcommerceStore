@@ -53,7 +53,10 @@ const OrderDetails = ({
   const format = useFormatter();
   const methodLabel = usePaymentMethodLabel();
   const dateTime = (date: Date) =>
-    format.dateTime(new Date(date), { dateStyle: 'medium', timeStyle: 'short' });
+    format.dateTime(new Date(date), {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    });
 
   const isPaid = isPaidStatus(status);
   const isDelivered = isDeliveredStatus(status);

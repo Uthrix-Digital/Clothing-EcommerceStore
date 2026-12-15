@@ -1,8 +1,4 @@
-import {
-  localized,
-  localizedOptional,
-  missingSinhala,
-} from '@/i18n/localized';
+import { localized, localizedOptional, missingSinhala } from '@/i18n/localized';
 
 describe('localized', () => {
   it('shows Sinhala on the Sinhala store when there is some', () => {

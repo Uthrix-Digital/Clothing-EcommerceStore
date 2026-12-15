@@ -16,8 +16,7 @@ export async function localizedError(error: unknown): Promise<string> {
   }
   if (error instanceof Error && error.name === 'ZodError') {
     const t = await getTranslations('validation');
-    const issues = (error as Error & { errors: { message: string }[] })
-      .errors;
+    const issues = (error as Error & { errors: { message: string }[] }).errors;
     return issues
       .map(({ message }) => {
         const key = message as Parameters<typeof t>[0];

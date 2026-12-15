@@ -150,9 +150,7 @@ const ShippingAddressForm = ({
                       />
                     )}
                   </div>
-                  <p className='text-xs text-brand-gray'>
-                    {t('phoneHint')}
-                  </p>
+                  <p className='text-xs text-brand-gray'>{t('phoneHint')}</p>
                   <FormMessage />
                 </FormItem>
               )}
