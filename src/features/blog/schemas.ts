@@ -64,6 +64,20 @@ export const blogDraftSchema = insertBlogPostSchema
   .omit({ image: true, isPublished: true, publishedAt: true })
   .extend({ publishedAt: insertBlogPostSchema.shape.publishedAt.optional() });
 
+// A rewrite of an existing post sent by the writing task
+// (PATCH /api/blog/posts/[slug]). Only the words change: the slug (the
+// post's address), cover image, date and published state stay as they are.
+export const blogPostPatchSchema = insertBlogPostSchema
+  .pick({
+    title: true,
+    excerpt: true,
+    content: true,
+    category: true,
+    tags: true,
+  })
+  .partial()
+  .refine((patch) => Object.keys(patch).length > 0, 'Send at least one field');
+
 export const updateBlogPostSchema = insertBlogPostSchema.extend({
   id: z.string().uuid('Invalid post'),
 });

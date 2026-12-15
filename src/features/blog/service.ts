@@ -60,3 +60,61 @@ export async function createBlogDraft(draft: {
     select: { id: true, slug: true },
   });
 }
+
+// Full post for the writing task (GET /api/blog/posts/[slug]), drafts too
+export async function getBlogPostForApi(slug: string) {
+  return prisma.blogPost.findUnique({
+    where: { slug },
+    select: {
+      id: true,
+      slug: true,
+      title: true,
+      excerpt: true,
+      content: true,
+      category: true,
+      tags: true,
+      image: true,
+      isPublished: true,
+      publishedAt: true,
+      updatedAt: true,
+    },
+  });
+}
+
+// Every post's address and state, so the writing task can find what to rewrite
+export async function listBlogPostsForApi() {
+  return prisma.blogPost.findMany({
+    orderBy: { publishedAt: 'desc' },
+    select: { slug: true, title: true, isPublished: true, publishedAt: true },
+  });
+}
+
+// Saves a rewrite of a post's words. The caller has checked the key and
+// parsed blogPostPatchSchema. Returns null when no post has the slug.
+export async function updateBlogPostWords(
+  slug: string,
+  patch: {
+    title?: string;
+    excerpt?: string;
+    content?: string;
+    category?: string;
+    tags?: string[];
+  }
+) {
+  const existing = await prisma.blogPost.findUnique({
+    where: { slug },
+    select: { id: true },
+  });
+  if (!existing) return null;
+
+  return prisma.blogPost.update({
+    where: { id: existing.id },
+    data: {
+      ...patch,
+      ...(patch.content !== undefined && {
+        content: sanitizeBlogContent(patch.content),
+      }),
+    },
+    select: { slug: true, isPublished: true },
+  });
+}
