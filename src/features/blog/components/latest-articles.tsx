@@ -12,7 +12,7 @@ const LatestArticles = ({ posts }: { posts: BlogPostSummary[] }) => {
   if (posts.length === 0) return null;
 
   return (
-    <section className='wrapper flex flex-col gap-8 pb-16! pt-0! md:gap-8 md:pb-4!'>
+    <section className='wrapper flex flex-col gap-8 pb-16! pt-12! md:gap-8 md:pb-4!'>
       <SectionHeading
         title='Our latest news & articles'
         subtitle='Play ideas, toy safety tips and stories from the KOKOKIDS family.'
