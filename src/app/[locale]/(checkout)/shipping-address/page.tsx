@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { requireUser } from '@/lib/auth/guards';
-import { getMyBag } from '@/features/bag/queries';
+import { getMyBagForDisplay } from '@/features/bag/queries';
 import { getUserById } from '@/features/users/queries';
 import { Metadata } from 'next';
 import { localizedRedirect } from '@/i18n/server';
@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const ShippingAddressPage = async () => {
-  const bag = await getMyBag();
+  const bag = await getMyBagForDisplay();
 
   if (!bag || bag.items.length === 0) return localizedRedirect('/bag');
 

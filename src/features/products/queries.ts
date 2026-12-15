@@ -1,5 +1,8 @@
 import 'server-only';
 
+import { localizeAgeRange } from '@/features/age-ranges/localize';
+import { localizeProduct } from '@/features/products/localize';
+import { getLocale } from 'next-intl/server';
 import { cache } from 'react';
 import { prisma } from '@/lib/db/prisma';
 import { convertToPlainObject } from '@/lib/utils';
@@ -29,31 +32,42 @@ export async function getLatestProducts() {
 // Get single product by it's slug. Cached per request: the product page's
 // generateMetadata and the page itself both ask for it.
 // `colors` comes back parsed (the JSON column is checked here).
+// Names and descriptions come in the shopper's language (localizeProduct).
 export const getProductBySlug = cache(async (slug: string) => {
-  const product = await prisma.product.findFirst({
-    where: { slug: slug },
-    include: {
-      category: { select: { name: true, slug: true } },
-      subcategory: { select: { name: true, slug: true, isActive: true } },
-      ageRanges: {
-        where: { ageRange: { isActive: true } },
-        orderBy: { ageRange: { position: 'asc' } },
-        select: {
-          ageRange: { select: { label: true, unit: true, slug: true } },
+  const [product, locale] = await Promise.all([
+    prisma.product.findFirst({
+      where: { slug: slug },
+      include: {
+        category: { select: { name: true, nameSi: true, slug: true } },
+        subcategory: {
+          select: { name: true, nameSi: true, slug: true, isActive: true },
+        },
+        ageRanges: {
+          where: { ageRange: { isActive: true } },
+          orderBy: { ageRange: { position: 'asc' } },
+          select: {
+            ageRange: {
+              select: { label: true, unit: true, unitSi: true, slug: true },
+            },
+          },
         },
       },
-    },
-  });
+    }),
+    getLocale(),
+  ]);
   if (!product) return null;
 
   // Hidden subcategories and age ranges don't show in the store
   const { subcategory, ageRanges, ...rest } = product;
-  return {
-    ...rest,
-    colors: parseProductColors(product.colors),
-    subcategory: subcategory?.isActive ? subcategory : null,
-    ageRanges: ageRanges.map((a) => a.ageRange),
-  };
+  return localizeProduct(
+    {
+      ...rest,
+      colors: parseProductColors(product.colors),
+      subcategory: subcategory?.isActive ? subcategory : null,
+      ageRanges: ageRanges.map((a) => localizeAgeRange(a.ageRange, locale)),
+    },
+    locale
+  );
 });
 
 // Every product, lightest fields first: for the sitemap and llms.txt
@@ -131,10 +145,11 @@ export async function getAllProducts({
   const queryFilter: Prisma.ProductWhereInput =
     query && query !== 'all'
       ? {
-          name: {
-            contains: query,
-            mode: 'insensitive',
-          } as Prisma.StringFilter,
+          // Shoppers may type the English or the Sinhala name
+          OR: [
+            { name: { contains: query, mode: 'insensitive' } },
+            { nameSi: { contains: query, mode: 'insensitive' } },
+          ],
         }
       : {};
 
@@ -205,13 +220,16 @@ export async function getAllProducts({
               : { createdAt: 'desc' },
       skip: (page - 1) * limit,
       take: limit,
-      include: { category: { select: { name: true, slug: true } } },
+      include: {
+        category: { select: { name: true, nameSi: true, slug: true } },
+      },
     }),
     prisma.product.count({ where }),
   ]);
+  const locale = await getLocale();
 
   return {
-    data,
+    data: data.map((product) => localizeProduct(product, locale)),
     totalPages: Math.ceil(dataCount / limit),
   };
 }
@@ -223,8 +241,11 @@ export async function getFeaturedProducts() {
     orderBy: { createdAt: 'desc' },
     take: 10,
   });
+  const locale = await getLocale();
 
-  return convertToPlainObject(data);
+  return convertToPlainObject(
+    data.map((product) => localizeProduct(product, locale))
+  );
 }
 
 // A product's stock ledger, newest first, for the admin product page

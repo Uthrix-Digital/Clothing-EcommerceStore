@@ -7,6 +7,7 @@ import checkout from './checkout.json';
 import common from './common.json';
 import consent from './consent.json';
 import contact from './contact.json';
+import email from './email.json';
 import faq from './faq.json';
 import footer from './footer.json';
 import header from './header.json';
@@ -32,6 +33,7 @@ const messages: Messages = {
   common,
   consent,
   contact,
+  email,
   faq,
   footer,
   header,

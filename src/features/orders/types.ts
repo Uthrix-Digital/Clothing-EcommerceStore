@@ -22,8 +22,13 @@ export type ManualOrderInput = z.input<typeof manualOrderSchema>;
 export type ManualOrder = z.output<typeof manualOrderSchema>;
 export type OrderDetailsInput = z.input<typeof orderDetailsSchema>;
 
-export type Order = Omit<z.infer<typeof insertOrderSchema>, 'userId'> & {
+export type Order = Omit<
+  z.infer<typeof insertOrderSchema>,
+  'userId' | 'locale'
+> & {
   id: string;
+  // 'en' | 'si' (a plain string column)
+  locale: string;
   // Null for an entered order with no customer account
   userId: string | null;
   source: OrderSource;

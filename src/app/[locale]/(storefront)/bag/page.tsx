@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import BagTable from '@/features/bag/components/bag-table';
-import { getMyBag } from '@/features/bag/queries';
+import { getMyBagForDisplay } from '@/features/bag/queries';
 import PageBanner from '@/components/shared/page-banner';
 import { noIndex } from '@/lib/metadata';
 
@@ -10,7 +10,7 @@ export async function generateMetadata() {
 }
 
 const BagPage = async () => {
-  const bag = await getMyBag();
+  const bag = await getMyBagForDisplay();
   const t = await getTranslations();
 
   return (

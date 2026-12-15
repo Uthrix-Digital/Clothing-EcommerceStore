@@ -11,11 +11,14 @@ import {
   Text,
 } from '@react-email/components';
 import { siteConfig } from '@/config/site';
+import { emailTranslator } from '@/lib/email/translator';
 
 // One template for both auth emails (verify email, reset password): a short
 // message and a single button. The link expires after an hour.
 type AuthLinkEmailProps = {
   name: string;
+  // 'en' | 'si': the greeting and link note
+  locale?: string;
   heading: string;
   message: string;
   buttonLabel: string;
@@ -34,21 +37,23 @@ AuthLinkEmail.PreviewProps = {
 
 export default function AuthLinkEmail({
   name,
+  locale = 'en',
   heading,
   message,
   buttonLabel,
   url,
   footer,
 }: AuthLinkEmailProps) {
+  const t = emailTranslator(locale);
   return (
-    <Html>
+    <Html lang={locale === 'si' ? 'si' : 'en'}>
       <Preview>{heading}</Preview>
       <Tailwind>
         <Head />
         <Body className='font-sans bg-white'>
           <Container className='max-w-xl'>
             <Heading>{heading}</Heading>
-            <Text>Hi {name},</Text>
+            <Text>{t('greeting', { name })}</Text>
             <Text>{message}</Text>
             <Section className='my-6'>
               <Button
@@ -59,8 +64,7 @@ export default function AuthLinkEmail({
               </Button>
             </Section>
             <Text className='text-sm text-gray-600'>
-              This link expires in 1 hour. If the button doesn&apos;t work,
-              paste this address into your browser:
+              {t('linkExpires')}
             </Text>
             <Text className='text-sm break-all text-gray-600'>{url}</Text>
             <Text className='text-sm text-gray-600'>{footer}</Text>

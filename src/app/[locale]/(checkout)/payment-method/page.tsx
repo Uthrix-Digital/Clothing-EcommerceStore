@@ -2,7 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { Metadata } from 'next';
 import { requireUser } from '@/lib/auth/guards';
 import { getUserById } from '@/features/users/queries';
-import { getMyBag } from '@/features/bag/queries';
+import { getMyBagForDisplay } from '@/features/bag/queries';
 import PaymentMethodForm from '@/features/checkout/components/payment-method-form';
 import CheckoutShell from '@/features/checkout/components/checkout-shell';
 import OrderSummary from '@/features/checkout/components/order-summary';
@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const getBagSafe = async () => {
   try {
-    return await getMyBag();
+    return await getMyBagForDisplay();
   } catch {
     return undefined;
   }

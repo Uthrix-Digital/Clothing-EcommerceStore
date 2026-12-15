@@ -2,7 +2,7 @@
 
 import { TranslatableError } from '@/i18n/translatable-error';
 import { localizedError } from '@/i18n/errors';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { isRedirectError } from 'next/dist/client/components/redirect-error';
 import { formatError } from '@/lib/utils';
 import { getMyBag } from '@/features/bag/queries';
@@ -153,6 +153,7 @@ export async function createOrder(formData: FormData = new FormData()) {
       shippingPrice: bag.shippingPrice,
       taxPrice: bag.taxPrice,
       totalPrice: bag.totalPrice,
+      locale: await getLocale(),
     });
 
     // Create a transaction to create order and order items in database

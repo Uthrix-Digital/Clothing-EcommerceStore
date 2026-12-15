@@ -1,5 +1,7 @@
 import 'server-only';
 
+import { localizeProduct } from '@/features/products/localize';
+import { getLocale } from 'next-intl/server';
 import { cookies } from 'next/headers';
 import { calcPrice } from '@/features/bag/pricing';
 import { BagItem } from '@/features/bag/types';
@@ -35,4 +37,30 @@ export async function getMyBag() {
     items,
     ...calcPrice(items),
   });
+}
+
+// The bag for display: line names in the shopper's language. The stored bag
+// keeps the English names (orders and the admin read them), so actions use
+// getMyBag() and pages that only show the bag use this.
+export async function getMyBagForDisplay() {
+  const bag = await getMyBag();
+  if (!bag || bag.items.length === 0) return bag;
+
+  const locale = await getLocale();
+  if (locale === 'en') return bag;
+
+  const products = await prisma.product.findMany({
+    where: { id: { in: [...new Set(bag.items.map((i) => i.productId))] } },
+    select: { id: true, name: true, nameSi: true },
+  });
+  const names = new Map(
+    products.map((p) => [p.id, localizeProduct(p, locale).name])
+  );
+  return {
+    ...bag,
+    items: bag.items.map((item) => ({
+      ...item,
+      name: names.get(item.productId) ?? item.name,
+    })),
+  };
 }

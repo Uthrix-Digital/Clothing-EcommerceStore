@@ -1,5 +1,7 @@
 import 'server-only';
 
+import { localizeAgeRange } from '@/features/age-ranges/localize';
+import { getLocale } from 'next-intl/server';
 import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
 import { z } from 'zod';
@@ -19,8 +21,7 @@ const ageRangeOrder = [
 // Age ranges the store shows (home "Shop by age", the /search sidebar):
 // active ones with at least one product, in position order. Cached per
 // request and across requests under AGE_RANGES_CACHE_TAG.
-export const getStoreAgeRanges = cache(
-  unstable_cache(
+const getCachedStoreAgeRanges = unstable_cache(
     async (): Promise<StoreAgeRange[]> =>
       prisma.ageRange.findMany({
         where: { isActive: true, products: { some: {} } },
@@ -29,13 +30,25 @@ export const getStoreAgeRanges = cache(
           id: true,
           label: true,
           unit: true,
+          unitSi: true,
           slug: true,
           image: true,
         },
       }),
-    ['store-age-ranges'],
+    // v2: rows carry unitSi
+    ['store-age-ranges-v2'],
     { tags: [AGE_RANGES_CACHE_TAG], revalidate: AGE_RANGES_CACHE_SECONDS }
-  )
+  );
+
+// Units in the shopper's language (both languages share one cache entry)
+export const getStoreAgeRanges = cache(
+  async (): Promise<StoreAgeRange[]> => {
+    const [ranges, locale] = await Promise.all([
+      getCachedStoreAgeRanges(),
+      getLocale(),
+    ]);
+    return ranges.map((range) => localizeAgeRange(range, locale));
+  }
 );
 
 // Every age range with its product count, for /admin/age-ranges

@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { requireUser } from '@/lib/auth/guards';
-import { getMyBag } from '@/features/bag/queries';
+import { getMyBagForDisplay } from '@/features/bag/queries';
 import { getUserById } from '@/features/users/queries';
 import { ShippingAddress } from '@/features/checkout/types';
 import { Metadata } from 'next';
@@ -34,7 +34,7 @@ const EditLink = ({ href, label }: { href: string; label: string }) => (
 );
 
 const PlaceOrderPage = async () => {
-  const bag = await getMyBag();
+  const bag = await getMyBagForDisplay();
   const { userId } = await requireUser();
 
   const user = await getUserById(userId);

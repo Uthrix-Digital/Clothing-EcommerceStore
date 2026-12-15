@@ -1,0 +1,47 @@
+{
+  "greeting": "Hi {name},",
+  "linkExpires": "This link expires in 1 hour. If the button doesn't work, paste this address into your browser:",
+  "verify": {
+    "subject": "Verify your {name} email",
+    "heading": "Verify your email",
+    "message": "Confirm your email address to finish creating your {name} account.",
+    "button": "Verify email",
+    "footer": "If you didn't create an account, you can ignore this email."
+  },
+  "reset": {
+    "subject": "Reset your {name} password",
+    "heading": "Reset your password",
+    "message": "Someone asked to reset the password for your account.",
+    "button": "Choose a new password",
+    "footer": "If you didn't ask for this, ignore this email: your password stays the same."
+  },
+  "receipt": {
+    "subject": "Your {name} receipt for order {ref}",
+    "preview": "Your {name} receipt for order {ref} – {total}",
+    "tagline": "Little things, big joy.",
+    "thanks": "Thank you for your order, {name}!",
+    "received": "We've received your payment. Here's your purchase receipt; keep it for your records.",
+    "orderNumber": "Order number",
+    "orderDate": "Order date",
+    "payment": "Payment",
+    "amountPaid": "Amount paid",
+    "itemsOrdered": "Items ordered",
+    "qty": "Qty {qty} × {price}",
+    "size": "Size: {size}",
+    "color": "Colour: {color}",
+    "subtotal": "Subtotal",
+    "tax": "Tax",
+    "shipping": "Shipping",
+    "free": "Free",
+    "total": "Total",
+    "shippingTo": "Shipping to",
+    "viewOrder": "View your order",
+    "questions": "Questions about your order? Contact us at",
+    "mentionRef": "Please mention your order number on reference details.",
+    "country": "Sri Lanka"
+  },
+  "methods": {
+    "CashOnDelivery": "Cash on delivery",
+    "BankTransfer": "Bank transfer"
+  }
+}
