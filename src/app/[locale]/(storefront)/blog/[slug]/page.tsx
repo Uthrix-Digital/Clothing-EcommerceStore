@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import { baseOpenGraph, pageAlternates } from '@/lib/metadata';
+import { localeOpenGraph, pageAlternates } from '@/i18n/metadata';
 import { Link } from '@/i18n/navigation';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, CalendarDays } from 'lucide-react';
@@ -31,9 +31,10 @@ export async function generateMetadata(props: {
   return {
     title: post.title,
     description: post.excerpt,
-    alternates: pageAlternates(url),
+    // Posts are written in English: one canonical URL for every version
+    alternates: await pageAlternates(url, { englishOnly: true }),
     openGraph: {
-      ...baseOpenGraph,
+      ...(await localeOpenGraph()),
       type: 'article',
       url,
       title: post.title,

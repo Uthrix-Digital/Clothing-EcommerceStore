@@ -7,7 +7,7 @@ import Pagination from '@/components/shared/pagination';
 import BlogCard from '@/features/blog/components/blog-card';
 import BlogSidebar from '@/features/blog/components/blog-sidebar';
 import { getBlogPage } from '@/features/blog/queries';
-import { pageAlternates } from '@/lib/metadata';
+import { pageAlternates } from '@/i18n/metadata';
 import { siteConfig } from '@/config/site';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t('metaTitle'),
     description: t('metaDescription', { name: siteConfig.name }),
-    alternates: pageAlternates('/blog'),
+    alternates: await pageAlternates('/blog'),
   };
 }
 

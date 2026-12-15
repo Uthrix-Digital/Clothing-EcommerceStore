@@ -33,7 +33,7 @@ import OfferBanner from '@/features/home/components/offer-banner';
 import LatestArticles from '@/features/blog/components/latest-articles';
 import AboutStore from '@/features/home/components/about-store';
 import { getLatestPosts } from '@/features/blog/queries';
-import { pageAlternates } from '@/lib/metadata';
+import { pageAlternates } from '@/i18n/metadata';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('home');
@@ -41,7 +41,7 @@ export async function generateMetadata(): Promise<Metadata> {
     // 50-60 characters, with what the store sells and where. The description
     // is the site default (meta.siteDescription).
     title: { absolute: t('metaTitle', { name: siteConfig.name }) },
-    alternates: pageAlternates('/'),
+    alternates: await pageAlternates('/'),
   };
 }
 

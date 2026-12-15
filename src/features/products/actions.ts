@@ -7,6 +7,7 @@ import { CATEGORIES_CACHE_TAG } from '@/features/categories/constants';
 import { AGE_RANGES_CACHE_TAG } from '@/features/age-ranges/constants';
 import { after } from 'next/server';
 import { notifyIndexNow } from '@/lib/indexnow';
+import { allLocalePaths } from '@/i18n/locales';
 import {
   insertProductSchema,
   updateProductSchema,
@@ -43,14 +44,17 @@ function revalidateProductPages(...slugs: string[]) {
   updateTag(CATEGORIES_CACHE_TAG);
   updateTag(AGE_RANGES_CACHE_TAG);
   revalidatePath('/admin/products');
-  revalidatePath('/');
-  revalidatePath('/search');
   revalidatePath('/sitemap.xml');
   revalidatePath('/llms.txt');
   revalidatePath('/llms-full.txt');
-  const productPaths = [...new Set(slugs)].map((slug) => `/product/${slug}`);
-  for (const path of productPaths) revalidatePath(path);
-  after(() => notifyIndexNow(['/', '/search', ...productPaths]));
+  // Store pages in every language (/x and /si/x)
+  const storePaths = [
+    '/',
+    '/search',
+    ...new Set(slugs.map((slug) => `/product/${slug}`)),
+  ].flatMap(allLocalePaths);
+  for (const path of storePaths) revalidatePath(path);
+  after(() => notifyIndexNow(storePaths));
 }
 
 // The product's subcategory must sit in its category, and its age ranges

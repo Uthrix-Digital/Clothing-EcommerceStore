@@ -5,7 +5,7 @@ import { Clock, Mail, PhoneCall } from 'lucide-react';
 import PageBanner from '@/components/shared/page-banner';
 import ContactForm from '@/features/contact/components/contact-form';
 import { emailHref, phoneHref, siteConfig } from '@/config/site';
-import { pageAlternates } from '@/lib/metadata';
+import { pageAlternates } from '@/i18n/metadata';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
       days: t('common.hours.days'),
       time: t('common.hours.time'),
     }),
-    alternates: pageAlternates('/contact'),
+    alternates: await pageAlternates('/contact'),
   };
 }
 

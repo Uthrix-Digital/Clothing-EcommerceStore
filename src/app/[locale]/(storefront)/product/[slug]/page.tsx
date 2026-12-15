@@ -29,11 +29,8 @@ import { getSession } from '@/lib/auth/guards';
 import { getAvailablePaymentMethods } from '@/features/checkout/queries';
 import { siteConfig } from '@/config/site';
 import { currencyConfig } from '@/config/currency';
-import {
-  baseOpenGraph,
-  pageAlternates,
-  toMetaDescription,
-} from '@/lib/metadata';
+import { toMetaDescription } from '@/lib/metadata';
+import { localeOpenGraph, pageAlternates } from '@/i18n/metadata';
 import TrackEvent from '@/features/analytics/components/track-event';
 import JsonLd from '@/components/shared/json-ld';
 import { socialIcons, type SocialName } from '@/components/shared/social-icons';
@@ -60,9 +57,9 @@ export async function generateMetadata(props: {
   return {
     title: product.name,
     description,
-    alternates: pageAlternates(url),
+    alternates: await pageAlternates(url),
     openGraph: {
-      ...baseOpenGraph,
+      ...(await localeOpenGraph()),
       url,
       title: product.name,
       description,
@@ -164,7 +161,10 @@ const ProductDetailsPage = async (props: {
       />
       <meta property='product:retailer_item_id' content={product.id} />
       <JsonLd
-        data={productJsonLd({ ...product, category: product.category.name })}
+        data={productJsonLd(
+          { ...product, category: product.category.name },
+          locale
+        )}
       />
       <TrackEvent
         event={{
@@ -331,9 +331,7 @@ const ProductDetailsPage = async (props: {
                           : 'inline text-brand-red'
                       }
                     >
-                      {inStock
-                        ? t('product.inStock')
-                        : t('product.outOfStock')}
+                      {inStock ? t('product.inStock') : t('product.outOfStock')}
                     </dd>
                   </div>
                   <div>

@@ -1,4 +1,5 @@
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
+import type { Locale } from '@/i18n/locales';
 import { Link } from '@/i18n/navigation';
 import { LayoutGridIcon, ListIcon, X } from 'lucide-react';
 import ProductCard from '@/features/products/components/product-card';
@@ -27,7 +28,8 @@ import { convertToPlainObject, cn, formatCurrency } from '@/lib/utils';
 import type { Metadata } from 'next';
 import { siteConfig } from '@/config/site';
 import { NEW_ARRIVALS_CATEGORY } from '@/features/products/constants';
-import { noIndex, noIndexFollow, pageAlternates } from '@/lib/metadata';
+import { noIndex, noIndexFollow } from '@/lib/metadata';
+import { pageAlternates } from '@/i18n/metadata';
 import { categoryPath } from '@/lib/sitemap';
 import { PAGE_SIZE } from '@/config/pagination';
 import { itemListJsonLd } from '@/lib/structured-data';
@@ -120,7 +122,7 @@ export async function generateMetadata(props: {
           category: name,
           ...store,
         }),
-        alternates: pageAlternates(
+        alternates: await pageAlternates(
           categoryPath(known?.slug ?? category, knownSub?.slug ?? sub)
         ),
         ...listingRobots(known && knownSub ? isFirstPage : null),
@@ -129,7 +131,7 @@ export async function generateMetadata(props: {
     return {
       title: t('categoryTitle', { category: name }),
       description: t('categoryDescription', { category: name, ...store }),
-      alternates: pageAlternates(categoryPath(known?.slug ?? category)),
+      alternates: await pageAlternates(categoryPath(known?.slug ?? category)),
       ...listingRobots(known ? isFirstPage : null),
     };
   }
@@ -137,7 +139,7 @@ export async function generateMetadata(props: {
   return {
     title: t('allTitle'),
     description: t('allDescription', store),
-    alternates: pageAlternates('/search'),
+    alternates: await pageAlternates('/search'),
     ...listingRobots(isFirstPage),
   };
 }
@@ -183,6 +185,7 @@ const SearchPage = async (props: {
   const isList = view === 'list';
   const t = await getTranslations('search');
   const tc = await getTranslations('common');
+  const locale = (await getLocale()) as Locale;
   const newArrivalsLabel = tc('newArrivals');
 
   // A filter URL: the current filters with some changed. Category,
@@ -418,7 +421,9 @@ const SearchPage = async (props: {
         !isNewArrivals &&
         !hasAge &&
         price === 'all' &&
-        Number(page) <= 1 && <JsonLd data={itemListJsonLd(title, items)} />}
+        Number(page) <= 1 && (
+          <JsonLd data={itemListJsonLd(title, items, locale)} />
+        )}
       <PageBanner title={title} crumbs={crumbs} />
       <div className='wrapper flex flex-col gap-10 !pb-20 !pt-8 max-md:gap-6 md:!pt-14 lg:flex-row lg:gap-8'>
         {/* Sidebar */}
@@ -508,9 +513,7 @@ const SearchPage = async (props: {
               <p className='text-2xl font-bold text-brand-navy'>
                 {t('noToys')}
               </p>
-              <p className='text-brand-gray'>
-                {t('noToysHint')}
-              </p>
+              <p className='text-brand-gray'>{t('noToysHint')}</p>
               <Link href='/search' className='btn-pill'>
                 {t('showAll')}
               </Link>

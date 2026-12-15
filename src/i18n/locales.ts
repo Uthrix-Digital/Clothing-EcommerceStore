@@ -55,3 +55,8 @@ export function splitLocalePath(pathname: string): {
   }
   return { locale: DEFAULT_LOCALE, path: pathname };
 }
+
+// A store path in every language (/x, /si/x): for revalidation and IndexNow
+export function allLocalePaths(path: string) {
+  return LOCALES.map((locale) => localePath(locale, path));
+}

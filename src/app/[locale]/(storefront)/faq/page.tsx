@@ -7,7 +7,7 @@ import { Minus, Plus } from 'lucide-react';
 import PageBanner from '@/components/shared/page-banner';
 import JsonLd from '@/components/shared/json-ld';
 import { faqJsonLd } from '@/lib/structured-data';
-import { pageAlternates } from '@/lib/metadata';
+import { pageAlternates } from '@/i18n/metadata';
 import { getFaqs } from '@/features/faq/faqs';
 import { linkClass } from '@/features/faq/styles';
 
@@ -16,17 +16,18 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t('metaTitle'),
     description: t('metaDescription', { name: siteConfig.name }),
-    alternates: pageAlternates('/faq'),
+    alternates: await pageAlternates('/faq'),
   };
 }
 
 const FaqPage = async () => {
   const t = await getTranslations();
-  const faqs = getFaqs((await getLocale()) as Locale);
+  const locale = (await getLocale()) as Locale;
+  const faqs = getFaqs(locale);
 
   return (
     <>
-      <JsonLd data={faqJsonLd(faqs)} />
+      <JsonLd data={faqJsonLd(faqs, locale)} />
       <PageBanner
         title={t('faq.title')}
         crumbs={[

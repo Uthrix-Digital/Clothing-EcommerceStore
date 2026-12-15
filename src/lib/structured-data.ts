@@ -1,3 +1,4 @@
+import { LOCALES, LOCALE_TAGS, localePath, type Locale } from '@/i18n/locales';
 // schema.org JSON-LD for search engines and AI assistants: the store, its
 // products, breadcrumbs, blog posts and FAQ. Pure builders (unit-tested);
 // pages render them with <JsonLd> (components/shared/json-ld.tsx).
@@ -69,7 +70,8 @@ export function websiteJsonLd(): Json {
     name: siteConfig.name,
     url: absoluteUrl('/'),
     publisher: { '@id': ORG_ID },
-    inLanguage: 'en-LK',
+    // The store in English and Sinhala (/si)
+    inLanguage: LOCALES.map((locale) => LOCALE_TAGS[locale]),
     potentialAction: {
       '@type': 'SearchAction',
       target: {
@@ -95,11 +97,15 @@ export type JsonLdProduct = {
   numReviews: number;
 };
 
-export function productJsonLd(product: JsonLdProduct): Json {
+// `locale`: the page's language (its URL, name and description)
+export function productJsonLd(
+  product: JsonLdProduct,
+  locale: Locale = 'en'
+): Json {
   const price = Number(product.price);
   // Shipping for this item alone (the bag adds it per order)
   const shipping = price > FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
-  const url = absoluteUrl(`/product/${product.slug}`);
+  const url = absoluteUrl(localePath(locale, `/product/${product.slug}`));
 
   return {
     '@context': 'https://schema.org',
@@ -196,10 +202,14 @@ export function blogPostingJsonLd(post: {
   };
 }
 
-export function faqJsonLd(faqs: { q: string; text: string }[]): Json {
+export function faqJsonLd(
+  faqs: { q: string; text: string }[],
+  locale: Locale = 'en'
+): Json {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
+    inLanguage: LOCALE_TAGS[locale],
     mainEntity: faqs.map((faq) => ({
       '@type': 'Question',
       name: faq.q,
@@ -211,7 +221,8 @@ export function faqJsonLd(faqs: { q: string; text: string }[]): Json {
 // A category or the whole shop: the products listed on the page
 export function itemListJsonLd(
   name: string,
-  products: { name: string; slug: string }[]
+  products: { name: string; slug: string }[],
+  locale: Locale = 'en'
 ): Json {
   return {
     '@context': 'https://schema.org',
@@ -221,7 +232,7 @@ export function itemListJsonLd(
       '@type': 'ListItem',
       position: i + 1,
       name: p.name,
-      url: absoluteUrl(`/product/${p.slug}`),
+      url: absoluteUrl(localePath(locale, `/product/${p.slug}`)),
     })),
   };
 }

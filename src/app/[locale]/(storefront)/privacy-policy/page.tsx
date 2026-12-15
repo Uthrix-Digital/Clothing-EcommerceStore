@@ -3,7 +3,7 @@ import { getLocale } from 'next-intl/server';
 import LegalPage from '@/features/legal/components/legal-page';
 import { getLegalDocument } from '@/features/legal/documents';
 import type { Locale } from '@/i18n/locales';
-import { pageAlternates } from '@/lib/metadata';
+import { pageAlternates } from '@/i18n/metadata';
 
 // The text lives in features/legal/content/privacy/<locale>.tsx
 const document = async () =>
@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: metaTitle,
     description: metaDescription,
-    alternates: pageAlternates('/privacy-policy'),
+    alternates: await pageAlternates('/privacy-policy'),
   };
 }
 
