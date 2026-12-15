@@ -58,5 +58,9 @@
   "breadcrumb": "මාර්ගය",
   "backToTop": "ඉහළට",
   "showPassword": "මුරපදය පෙන්වන්න",
-  "hidePassword": "මුරපදය සඟවන්න"
+  "hidePassword": "මුරපදය සඟවන්න",
+  "carousel": {
+    "previous": "පෙර",
+    "next": "ඊළඟ"
+  }
 }

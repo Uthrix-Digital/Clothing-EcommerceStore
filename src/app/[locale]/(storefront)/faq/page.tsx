@@ -1,3 +1,6 @@
+import type { Locale } from '@/i18n/locales';
+import { siteConfig } from '@/config/site';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { Metadata } from 'next';
 import { Minus, Plus } from 'lucide-react';
@@ -5,26 +8,35 @@ import PageBanner from '@/components/shared/page-banner';
 import JsonLd from '@/components/shared/json-ld';
 import { faqJsonLd } from '@/lib/structured-data';
 import { pageAlternates } from '@/lib/metadata';
-import { FAQS, linkClass } from '@/features/faq/faqs';
+import { getFaqs } from '@/features/faq/faqs';
+import { linkClass } from '@/features/faq/styles';
 
-export const metadata: Metadata = {
-  title: 'FAQs about orders, delivery, payment and returns',
-  description:
-    'Answers to common questions about ordering toys and gifts from kokokids: island-wide delivery in Sri Lanka, shipping fees, payment, order tracking and returns.',
-  alternates: pageAlternates('/faq'),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('faq');
+  return {
+    title: t('metaTitle'),
+    description: t('metaDescription', { name: siteConfig.name }),
+    alternates: pageAlternates('/faq'),
+  };
+}
 
-const FaqPage = () => {
+const FaqPage = async () => {
+  const t = await getTranslations();
+  const faqs = getFaqs((await getLocale()) as Locale);
+
   return (
     <>
-      <JsonLd data={faqJsonLd(FAQS)} />
+      <JsonLd data={faqJsonLd(faqs)} />
       <PageBanner
-        title='Frequently asked questions'
-        crumbs={[{ label: 'Home', href: '/' }, { label: "FAQ's" }]}
+        title={t('faq.title')}
+        crumbs={[
+          { label: t('common.home'), href: '/' },
+          { label: t('faq.crumb') },
+        ]}
       />
       <div className='wrapper flex flex-col gap-8 !pb-24 !pt-10 md:!pt-16'>
         <div className='mx-auto flex w-full max-w-3xl flex-col gap-3 rounded-[24px] border border-brand-line bg-white p-4 md:gap-4 md:rounded-[32px] md:p-8'>
-          {FAQS.map((item, i) => (
+          {faqs.map((item, i) => (
             <details
               key={item.q}
               open={i === 0}
@@ -55,10 +67,13 @@ const FaqPage = () => {
         </div>
 
         <p className='text-center text-brand-body'>
-          Still have a question?{' '}
-          <Link href='/contact' className={linkClass}>
-            Get in touch
-          </Link>
+          {t.rich('faq.stillQuestion', {
+            link: (chunks) => (
+              <Link href='/contact' className={linkClass}>
+                {chunks}
+              </Link>
+            ),
+          })}
         </p>
       </div>
     </>

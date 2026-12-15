@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
 import { siteConfig } from '@/config/site';
 import {
@@ -34,16 +35,18 @@ import AboutStore from '@/features/home/components/about-store';
 import { getLatestPosts } from '@/features/blog/queries';
 import { pageAlternates } from '@/lib/metadata';
 
-export const metadata: Metadata = {
-  // 50-60 characters, with what the store sells and where. The description
-  // is the site default (config/site.ts).
-  title: {
-    absolute: `${siteConfig.name} | Toys & Thoughtful Gifts for Kids in ${siteConfig.country.name}`,
-  },
-  alternates: pageAlternates('/'),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('home');
+  return {
+    // 50-60 characters, with what the store sells and where. The description
+    // is the site default (meta.siteDescription).
+    title: { absolute: t('metaTitle', { name: siteConfig.name }) },
+    alternates: pageAlternates('/'),
+  };
+}
 
 const Homepage = async () => {
+  const t = await getTranslations('home');
   const [
     slides,
     promoBanners,
@@ -91,9 +94,12 @@ const Homepage = async () => {
       <TopPicks
         bag={bag}
         tabs={[
-          { label: 'Featured', products: featured as Product[] },
-          { label: 'Best rated', products: ratedProducts.slice(0, 10) },
-          { label: 'New arrivals', products: newArrivals },
+          { label: t('topPicks.featured'), products: featured as Product[] },
+          {
+            label: t('topPicks.bestRated'),
+            products: ratedProducts.slice(0, 10),
+          },
+          { label: t('topPicks.newArrivals'), products: newArrivals },
         ]}
       />
       <PromoBanners banners={promoBanners} />
@@ -101,9 +107,9 @@ const Homepage = async () => {
       <section className='wrapper flex flex-col gap-8 !pb-0 !pt-16 md:gap-10 md:!pt-24'>
         <SectionHeading
           align='left'
-          title='Customer loves'
-          subtitle='Popular products'
-          action={{ label: 'View all', href: '/search?sort=rating' }}
+          title={t('popular.title')}
+          subtitle={t('popular.subtitle')}
+          action={{ label: t('viewAll'), href: '/search?sort=rating' }}
         />
         <ProductGrid products={popular} bag={bag} />
       </section>

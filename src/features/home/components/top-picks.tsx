@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Product } from '@/features/products/types';
 import { Bag } from '@/features/bag/types';
@@ -11,10 +12,11 @@ type Tab = { label: string; products: Product[] };
 
 // Tabbed product row on a soft teal band with a scalloped top edge
 const TopPicks = ({ tabs, bag }: { tabs: Tab[]; bag?: Bag }) => {
+  const t = useTranslations('home.topPicks');
   // Open the first tab that has products
   const [active, setActive] = useState(() =>
     Math.max(
-      tabs.findIndex((t) => t.products.length > 0),
+      tabs.findIndex((tab) => tab.products.length > 0),
       0
     )
   );
@@ -24,11 +26,11 @@ const TopPicks = ({ tabs, bag }: { tabs: Tab[]; bag?: Bag }) => {
       <div className='wrapper flex flex-col gap-8 !pb-16 !pt-16 md:gap-10 md:!pb-20 md:!pt-20'>
         <SectionHeading
           align='left'
-          title='Top picks for your little ones'
+          title={t('title')}
           aside={
             <div
               role='tablist'
-              aria-label='Product lists'
+              aria-label={t('lists')}
               className='-mx-1 flex items-center gap-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
             >
               {tabs.map((tab, i) => (

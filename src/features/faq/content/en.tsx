@@ -3,16 +3,8 @@ import { emailHref, siteConfig } from '@/config/site';
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from '@/features/bag/pricing';
 import { RETURN_WINDOW_DAYS } from '@/lib/structured-data';
 import { formatCurrency } from '@/lib/utils';
-
-// `home` also shows the question on the home page ("About" section)
-export type Faq = {
-  q: string;
-  a: React.ReactNode;
-  text: string;
-  home?: boolean;
-};
-
-export const linkClass = 'font-semibold text-brand-teal hover:underline';
+import type { Faq } from '@/features/faq/faqs';
+import { linkClass } from '@/features/faq/styles';
 
 // Answers describe how the store currently works (see features/bag/pricing.ts,
 // config PAYMENT_METHODS and the orders flow). Update them if that changes.
@@ -21,7 +13,7 @@ export const linkClass = 'font-semibold text-brand-teal hover:underline';
 const free = formatCurrency(FREE_SHIPPING_THRESHOLD, { cents: false });
 const fee = formatCurrency(SHIPPING_FEE, { cents: false });
 
-export const FAQS: Faq[] = [
+const FAQS: Faq[] = [
   {
     q: 'How will my order be delivered to me?',
     home: true,
@@ -120,3 +112,5 @@ export const FAQS: Faq[] = [
     ),
   },
 ];
+
+export default FAQS;

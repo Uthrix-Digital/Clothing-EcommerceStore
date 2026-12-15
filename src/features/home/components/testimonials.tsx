@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import Image from 'next/image';
 import { ChevronLeftIcon, ChevronRightIcon, QuoteIcon } from 'lucide-react';
@@ -29,6 +30,7 @@ const arrowClass =
 // Customer reviews an admin picked in /admin/reviews. With none picked the
 // section is left out.
 const Testimonials = ({ reviews }: { reviews: FeaturedReview[] }) => {
+  const t = useTranslations('home.testimonials');
   const [api, setApi] = useState<CarouselApi>();
 
   if (reviews.length === 0) return null;
@@ -40,15 +42,15 @@ const Testimonials = ({ reviews }: { reviews: FeaturedReview[] }) => {
     <section className='wrapper flex flex-col gap-10 !pb-0 !pt-16 md:gap-12 md:!pt-24'>
       <SectionHeading
         align='left'
-        title='Hear from other happy parents'
-        subtitle='Customer testimonials'
+        title={t('title')}
+        subtitle={t('subtitle')}
         aside={
           reviews.length > 1 && (
             <div className='hidden gap-2 md:flex'>
               <button
                 type='button'
                 onClick={() => api?.scrollPrev()}
-                aria-label='Previous testimonial'
+                aria-label={t('previous')}
                 className={arrowClass}
               >
                 <ChevronLeftIcon className='size-5' />
@@ -56,7 +58,7 @@ const Testimonials = ({ reviews }: { reviews: FeaturedReview[] }) => {
               <button
                 type='button'
                 onClick={() => api?.scrollNext()}
-                aria-label='Next testimonial'
+                aria-label={t('next')}
                 className={arrowClass}
               >
                 <ChevronRightIcon className='size-5' />
@@ -80,7 +82,7 @@ const Testimonials = ({ reviews }: { reviews: FeaturedReview[] }) => {
                 <div>
                   <Rating value={review.rating} />
                   <span className='sr-only'>
-                    {review.rating} out of 5 stars
+                    {t('stars', { rating: review.rating })}
                   </span>
                 </div>
                 <blockquote className='line-clamp-4 flex-1 text-[15px] leading-relaxed text-brand-body'>

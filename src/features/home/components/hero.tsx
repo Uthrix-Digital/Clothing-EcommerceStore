@@ -1,9 +1,11 @@
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import PillButton from '@/features/home/components/pill-button';
 import { DashedSwirl, Ring, Sparkle } from '@/components/shared/decorations';
 
 // Static hero, shown until an admin makes a slide live (/admin/banners)
 const Hero = () => {
+  const t = useTranslations('home');
   return (
     <section className='wrapper !pb-0 !pt-4 md:!pt-8'>
       <div className='relative isolate overflow-hidden rounded-[24px] bg-brand-teal text-white md:rounded-[32px]'>
@@ -25,19 +27,16 @@ const Hero = () => {
         <div className='grid items-center gap-6 px-6 pb-0 pt-10 md:grid-cols-[1.1fr_1fr] md:gap-4 md:px-14 md:py-0 lg:px-20'>
           <div className='flex flex-col items-start gap-5 md:py-16 lg:py-20'>
             <span className='rounded-md bg-brand-yellow px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-brand-navy'>
-              Toys for every little milestone
+              {t('hero.badge')}
             </span>
             <h1 className='text-[40px] font-bold leading-[1.08] tracking-tight md:text-5xl lg:text-[64px]'>
-              Play, learn
-              <br />
-              &amp; grow!
+              {t.rich('hero.title', { br: () => <br /> })}
             </h1>
             <p className='max-w-md text-base font-medium leading-relaxed text-white/90 md:text-lg'>
-              Crafting smiles with every toy, made for learning, fun, and
-              growth.
+              {t('hero.text')}
             </p>
             <PillButton href='/search' light className='mt-2 h-12 px-7'>
-              Shop now
+              {t('shopNow')}
             </PillButton>
           </div>
           <div className='relative mx-auto aspect-square w-full max-w-[420px] self-end md:max-w-none'>
@@ -45,7 +44,7 @@ const Hero = () => {
             <div className='absolute inset-x-[10%] bottom-0 top-[12%] overflow-hidden rounded-t-full border-[6px] border-b-0 border-white/70'>
               <Image
                 src='/images/home/hero.jpg'
-                alt='Smiling baby playing with a wooden activity board'
+                alt={t('hero.imageAlt')}
                 fill
                 loading='eager'
                 fetchPriority='high'

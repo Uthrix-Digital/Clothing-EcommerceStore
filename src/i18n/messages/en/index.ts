@@ -5,8 +5,10 @@ import checkout from './checkout.json';
 import common from './common.json';
 import consent from './consent.json';
 import contact from './contact.json';
+import faq from './faq.json';
 import footer from './footer.json';
 import header from './header.json';
+import home from './home.json';
 import meta from './meta.json';
 import orders from './orders.json';
 import product from './product.json';
@@ -26,8 +28,10 @@ const messages = {
   common,
   consent,
   contact,
+  faq,
   footer,
   header,
+  home,
   meta,
   orders,
   product,

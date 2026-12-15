@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { StoreAgeRange } from '@/features/age-ranges/types';
@@ -23,13 +24,14 @@ const arrowClass =
 // "Shop by category" when there are more than fit. Managed on
 // /admin/age-ranges; hidden when no range has products.
 const ShopByAge = ({ ageRanges }: { ageRanges: StoreAgeRange[] }) => {
+  const t = useTranslations('home.ages');
   if (ageRanges.length === 0) return null;
 
   return (
     <section className='wrapper flex flex-col gap-6 !pb-0 !pt-16 md:gap-10 md:!pt-24'>
       <SectionHeading
-        title='Shop by age'
-        subtitle='Toys and gifts picked for every stage, from first cuddles to big-kid adventures.'
+        title={t('title')}
+        subtitle={t('subtitle')}
       />
       <Carousel opts={{ align: 'start', dragFree: true }} className='md:px-6'>
         <CarouselContent
@@ -42,7 +44,7 @@ const ShopByAge = ({ ageRanges }: { ageRanges: StoreAgeRange[] }) => {
             >
               <Link
                 href={`/search?age=${encodeURIComponent(range.slug)}`}
-                aria-label={`Shop ages ${ageRangeName(range)}`}
+                aria-label={t('shopAges', { range: ageRangeName(range) })}
                 className='group flex flex-col items-center gap-3 rounded-2xl pt-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
               >
                 <AgeRangeBlob

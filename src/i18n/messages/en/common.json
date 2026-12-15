@@ -58,5 +58,9 @@
   "breadcrumb": "Breadcrumb",
   "backToTop": "Back to top",
   "showPassword": "Show password",
-  "hidePassword": "Hide password"
+  "hidePassword": "Hide password",
+  "carousel": {
+    "previous": "Previous slide",
+    "next": "Next slide"
+  }
 }
