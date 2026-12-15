@@ -62,7 +62,8 @@ export default async function LocaleLayout({ children, params }: Props) {
       <body
         className={cn(
           quicksand.variable,
-          // Sinhala pages only: English pages never load this font
+          // Sinhala pages only: English pages never load this font (the
+          // switcher's "සිං" label has its own 1 KB subset, sinhalaLabel)
           locale === 'si' && notoSansSinhala.variable,
           'font-sans antialiased'
         )}

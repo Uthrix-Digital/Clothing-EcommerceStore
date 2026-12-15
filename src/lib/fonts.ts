@@ -1,4 +1,5 @@
 import { Noto_Sans_Sinhala, Quicksand } from 'next/font/google';
+import localFont from 'next/font/local';
 
 // The storefront's one Latin typeface: rounded and friendly, readable at
 // small sizes. Headings, prices and body text all use it (tailwind.config.ts).
@@ -19,4 +20,18 @@ export const notoSansSinhala = Noto_Sans_Sinhala({
   variable: '--font-sinhala',
   display: 'swap',
   preload: false,
+});
+
+// Just the three glyphs of the language switcher's "සිං" label (Noto Sans
+// Sinhala Bold, SIL Open Font License; ~1 KB), so English pages can show the
+// label without downloading the whole Sinhala font. Rebuild it with
+// fontTools if the label changes:
+//   fonttools varLib.instancer NotoSansSinhala[wght].ttf wght=700 -o b.ttf
+//   pyftsubset b.ttf --text="සිං" --layout-features='*' --flavor=woff2
+export const sinhalaLabel = localFont({
+  src: '../assets/fonts/noto-sans-sinhala-label.woff2',
+  weight: '700',
+  display: 'block',
+  preload: false,
+  fallback: ['sans-serif'],
 });

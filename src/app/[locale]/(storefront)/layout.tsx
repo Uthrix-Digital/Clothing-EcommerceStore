@@ -1,5 +1,6 @@
 import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
+import { FloatingLanguageSwitcher } from '@/components/layout/language-switcher';
 import MobileTabBar from '@/components/mobile/mobile-tab-bar';
 import BackToTop from '@/components/shared/back-to-top';
 import SeasonalSnowfall from '@/components/shared/snowfall';
@@ -19,6 +20,7 @@ export default function StorefrontLayout({
         <Footer />
         <MobileTabBar />
         <BackToTop />
+        <FloatingLanguageSwitcher />
         <InstallPrompt />
         <SeasonalSnowfall />
       </div>

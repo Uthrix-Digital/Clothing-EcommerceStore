@@ -14,7 +14,6 @@ import { getSession } from '@/lib/auth/guards';
 import { signOutUser } from '@/features/auth/actions';
 import { LogOutIcon } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
-import LanguageSwitcher from '@/components/layout/header/language-switcher';
 
 const Menu = async () => {
   // The bag is cached per request (shared with the bag drawer)
@@ -29,9 +28,6 @@ const Menu = async () => {
       <Search className='mr-1 hidden w-[240px] lg:block xl:w-[260px] 2xl:w-[300px]' />
       {/* Phones: search opens from an icon; bag and account live in the
           bottom tab bar */}
-      <Suspense>
-        <LanguageSwitcher />
-      </Suspense>
       <MobileSearch />
       <WatchlistDrawer bag={bag} />
       <div className='hidden md:contents'>

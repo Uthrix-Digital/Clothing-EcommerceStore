@@ -37,7 +37,8 @@ function setSnowing(on: boolean) {
 }
 
 // Seasonal falling snow over the storefront, with a bottom-left switch to
-// turn it off (mirrors BackToTop on the right). The canvas is fixed to the
+// turn it off, stacked above the floating language switcher (3.5rem phone,
+// 3.75rem md: its height plus a gap). The canvas is fixed to the
 // viewport and ignores clicks; z-40 keeps it under dialogs and sheets (z-50).
 // The default flake colour (#dee4fd) disappears on the white pages, so this
 // is a deeper icy blue. Nothing renders on the server (it's a canvas, and
@@ -78,8 +79,8 @@ export default function SeasonalSnowfall() {
         title={snowing ? 'Turn off snow' : 'Turn on snow'}
         className={cn(
           'fixed left-4 z-20 flex size-11 items-center justify-center rounded-full border-[3px] border-white shadow-soft transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal focus-visible:ring-offset-2 md:left-8 md:size-12',
-          'bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom)+1rem)] md:bottom-8',
-          'max-md:[body:has([data-mobile-action-bar])_&]:bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom)+5.5rem)]',
+          'bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom)+4.5rem)] md:bottom-[5.75rem]',
+          'max-md:[body:has([data-mobile-action-bar])_&]:bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom)+9rem)]',
           snowing
             ? 'bg-brand-teal text-white hover:bg-brand-teal-deep'
             : 'bg-white text-brand-navy/60 hover:text-brand-teal'

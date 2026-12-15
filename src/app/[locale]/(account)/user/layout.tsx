@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { noIndex } from '@/lib/metadata';
 import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
+import { FloatingLanguageSwitcher } from '@/components/layout/language-switcher';
 import MobileTabBar from '@/components/mobile/mobile-tab-bar';
 import BackToTop from '@/components/shared/back-to-top';
 import WatchlistRoot from '@/features/watchlist/components/watchlist-root';
@@ -22,6 +23,7 @@ export default function UserLayout({
         <Footer />
         <MobileTabBar />
         <BackToTop />
+        <FloatingLanguageSwitcher />
       </div>
     </WatchlistRoot>
   );
