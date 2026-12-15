@@ -1,6 +1,6 @@
 import { useSelectionLabels } from '@/features/bag/use-selection-labels';
 import { usePaymentMethodLabel } from '@/features/checkout/use-payment-method-label';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import {
@@ -21,7 +21,7 @@ import {
   isPaidStatus,
   type OrderStatus,
 } from '@/features/orders/status';
-import { cn, formatCurrency, formatDateTime } from '@/lib/utils';
+import { cn, formatCurrency } from '@/lib/utils';
 import { describeSelection } from '@/features/products/options';
 import { formatOrderRef } from '@/features/orders/reference';
 
@@ -50,7 +50,9 @@ const StatusBadge = ({
   doneLabel: string;
   pendingLabel: string;
   date: Date | null;
-}) => (
+}) => {
+  const format = useFormatter();
+  return (
   <span
     className={cn(
       'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold',
@@ -58,7 +60,14 @@ const StatusBadge = ({
         ? 'bg-brand-green/10 text-[#1b8a09]'
         : 'bg-brand-orange/10 text-[#b85d0c]'
     )}
-    title={done && date ? formatDateTime(date).dateTime : undefined}
+    title={
+      done && date
+        ? format.dateTime(new Date(date), {
+            dateStyle: 'medium',
+            timeStyle: 'short',
+          })
+        : undefined
+    }
   >
     {done ? (
       <CheckCircle2Icon className='size-3.5' aria-hidden='true' />
@@ -67,7 +76,8 @@ const StatusBadge = ({
     )}
     {done ? doneLabel : pendingLabel}
   </span>
-);
+  );
+};
 
 const Stat = ({ label, value }: { label: string; value: string }) => (
   <div className='flex min-w-0 flex-col justify-between rounded-xl bg-brand-teal/5 px-3 py-2.5 sm:px-4 sm:py-3'>
@@ -84,6 +94,7 @@ const OrderCard = ({ order }: { order: AccountOrder }) => {
   const address = order.shippingAddress as ShippingAddress;
   const itemCount = order.orderitems.reduce((n, i) => n + i.qty, 0);
   const t = useTranslations('account.orders');
+  const format = useFormatter();
   const tc = useTranslations('checkout');
   const methodLabel = usePaymentMethodLabel();
   const selectionLabels = useSelectionLabels();
@@ -99,7 +110,7 @@ const OrderCard = ({ order }: { order: AccountOrder }) => {
             </span>
           </div>
           <div className='text-brand-body'>
-            {formatDateTime(order.createdAt).dateOnly}
+            {format.dateTime(new Date(order.createdAt), { dateStyle: 'medium' })}
           </div>
           <div className='text-brand-body'>
             {t('items', { count: itemCount })}

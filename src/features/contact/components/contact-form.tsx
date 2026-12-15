@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { SendIcon } from 'lucide-react';
 import { siteConfig } from '@/config/site';
@@ -10,6 +11,7 @@ const inputClass =
 // No contact backend yet: "Send" opens the visitor's email app with the
 // message pre-filled and addressed to the store's support email.
 const ContactForm = () => {
+  const t = useTranslations('contact.form');
   const [sent, setSent] = useState(false);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -45,16 +47,16 @@ const ContactForm = () => {
         name='name'
         required
         minLength={2}
-        placeholder='Your name'
-        aria-label='Your name'
+        placeholder={t('name')}
+        aria-label={t('name')}
         autoComplete='name'
         className={`${inputClass} h-12`}
       />
       <input
         name='phone'
         type='tel'
-        placeholder='Phone number'
-        aria-label='Phone number (optional)'
+        placeholder={t('phone')}
+        aria-label={t('phoneLabel')}
         autoComplete='tel'
         className={`${inputClass} h-12`}
       />
@@ -62,8 +64,8 @@ const ContactForm = () => {
         name='email'
         type='email'
         required
-        placeholder='Email address'
-        aria-label='Email address'
+        placeholder={t('email')}
+        aria-label={t('email')}
         autoComplete='email'
         className={`${inputClass} h-12`}
       />
@@ -72,26 +74,27 @@ const ContactForm = () => {
         required
         minLength={5}
         rows={4}
-        placeholder='Write your comment here...'
-        aria-label='Your message'
+        placeholder={t('comment')}
+        aria-label={t('message')}
         className={`${inputClass} resize-y py-3`}
       />
       <div className='flex flex-wrap items-center gap-4 pt-2'>
         <button type='submit' className='btn-pill h-12 px-7'>
-          Send message
+          {t('send')}
           <SendIcon className='size-4' aria-hidden='true' />
         </button>
         {sent && (
           <p role='status' className='text-sm text-brand-body'>
-            Your email app should open with your message. If it doesn&apos;t,
-            write to{' '}
-            <a
-              href={`mailto:${siteConfig.contact.email}`}
-              className='font-semibold text-brand-teal'
-            >
-              {siteConfig.contact.email}
-            </a>
-            .
+            {t.rich('sent', {
+              email: () => (
+                <a
+                  href={`mailto:${siteConfig.contact.email}`}
+                  className='font-semibold text-brand-teal'
+                >
+                  {siteConfig.contact.email}
+                </a>
+              ),
+            })}
           </p>
         )}
       </div>

@@ -1,0 +1,16 @@
+{
+  "empty": "No reviews yet. Be the first to share your thoughts!",
+  "signInToReview": "Please <link>sign in</link> to write a review",
+  "anonymous": "Customer",
+  "write": "Write a review",
+  "writeHint": "Share your thoughts with other customers",
+  "title": "Title",
+  "titlePlaceholder": "Enter title",
+  "description": "Description",
+  "descriptionPlaceholder": "Enter description",
+  "rating": "Rating",
+  "submitting": "Submitting…",
+  "submit": "Submit",
+  "saved": "Thanks! Your review is saved.",
+  "productNotFound": "Product not found"
+}

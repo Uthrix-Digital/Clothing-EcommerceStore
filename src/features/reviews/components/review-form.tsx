@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -48,6 +49,7 @@ const ReviewForm = ({
   productId: string;
   onReviewSubmitted: () => void;
 }) => {
+  const t = useTranslations('reviews');
   const [open, setOpen] = useState(false);
 
   const { toast } = useToast();
@@ -98,15 +100,15 @@ const ReviewForm = ({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <Button onClick={handleOpenForm} variant='default'>
-        Write a Review
+        {t('write')}
       </Button>
       <DialogContent className='sm:max-w-[425px]'>
         <Form {...form}>
           <form method='post' onSubmit={form.handleSubmit(onSubmit)}>
             <DialogHeader>
-              <DialogTitle>Write a Review</DialogTitle>
+              <DialogTitle>{t('write')}</DialogTitle>
               <DialogDescription>
-                Share your thoughts with other customers
+                {t('writeHint')}
               </DialogDescription>
             </DialogHeader>
             <div className='grid gap-4 py-4'>
@@ -115,9 +117,9 @@ const ReviewForm = ({
                 name='title'
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Title</FormLabel>
+                    <FormLabel>{t('title')}</FormLabel>
                     <FormControl>
-                      <Input placeholder='Enter title' {...field} />
+                      <Input placeholder={t('titlePlaceholder')} {...field} />
                     </FormControl>
                   </FormItem>
                 )}
@@ -128,9 +130,12 @@ const ReviewForm = ({
                 render={({ field }) => {
                   return (
                     <FormItem>
-                      <FormLabel>Description</FormLabel>
+                      <FormLabel>{t('description')}</FormLabel>
                       <FormControl>
-                        <Textarea placeholder='Enter description' {...field} />
+                        <Textarea
+                          placeholder={t('descriptionPlaceholder')}
+                          {...field}
+                        />
                       </FormControl>
                     </FormItem>
                   );
@@ -142,7 +147,7 @@ const ReviewForm = ({
                 render={({ field }) => {
                   return (
                     <FormItem>
-                      <FormLabel>Rating</FormLabel>
+                      <FormLabel>{t('rating')}</FormLabel>
                       <Select
                         onValueChange={field.onChange}
                         value={field.value.toString()}
@@ -186,7 +191,7 @@ const ReviewForm = ({
                 className='w-full'
                 disabled={form.formState.isSubmitting}
               >
-                {form.formState.isSubmitting ? 'Submitting...' : 'Submit'}
+                {form.formState.isSubmitting ? t('submitting') : t('submit')}
               </Button>
             </DialogFooter>
           </form>

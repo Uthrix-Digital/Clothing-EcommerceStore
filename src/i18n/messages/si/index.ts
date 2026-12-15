@@ -5,14 +5,17 @@ import bag from './bag.json';
 import checkout from './checkout.json';
 import common from './common.json';
 import consent from './consent.json';
+import contact from './contact.json';
 import footer from './footer.json';
 import header from './header.json';
 import meta from './meta.json';
 import orders from './orders.json';
 import product from './product.json';
 import pwa from './pwa.json';
+import reviews from './reviews.json';
 import search from './search.json';
 import validation from './validation.json';
+import watchlist from './watchlist.json';
 
 // Sinhala messages. Typed as Messages, so a key missing here (or left over
 // from an old English key) fails typecheck.
@@ -23,14 +26,17 @@ const messages: Messages = {
   checkout,
   common,
   consent,
+  contact,
   footer,
   header,
   meta,
   orders,
   product,
   pwa,
+  reviews,
   search,
   validation,
+  watchlist,
 };
 
 export default messages;

@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import Image from 'next/image';
 import { Metadata } from 'next';
 import { Clock, Mail, PhoneCall } from 'lucide-react';
@@ -6,43 +7,54 @@ import ContactForm from '@/features/contact/components/contact-form';
 import { emailHref, phoneHref, siteConfig } from '@/config/site';
 import { pageAlternates } from '@/lib/metadata';
 
-export const metadata: Metadata = {
-  title: 'Contact us about orders, delivery and toys',
-  description: `Questions about an order, delivery or a toy? Call, WhatsApp or email the ${siteConfig.name} team, ${siteConfig.contact.hours.days}, ${siteConfig.contact.hours.time}, anywhere in ${siteConfig.country.name}.`,
-  alternates: pageAlternates('/contact'),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return {
+    title: t('contact.metaTitle'),
+    description: t('contact.metaDescription', {
+      name: siteConfig.name,
+      days: t('common.hours.days'),
+      time: t('common.hours.time'),
+    }),
+    alternates: pageAlternates('/contact'),
+  };
+}
 
-const CARDS = [
-  {
-    icon: PhoneCall,
-    title: 'Phone number',
-    lines: [siteConfig.contact.phone],
-    href: phoneHref,
-  },
-  {
-    icon: Mail,
-    title: 'Email',
-    lines: [siteConfig.contact.email],
-    href: emailHref,
-  },
-  {
-    icon: Clock,
-    title: 'Support hours',
-    lines: [siteConfig.contact.hours.days, siteConfig.contact.hours.time],
-  },
-];
+const ContactPage = async () => {
+  const t = await getTranslations();
+  const cards = [
+    {
+      icon: PhoneCall,
+      title: t('contact.phone'),
+      lines: [siteConfig.contact.phone],
+      href: phoneHref,
+    },
+    {
+      icon: Mail,
+      title: t('contact.email'),
+      lines: [siteConfig.contact.email],
+      href: emailHref,
+    },
+    {
+      icon: Clock,
+      title: t('contact.hours'),
+      lines: [t('common.hours.days'), t('common.hours.time')],
+    },
+  ];
 
-const ContactPage = () => {
   return (
     <>
       <PageBanner
-        title='Contact us'
-        crumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}
+        title={t('contact.title')}
+        crumbs={[
+          { label: t('common.home'), href: '/' },
+          { label: t('contact.crumb') },
+        ]}
       />
       <div className='wrapper flex flex-col gap-10 !pb-24 !pt-10 md:gap-16 md:!pt-16'>
         <div className='grid grid-cols-1 gap-8 rounded-[24px] border border-brand-line bg-white p-5 md:rounded-[32px] md:p-8 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-10 lg:p-10'>
           <ul className='flex flex-col gap-6 lg:py-4'>
-            {CARDS.map((card) => {
+            {cards.map((card) => {
               const Icon = card.icon;
               const content = (
                 <>
@@ -85,7 +97,7 @@ const ContactPage = () => {
 
           <section className='flex flex-col gap-6 rounded-2xl bg-muted p-5 md:p-8'>
             <h2 className='text-2xl font-bold text-brand-navy md:text-[28px]'>
-              Get in touch
+              {t('contact.getInTouch')}
             </h2>
             <ContactForm />
           </section>
@@ -95,7 +107,7 @@ const ContactPage = () => {
         <div className='relative flex min-h-[280px] items-center justify-center overflow-hidden rounded-[24px] md:min-h-[360px] md:rounded-[32px]'>
           <Image
             src='/images/home/banner-joy.jpg'
-            alt='Illustrated toys: a rocket, teddy bear, kite, rubber duck and rainbow'
+            alt={t('contact.imageAlt')}
             fill
             sizes='(min-width: 1280px) 1200px, 100vw'
             className='object-cover'
@@ -104,11 +116,10 @@ const ContactPage = () => {
           <div className='relative flex h-[190px] w-[340px] items-center justify-center bg-[url(/images/home/banner-joy-cloud.svg)] bg-[length:100%_100%] bg-no-repeat md:h-[230px] md:w-[420px]'>
             <div className='relative flex w-[240px] flex-col items-center gap-2 text-center md:w-[290px]'>
               <p className='text-[26px] font-bold leading-tight text-brand-navy md:text-[30px]'>
-                We&apos;re here to help
+                {t('contact.hereToHelp')}
               </p>
               <p className='text-sm font-medium text-brand-body'>
-                We&apos;re an online-only store. Send us a message and
-                we&apos;ll get back to you soon.
+                {t('contact.onlineOnly')}
               </p>
             </div>
           </div>

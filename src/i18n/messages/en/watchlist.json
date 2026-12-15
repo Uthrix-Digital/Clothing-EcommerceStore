@@ -1,0 +1,30 @@
+{
+  "title": "Your watchlist",
+  "metaTitle": "Watchlist",
+  "trigger": "Watchlist ({count, plural, one {# item} other {# items}})",
+  "signInHint": "Sign in to save toys for later",
+  "empty": "Your watchlist is empty",
+  "close": "Close watchlist",
+  "emptyHint": "Tap the heart on any toy to save it here for later.",
+  "signIn": "Sign in",
+  "startShopping": "Start shopping",
+  "removeItem": "Remove {name} from watchlist",
+  "saveItem": "Save {name} to watchlist",
+  "remove": "Remove from watchlist",
+  "save": "Save to watchlist",
+  "soldOut": "Sold out",
+  "inStock": "In stock",
+  "selectOptions": "Select options",
+  "viewAll": "View watchlist",
+  "view": "View",
+  "signInToSave": "Sign in to save toys to your watchlist",
+  "saved": "{name} saved to your watchlist",
+  "removed": "Removed from your watchlist",
+  "columns": {
+    "product": "Product",
+    "price": "Price",
+    "stock": "Stock",
+    "bag": "Bag",
+    "remove": "Remove"
+  }
+}

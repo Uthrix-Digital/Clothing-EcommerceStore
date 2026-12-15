@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import { usePathname } from 'next/navigation';
@@ -29,6 +30,8 @@ const footerButtonClass =
 // Header heart: opens the saved products in a panel on the right, like the
 // bag drawer, with the full /watchlist page one click away.
 const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
+  const t = useTranslations('watchlist');
+  const tc = useTranslations('common');
   const pathname = usePathname();
   const watchlist = useWatchlist();
   if (!watchlist) return null;
@@ -38,7 +41,7 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
   return (
     <Drawer swipeDirection='right'>
       <DrawerTrigger
-        aria-label={`Watchlist (${count} ${count === 1 ? 'item' : 'items'})`}
+        aria-label={t('trigger', { count })}
         className={headerIconClass}
       >
         <Heart className='size-5' strokeWidth={1.9} />
@@ -50,19 +53,19 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
         <DrawerHeader className='flex-row items-start justify-between gap-4 px-6 pb-4 pt-4 text-left'>
           <div className='grid gap-1.5'>
             <DrawerTitle className='font-heading text-2xl'>
-              Your watchlist
+              {t('title')}
             </DrawerTitle>
             <DrawerDescription>
               {!signedIn
-                ? 'Sign in to save toys for later'
+                ? t('signInHint')
                 : count === 0
-                  ? 'Your watchlist is empty'
-                  : `${count} ${count === 1 ? 'item' : 'items'}`}
+                  ? t('empty')
+                  : tc('items', { count })}
             </DrawerDescription>
           </div>
           <DrawerClose className='inline-flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-brand-line text-brand-ink transition-colors hover:bg-brand-teal/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
             <XIcon className='size-5' />
-            <span className='sr-only'>Close watchlist</span>
+            <span className='sr-only'>{t('close')}</span>
           </DrawerClose>
         </DrawerHeader>
 
@@ -70,7 +73,7 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
           <div className='flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center'>
             <Heart className='size-12 text-brand-gray' strokeWidth={1.25} />
             <p className='text-brand-gray'>
-              Tap the heart on any toy to save it here for later.
+              {t('emptyHint')}
             </p>
             {!signedIn ? (
               <DrawerClose
@@ -82,7 +85,7 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
                 }
                 nativeButton={false}
               >
-                Sign in
+                {t('signIn')}
               </DrawerClose>
             ) : (
               <DrawerClose
@@ -94,7 +97,7 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
                 }
                 nativeButton={false}
               >
-                Start shopping
+                {t('startShopping')}
               </DrawerClose>
             )}
           </div>
@@ -140,7 +143,7 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
                       <button
                         type='button'
                         onClick={() => watchlist.toggle(item.id)}
-                        aria-label={`Remove ${item.name} from watchlist`}
+                        aria-label={t('removeItem', { name: item.name })}
                         className='-mr-2 -mt-2 flex size-9 shrink-0 items-center justify-center rounded-full text-brand-ink transition-colors hover:bg-brand-red/10 hover:text-brand-red'
                       >
                         <Trash2 className='size-5' strokeWidth={1.5} />
@@ -157,7 +160,7 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
                       </span>
                       {!inStock && (
                         <span className='text-sm font-semibold text-brand-red'>
-                          Sold out
+                          {t('soldOut')}
                         </span>
                       )}
                     </div>
@@ -172,7 +175,7 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
                         }
                         nativeButton={false}
                       >
-                        Select options
+                        {t('selectOptions')}
                       </DrawerClose>
                     )}
                     {inStock && !item.needsOptions && (
@@ -201,7 +204,7 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
               render={<Link href='/watchlist' className={footerButtonClass} />}
               nativeButton={false}
             >
-              View watchlist
+              {t('viewAll')}
             </DrawerClose>
           </DrawerFooter>
         )}
