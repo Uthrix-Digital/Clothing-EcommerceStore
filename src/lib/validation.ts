@@ -41,3 +41,13 @@ export const optionalPhoneNumber = z
     }
     return e164;
   });
+
+// Optional translation of a text field (e.g. a Sinhala name): trimmed, and
+// blank is stored as null so the store falls back to the English
+export const optionalTranslation = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, `Keep it under ${max.toLocaleString('en')} characters`)
+    .nullish()
+    .transform((value) => value || null);

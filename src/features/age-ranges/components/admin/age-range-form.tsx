@@ -1,5 +1,7 @@
 'use client';
 
+import { missingSinhala } from '@/i18n/localized';
+import { SinhalaCard } from '@/components/admin/sinhala-card';
 import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 import { useForm } from 'react-hook-form';
@@ -53,7 +55,12 @@ const AgeRangeForm = ({
     defaultValues: ageRange ?? ageRangeDefaultValues,
   });
 
-  const [image, label, unit] = form.watch(['image', 'label', 'unit']);
+  const [image, label, unit, unitSi] = form.watch([
+    'image',
+    'label',
+    'unit',
+    'unitSi',
+  ]);
 
   // New ranges: keep the slug in step until it is edited by hand
   const syncSlug = () => {
@@ -248,6 +255,33 @@ const AgeRangeForm = ({
             )}
           />
         </div>
+
+        <SinhalaCard
+          missing={
+            missingSinhala({
+              unit: [unit, unitSi],
+            }).length
+          }
+        >
+          <FormField
+            control={form.control}
+            name='unitSi'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Unit in Sinhala</FormLabel>
+                <FormControl>
+                  <Input
+                    lang='si'
+                    placeholder='අවුරුදු'
+                    {...field}
+                    value={field.value ?? ''}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </SinhalaCard>
 
         <Button type='submit' size='lg' disabled={isPending} className='w-full'>
           {isPending

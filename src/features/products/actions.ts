@@ -14,7 +14,7 @@ import {
 import { z } from 'zod';
 import { requireAdmin } from '@/lib/auth/guards';
 import { uploadPublicImage } from '@/lib/storage';
-import { sanitizeRichText } from '@/lib/rich-text';
+import { isRichTextEmpty, sanitizeRichText } from '@/lib/rich-text';
 import {
   deleteUnusedProductImages,
   productImageUrls,
@@ -123,6 +123,11 @@ export async function createProduct(data: z.infer<typeof insertProductSchema>) {
         data: {
           ...product,
           fullDescription: sanitizeRichText(product.fullDescription),
+          // An editor left empty still sends '<p></p>': store null so the
+          // Sinhala store falls back to the English
+          fullDescriptionSi: isRichTextEmpty(product.fullDescriptionSi)
+            ? null
+            : sanitizeRichText(product.fullDescriptionSi!),
           ageRanges: {
             create: ageRangeIds.map((ageRangeId) => ({ ageRangeId })),
           },
@@ -173,6 +178,11 @@ export async function updateProduct(data: z.infer<typeof updateProductSchema>) {
         data: {
           ...product,
           fullDescription: sanitizeRichText(product.fullDescription),
+          // An editor left empty still sends '<p></p>': store null so the
+          // Sinhala store falls back to the English
+          fullDescriptionSi: isRichTextEmpty(product.fullDescriptionSi)
+            ? null
+            : sanitizeRichText(product.fullDescriptionSi!),
           // The ticked ranges replace the old ones
           ageRanges: {
             deleteMany: {},

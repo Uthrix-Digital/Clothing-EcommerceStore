@@ -1,5 +1,6 @@
 import type { Locale } from '@/i18n/locales';
 import { localized } from '@/i18n/localized';
+import { isRichTextEmpty } from '@/lib/rich-text';
 
 type Named = { name: string; nameSi?: string | null };
 
@@ -32,13 +33,10 @@ export function localizeProduct<T extends LocalizableProduct>(
       ),
     }),
     ...(product.fullDescription !== undefined && {
-      // An English rich description beats an empty Sinhala one, but a
-      // Sinhala short text alone does not replace the English long one
-      fullDescription: localized(
-        locale,
-        product.fullDescription,
-        product.fullDescriptionSi
-      ),
+      // An empty editor ('<p></p>') counts as no Sinhala
+      fullDescription: isRichTextEmpty(product.fullDescriptionSi)
+        ? product.fullDescription
+        : product.fullDescriptionSi!,
     }),
     ...(product.category && {
       category: localizeNamed(product.category, locale),

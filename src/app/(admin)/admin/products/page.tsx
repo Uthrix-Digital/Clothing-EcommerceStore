@@ -1,3 +1,5 @@
+import { missingSinhala } from '@/i18n/localized';
+import { SinhalaMissingBadge } from '@/components/admin/sinhala-card';
 import Link from 'next/link';
 import { getAllProducts } from '@/features/products/queries';
 import { deleteProduct } from '@/features/products/actions';
@@ -77,7 +79,22 @@ const AdminProductsPage = async (props: {
           {products.data.map((product) => (
             <TableRow key={product.id}>
               <TableCell>{formatId(product.id)}</TableCell>
-              <TableCell>{product.name}</TableCell>
+              <TableCell>
+                <div className='flex flex-col gap-1'>
+                  {product.name}
+                  <SinhalaMissingBadge
+                    count={
+                      missingSinhala({
+                        name: [product.name, product.nameSi],
+                        description: [
+                          product.description,
+                          product.descriptionSi,
+                        ],
+                      }).length
+                    }
+                  />
+                </div>
+              </TableCell>
               <TableCell className='text-right'>
                 {formatCurrency(product.price)}
               </TableCell>

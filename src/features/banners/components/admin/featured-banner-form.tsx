@@ -1,5 +1,7 @@
 'use client';
 
+import { missingSinhala } from '@/i18n/localized';
+import { SinhalaCard } from '@/components/admin/sinhala-card';
 import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 import { useForm } from 'react-hook-form';
@@ -63,6 +65,23 @@ const FeaturedBannerForm = ({
 
   const values = form.watch();
   const isCloud = values.layout === 'CLOUD';
+
+  // Text with English but no Sinhala yet (badge on the Sinhala card)
+  const [
+    title,
+    titleSi,
+    description,
+    descriptionSi,
+    buttonLabel,
+    buttonLabelSi,
+  ] = form.watch([
+    'title',
+    'titleSi',
+    'description',
+    'descriptionSi',
+    'buttonLabel',
+    'buttonLabelSi',
+  ]);
 
   const onSubmit = (data: FeaturedBannerInput) => {
     startTransition(async () => {
@@ -296,6 +315,71 @@ const FeaturedBannerForm = ({
             </div>
           </div>
         )}
+
+        <SinhalaCard
+          missing={
+            missingSinhala({
+              title: [title, titleSi],
+              description: [description, descriptionSi],
+              buttonLabel: [buttonLabel, buttonLabelSi],
+            }).length
+          }
+        >
+          <FormField
+            control={form.control}
+            name='titleSi'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Title in Sinhala</FormLabel>
+                <FormControl>
+                  <Input
+                    lang='si'
+                    placeholder='බැනරයේ මාතෘකාව'
+                    {...field}
+                    value={field.value ?? ''}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name='descriptionSi'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Description in Sinhala</FormLabel>
+                <FormControl>
+                  <Textarea
+                    lang='si'
+                    placeholder='කෙටි විස්තරය'
+                    {...field}
+                    value={field.value ?? ''}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name='buttonLabelSi'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Button label in Sinhala</FormLabel>
+                <FormControl>
+                  <Input
+                    lang='si'
+                    placeholder='දැන් මිලදී ගන්න'
+                    {...field}
+                    value={field.value ?? ''}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </SinhalaCard>
 
         <Button type='submit' size='lg' disabled={isPending} className='w-full'>
           {isPending ? 'Saving…' : banner ? 'Update banner' : 'Create banner'}
