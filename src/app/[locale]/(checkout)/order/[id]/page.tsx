@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import { Metadata } from 'next';
 import { getOrderById } from '@/features/orders/queries';
 import { notFound } from 'next/navigation';
@@ -11,9 +12,10 @@ import { PURCHASE_WINDOW_MS } from '@/features/analytics/constants';
 import { isBankTransfer } from '@/features/checkout/payment-methods';
 import { getActiveBankAccounts } from '@/features/bank-accounts/queries';
 
-export const metadata: Metadata = {
-  title: 'Order Details',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('orders.details');
+  return { title: t('title') };
+}
 
 const OrderDetailsPage = async (props: {
   params: Promise<{
@@ -21,6 +23,7 @@ const OrderDetailsPage = async (props: {
   }>;
 }) => {
   const { id } = await props.params;
+  const t = await getTranslations();
 
   // Only the order's owner gets past this; admins are sent to /admin/orders/[id]
   await requireOrderOwner(id);
@@ -66,11 +69,18 @@ const OrderDetailsPage = async (props: {
         />
       )}
       <CheckoutShell
-        title='Order details'
+        title={t('orders.details.title')}
         crumbs={[
-          { label: 'Home', href: '/' },
-          { label: 'My orders', href: '/user/profile?tab=orders' },
-          { label: `Order ${formatOrderRef(order.id)}` },
+          { label: t('common.home'), href: '/' },
+          {
+            label: t('orders.details.myOrders'),
+            href: '/user/profile?tab=orders',
+          },
+          {
+            label: t('orders.details.orderRef', {
+              ref: formatOrderRef(order.id),
+            }),
+          },
         ]}
       >
         <OrderDetails

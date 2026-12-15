@@ -8,6 +8,7 @@ import consent from './consent.json';
 import footer from './footer.json';
 import header from './header.json';
 import meta from './meta.json';
+import orders from './orders.json';
 import product from './product.json';
 import pwa from './pwa.json';
 import search from './search.json';
@@ -25,6 +26,7 @@ const messages: Messages = {
   footer,
   header,
   meta,
+  orders,
   product,
   pwa,
   search,

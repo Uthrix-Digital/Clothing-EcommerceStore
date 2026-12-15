@@ -1,0 +1,68 @@
+{
+  "errors": {
+    "bagEmpty": "Your bag is empty",
+    "noPhone": "Add a phone number so our courier can reach you",
+    "noAddress": "Add your shipping address first",
+    "noPaymentMethod": "Choose a payment method",
+    "methodChanged": "Your payment method changed. Please review your order.",
+    "tooManyUnpaid": "You already have {count} bank transfer orders waiting for payment. Please pay for those first, or choose cash on delivery.",
+    "missingOption": "Please choose a {need, select, size {size} other {colour}} for {name}: remove it from your bag and add it again from its page.",
+    "notFound": "Order not found",
+    "notAwaitingPayment": "This order is no longer waiting for payment",
+    "chooseSlip": "Choose your payment slip to upload",
+    "changed": "This order changed. Refresh the page and try again."
+  },
+  "messages": {
+    "created": "Order created",
+    "slipUploaded": "Payment slip uploaded. Thank you!",
+    "slipSent": "Thanks! We’ll check your slip and confirm your payment.",
+    "noted": "Noted"
+  },
+  "slip": {
+    "errors": {
+      "type": "The slip must be a JPG, PNG, WebP image or a PDF",
+      "empty": "The slip file is empty",
+      "size": "The slip must be 4 MB or smaller",
+      "damaged": "The slip file looks damaged. Upload a JPG, PNG, WebP image or a PDF"
+    },
+    "orderNumber": "Your order number",
+    "step1": "Transfer the exact amount",
+    "contactForBank": "Contact us on WhatsApp for our bank details.",
+    "step2": "Send us the payment slip",
+    "received": "Slip received.",
+    "view": "View",
+    "inputLabel": "Payment slip (JPG, PNG, WebP or PDF, up to 4 MB)",
+    "preview": "Payment slip preview",
+    "removeChosen": "Remove chosen slip",
+    "replace": "Replace slip",
+    "upload": "Upload slip",
+    "uploadDifferent": "Upload a different slip",
+    "uploadPayment": "Upload payment slip",
+    "formats": "JPG, PNG, WebP or PDF, up to 4 MB.",
+    "or": "or",
+    "whatsapp": "Send slip on WhatsApp",
+    "sentOnWhatsApp": "I've sent the payment slip on WhatsApp",
+    "confirmNote": "We'll confirm your payment once the money reaches our account, then ship your order."
+  },
+  "placeOrder": "Place order",
+  "waitingConnection": "Waiting for connection…",
+  "details": {
+    "cancelled": "This order was cancelled.",
+    "cancelledOn": "This order was cancelled on {date}.",
+    "payment": "Payment",
+    "paidAt": "Paid at {date}",
+    "notPaid": "Not paid",
+    "awaitingCheck": "Awaiting payment check",
+    "awaitingPayment": "Awaiting payment",
+    "slip": "Payment slip:",
+    "viewSlip": "View uploaded slip",
+    "notUploaded": "not uploaded",
+    "sentOnWhatsApp": "You sent the slip on WhatsApp.",
+    "delivery": "Delivery info",
+    "deliveredAt": "Delivered at {date}",
+    "notDelivered": "Not delivered",
+    "orderRef": "Order {ref}",
+    "title": "Order details",
+    "myOrders": "My orders"
+  }
+}

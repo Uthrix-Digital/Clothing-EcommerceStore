@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { BadgeCheckIcon, CircleAlertIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -9,8 +10,9 @@ const VerifiedBadge = ({
 }: {
   verified: boolean;
   className?: string;
-}) =>
-  verified ? (
+}) => {
+  const t = useTranslations('account.badge');
+  return verified ? (
     <span
       className={cn(
         'inline-flex items-center gap-1 rounded-full bg-brand-green/10 px-2 py-0.5 text-[11px] font-bold text-[#1b8a09]',
@@ -18,7 +20,7 @@ const VerifiedBadge = ({
       )}
     >
       <BadgeCheckIcon className='size-3.5' aria-hidden='true' />
-      Verified
+      {t('verified')}
     </span>
   ) : (
     <span
@@ -28,8 +30,9 @@ const VerifiedBadge = ({
       )}
     >
       <CircleAlertIcon className='size-3.5' aria-hidden='true' />
-      Not verified
+      {t('notVerified')}
     </span>
   );
+};
 
 export default VerifiedBadge;

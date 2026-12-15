@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useActionState, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { Loader, Trash2Icon } from 'lucide-react';
@@ -20,6 +21,7 @@ const dangerButtonClass =
   'inline-flex h-10 items-center justify-center gap-2 rounded-full bg-destructive px-5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60';
 
 const ConfirmButton = ({ disabled }: { disabled: boolean }) => {
+  const t = useTranslations('account.delete');
   const { pending } = useFormStatus();
   return (
     <button
@@ -28,7 +30,7 @@ const ConfirmButton = ({ disabled }: { disabled: boolean }) => {
       className={dangerButtonClass}
     >
       {pending && <Loader className='size-4 animate-spin' />}
-      Delete my account
+      {t('confirmButton')}
     </button>
   );
 };
@@ -41,6 +43,8 @@ const DeleteAccount = ({
   email: string;
   openOrders: number;
 }) => {
+  const t = useTranslations('account.delete');
+  const tCommon = useTranslations('common');
   const [typed, setTyped] = useState('');
   const [state, action] = useActionState(deleteMyAccount, {
     success: false,
@@ -51,16 +55,14 @@ const DeleteAccount = ({
   return (
     <div className='flex flex-col gap-4'>
       <ul className='list-disc space-y-1 pl-5 text-sm text-brand-body'>
-        <li>Your profile, saved address, bag and reviews are removed.</li>
-        <li>Your order history is removed too.</li>
-        <li>This can&apos;t be undone.</li>
+        <li>{t('profileRemoved')}</li>
+        <li>{t('historyRemoved')}</li>
+        <li>{t('cantUndo')}</li>
       </ul>
 
       {openOrders > 0 ? (
         <p className='rounded-lg bg-brand-orange/10 p-3 text-sm text-[#b85d0c]'>
-          You have {openOrders} order{openOrders > 1 ? 's' : ''} still in
-          progress. You can delete your account once{' '}
-          {openOrders > 1 ? 'they are' : 'it is'} delivered.
+          {t('openOrders', { count: openOrders })}
         </p>
       ) : (
         <AlertDialog onOpenChange={(open) => !open && setTyped('')}>
@@ -73,15 +75,17 @@ const DeleteAccount = ({
             }
           >
             <Trash2Icon className='size-4' aria-hidden='true' />
-            Delete account
+            {t('button')}
           </AlertDialogTrigger>
           <AlertDialogContent>
             <form action={action} className='flex flex-col gap-4'>
               <AlertDialogHeader>
-                <AlertDialogTitle>Delete your account?</AlertDialogTitle>
+                <AlertDialogTitle>{t('dialogTitle')}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  This permanently deletes your account and order history. To
-                  confirm, type <strong>{email}</strong> below.
+                  {t.rich('dialogDescription', {
+                    email,
+                    strong: (chunks) => <strong>{chunks}</strong>,
+                  })}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <input
@@ -89,7 +93,7 @@ const DeleteAccount = ({
                 value={typed}
                 onChange={(e) => setTyped(e.target.value)}
                 autoComplete='off'
-                aria-label='Type your email to confirm'
+                aria-label={t('typeEmail')}
                 placeholder={email}
                 className={checkoutInputClass}
               />
@@ -99,7 +103,9 @@ const DeleteAccount = ({
                 </p>
               )}
               <AlertDialogFooter>
-                <AlertDialogCancel type='button'>Cancel</AlertDialogCancel>
+                <AlertDialogCancel type='button'>
+                  {tCommon('cancel')}
+                </AlertDialogCancel>
                 <ConfirmButton disabled={!matches} />
               </AlertDialogFooter>
             </form>

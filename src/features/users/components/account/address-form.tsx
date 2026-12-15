@@ -1,7 +1,9 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 import { useRouter } from '@/i18n/navigation';
+import { useValidationMessage } from '@/i18n/use-validation-message';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { Loader } from 'lucide-react';
@@ -22,6 +24,9 @@ import { cn } from '@/lib/utils';
 
 // The saved delivery address that checkout pre-fills
 const AddressForm = ({ address }: { address: ShippingAddress | null }) => {
+  const t = useTranslations('account');
+  const tCheckout = useTranslations('checkout');
+  const validationMessage = useValidationMessage();
   const router = useRouter();
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
@@ -54,18 +59,20 @@ const AddressForm = ({ address }: { address: ShippingAddress | null }) => {
     >
       <div className='grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2'>
         {ADDRESS_FIELDS.map((f) => {
-          const error = form.formState.errors[f.name]?.message;
+          const error = validationMessage(
+            form.formState.errors[f.name]?.message
+          );
           const id = `address-${f.name}`;
           return (
             <Field
               key={f.name}
-              label={`${f.label} *`}
+              label={`${tCheckout(`fields.${f.name}.label`)} *`}
               htmlFor={id}
               className={cn(!f.half && 'sm:col-span-2')}
             >
               <input
                 id={id}
-                placeholder={f.placeholder}
+                placeholder={tCheckout(`fields.${f.name}.placeholder`)}
                 autoComplete={f.autoComplete}
                 aria-invalid={!!error}
                 className={checkoutInputClass}
@@ -83,7 +90,7 @@ const AddressForm = ({ address }: { address: ShippingAddress | null }) => {
           className={primaryButtonClass}
         >
           {isPending && <Loader className='size-4 animate-spin' />}
-          Save address
+          {t('saveAddress')}
         </button>
       </div>
     </form>

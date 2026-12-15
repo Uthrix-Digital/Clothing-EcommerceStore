@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { TranslatableError } from '@/i18n/translatable-error';
 import {
   PAYMENT_SLIP_TYPES,
   paymentSlipError,
@@ -50,13 +51,11 @@ export function isPaymentSlipKey(key: string) {
 // the bucket key to save on the order. Throws a readable message.
 export async function uploadPaymentSlip(file: File) {
   const error = paymentSlipError(file);
-  if (error) throw new Error(error);
+  if (error) throw new TranslatableError(`orders.slip.errors.${error}`);
 
   const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
   if (!SIGNATURES[file.type]?.(head)) {
-    throw new Error(
-      'The slip file looks damaged. Upload a JPG, PNG, WebP image or a PDF'
-    );
+    throw new TranslatableError('orders.slip.errors.damaged');
   }
 
   const key = `${PAYMENT_SLIP_PREFIX}${crypto.randomUUID()}.${PAYMENT_SLIP_TYPES[file.type]}`;

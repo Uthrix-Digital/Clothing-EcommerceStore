@@ -1,5 +1,7 @@
 'use client';
 
+import { useValidationMessage } from '@/i18n/use-validation-message';
+import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -39,6 +41,8 @@ const ProfileForm = ({
   /** False until an SMS provider is set up: the number stays unverified */
   canVerifyPhone: boolean;
 }) => {
+  const t = useTranslations('account.profile');
+  const validationMessage = useValidationMessage();
   const router = useRouter();
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
@@ -73,8 +77,8 @@ const ProfileForm = ({
     });
   };
 
-  const nameError = form.formState.errors.name?.message;
-  const phoneError = form.formState.errors.phone?.message;
+  const nameError = validationMessage(form.formState.errors.name?.message);
+  const phoneError = validationMessage(form.formState.errors.phone?.message);
   // The badge describes the saved number, so hide it while it's being edited
   const phoneEdited = !!form.formState.dirtyFields.phone;
 
@@ -85,7 +89,7 @@ const ProfileForm = ({
         className='flex flex-col gap-5'
       >
         <div className='grid gap-5 sm:grid-cols-2'>
-          <Field label='Full name' htmlFor='profile-name'>
+          <Field label={t('fullName')} htmlFor='profile-name'>
             <input
               id='profile-name'
               autoComplete='name'
@@ -98,9 +102,9 @@ const ProfileForm = ({
             )}
           </Field>
           <Field
-            label='Email'
+            label={t('email')}
             htmlFor='profile-email'
-            hint='Your email is how you sign in, so it cannot be changed here.'
+            hint={t('emailHint')}
           >
             <div className='relative'>
               <input
@@ -118,9 +122,9 @@ const ProfileForm = ({
             </div>
           </Field>
           <Field
-            label='Phone number'
+            label={t('phone')}
             htmlFor='profile-phone'
-            hint='Our courier calls this number to deliver your orders.'
+            hint={t('phoneHint')}
           >
             <div className='relative'>
               <input
@@ -152,7 +156,7 @@ const ProfileForm = ({
             className={primaryButtonClass}
           >
             {isPending && <Loader className='size-4 animate-spin' />}
-            Save changes
+            {t('save')}
           </button>
         </div>
       </form>
@@ -166,8 +170,7 @@ const ProfileForm = ({
           <PhoneVerification key={phoneNumber} phone={phoneNumber} />
         ) : (
           <p className='text-sm text-brand-body'>
-            We can only text a code to a mobile number. Save a mobile number to
-            verify it.
+            {t('mobileOnly')}
           </p>
         ))}
     </div>

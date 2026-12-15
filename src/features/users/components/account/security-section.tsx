@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import PasswordInput from '@/components/shared/password-input';
 import { useActionState, useEffect, useRef, useTransition } from 'react';
 import { useFormStatus } from 'react-dom';
@@ -16,7 +17,6 @@ import {
   setPassword,
   signOutOtherSessions,
 } from '@/features/auth/actions';
-import { PASSWORD_HINT } from '@/features/auth/schemas';
 import { checkoutInputClass } from '@/features/checkout/components/shipping-address-form';
 import AccountCard, {
   Field,
@@ -36,6 +36,8 @@ const SubmitButton = ({ label }: { label: string }) => {
 
 // Change the password, or add one when the account only uses Google
 const PasswordForm = ({ hasPassword }: { hasPassword: boolean }) => {
+  const t = useTranslations('account.security');
+  const tAuth = useTranslations('auth');
   const [state, action] = useActionState(
     hasPassword ? changePassword : setPassword,
     { success: false, message: '' }
@@ -52,7 +54,7 @@ const PasswordForm = ({ hasPassword }: { hasPassword: boolean }) => {
       <div className='grid gap-5 sm:grid-cols-2'>
         {hasPassword && (
           <Field
-            label='Current password'
+            label={t('currentPassword')}
             htmlFor='currentPassword'
             className='sm:col-span-2'
           >
@@ -66,7 +68,11 @@ const PasswordForm = ({ hasPassword }: { hasPassword: boolean }) => {
             />
           </Field>
         )}
-        <Field label='New password' htmlFor='password' hint={PASSWORD_HINT}>
+        <Field
+          label={t('newPassword')}
+          htmlFor='password'
+          hint={tAuth('passwordHint')}
+        >
           <PasswordInput
             plain
             id='password'
@@ -78,7 +84,7 @@ const PasswordForm = ({ hasPassword }: { hasPassword: boolean }) => {
             className={checkoutInputClass}
           />
         </Field>
-        <Field label='Confirm new password' htmlFor='confirmPassword'>
+        <Field label={t('confirmNewPassword')} htmlFor='confirmPassword'>
           <PasswordInput
             plain
             id='confirmPassword'
@@ -105,7 +111,7 @@ const PasswordForm = ({ hasPassword }: { hasPassword: boolean }) => {
 
       <div>
         <SubmitButton
-          label={hasPassword ? 'Update password' : 'Add password'}
+          label={hasPassword ? t('updatePassword') : t('addPassword')}
         />
       </div>
     </form>
@@ -120,7 +126,9 @@ const SignInMethod = ({
   icon: React.ReactNode;
   label: string;
   connected: boolean;
-}) => (
+}) => {
+  const t = useTranslations('account.security');
+  return (
   <li className='flex items-center justify-between gap-3 rounded-xl border border-brand-line px-4 py-3'>
     <span className='flex items-center gap-3 font-semibold text-brand-ink'>
       {icon}
@@ -128,13 +136,17 @@ const SignInMethod = ({
     </span>
     {connected ? (
       <span className='inline-flex items-center gap-1 text-xs font-bold text-[#1b8a09]'>
-        <CheckCircle2Icon className='size-4' aria-hidden='true' /> Connected
+        <CheckCircle2Icon className='size-4' aria-hidden='true' />{' '}
+        {t('connected')}
       </span>
     ) : (
-      <span className='text-xs font-semibold text-brand-gray'>Not set up</span>
+      <span className='text-xs font-semibold text-brand-gray'>
+        {t('notSetUp')}
+      </span>
     )}
   </li>
-);
+  );
+};
 
 const SecuritySection = ({
   hasPassword,
@@ -145,6 +157,7 @@ const SecuritySection = ({
   hasGoogle: boolean;
   googleAvailable: boolean;
 }) => {
+  const t = useTranslations('account.security');
   const { toast } = useToast();
   const [isSigningOut, startSignOut] = useTransition();
 
@@ -161,22 +174,20 @@ const SecuritySection = ({
     <AccountCard
       id='security'
       icon={KeyRoundIcon}
-      title='Password & security'
+      title={t('title')}
       description={
-        hasPassword
-          ? 'Changing your password signs you out on every other device.'
-          : 'You sign in with Google. Add a password to also sign in with your email.'
+        hasPassword ? t('descriptionPassword') : t('descriptionGoogle')
       }
     >
       <div className='flex flex-col gap-8'>
         <PasswordForm hasPassword={hasPassword} />
 
         <div className='flex flex-col gap-3 border-t border-brand-line pt-6'>
-          <h3 className='font-semibold text-brand-ink'>Sign-in methods</h3>
+          <h3 className='font-semibold text-brand-ink'>{t('methods')}</h3>
           <ul className='grid gap-3 sm:grid-cols-2'>
             <SignInMethod
               icon={<MailIcon className='size-5 text-brand-teal' />}
-              label='Email & password'
+              label={t('emailPassword')}
               connected={hasPassword}
             />
             {(googleAvailable || hasGoogle) && (
@@ -193,18 +204,16 @@ const SecuritySection = ({
           </ul>
           {googleAvailable && !hasGoogle && (
             <p className='text-sm text-brand-body'>
-              To connect Google, sign out and choose &ldquo;Continue with
-              Google&rdquo; using this email address.
+              {t('connectGoogle')}
             </p>
           )}
         </div>
 
         <div className='flex flex-wrap items-center justify-between gap-4 border-t border-brand-line pt-6'>
           <div>
-            <h3 className='font-semibold text-brand-ink'>Other devices</h3>
+            <h3 className='font-semibold text-brand-ink'>{t('otherDevices')}</h3>
             <p className='text-sm text-brand-body'>
-              Signed in somewhere you don&apos;t recognize? Sign out everywhere
-              except here.
+              {t('otherDevicesHint')}
             </p>
           </div>
           <button
@@ -218,7 +227,7 @@ const SecuritySection = ({
             ) : (
               <LogOutIcon className='size-4' aria-hidden='true' />
             )}
-            Sign out other devices
+            {t('signOutOthers')}
           </button>
         </div>
       </div>

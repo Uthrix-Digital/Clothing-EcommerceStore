@@ -42,13 +42,13 @@ describe('paymentSlipError', () => {
   });
 
   it('refuses other types, empty and oversized files', () => {
-    expect(paymentSlipError(file('image/svg+xml'))).toMatch(/JPG/);
-    expect(paymentSlipError(file('text/html'))).toMatch(/JPG/);
-    expect(paymentSlipError(file(''))).toMatch(/JPG/);
-    expect(paymentSlipError(file('image/png', 0))).toMatch(/empty/);
+    expect(paymentSlipError(file('image/svg+xml'))).toBe('type');
+    expect(paymentSlipError(file('text/html'))).toBe('type');
+    expect(paymentSlipError(file(''))).toBe('type');
+    expect(paymentSlipError(file('image/png', 0))).toBe('empty');
     expect(
       paymentSlipError(file('image/png', PAYMENT_SLIP_MAX_BYTES + 1))
-    ).toMatch(/4 MB/);
+    ).toBe('size');
   });
 });
 

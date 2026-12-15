@@ -1,3 +1,5 @@
+import { LOCALE_TAGS } from '@/i18n/locales';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { Metadata } from 'next';
 import { MapPinIcon, Trash2Icon, UserIcon } from 'lucide-react';
 import PageBanner from '@/components/shared/page-banner';
@@ -16,9 +18,10 @@ import SecuritySection from '@/features/users/components/account/security-sectio
 import DeleteAccount from '@/features/users/components/account/delete-account';
 import ProfileForm from '@/features/users/components/profile-form';
 
-export const metadata: Metadata = {
-  title: 'My Account',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('account.page');
+  return { title: t('metaTitle') };
+}
 
 const ORDERS_PER_PAGE = 5;
 
@@ -34,6 +37,7 @@ const TabContent = async ({
   page: number;
   account: Account;
 }) => {
+  const t = await getTranslations('account.page');
   switch (tab) {
     case 'orders': {
       const [orders, stats] = await Promise.all([
@@ -55,8 +59,8 @@ const TabContent = async ({
         <AccountCard
           id='details'
           icon={UserIcon}
-          title='Account details'
-          description='Your name and the phone number we call to deliver your orders.'
+          title={t('detailsTitle')}
+          description={t('detailsDescription')}
         >
           <ProfileForm
             name={account.name}
@@ -74,11 +78,9 @@ const TabContent = async ({
         <AccountCard
           id='address'
           icon={MapPinIcon}
-          title='Shipping address'
+          title={t('addressTitle')}
           description={
-            account.address
-              ? 'Checkout fills this in for you. Orders already placed keep the address they were placed with.'
-              : 'Save an address and checkout fills it in for you.'
+            account.address ? t('addressSaved') : t('addressEmpty')
           }
         >
           <AddressForm address={account.address} />
@@ -100,7 +102,7 @@ const TabContent = async ({
         <AccountCard
           id='delete'
           icon={Trash2Icon}
-          title='Delete account'
+          title={t('deleteTitle')}
           tone='danger'
         >
           <DeleteAccount email={account.email} openOrders={stats.inProgress} />
@@ -121,9 +123,15 @@ const AccountPage = async (props: {
   const activeTab: AccountTab = isAccountTab(tab) ? tab : 'orders';
   const currentPage = Math.max(1, Number(page) || 1);
 
-  const account = await getMyAccount();
+  const [account, locale, t, tCommon] = await Promise.all([
+    getMyAccount(),
+    getLocale(),
+    getTranslations('account.page'),
+    getTranslations('common'),
+  ]);
 
-  const memberSince = new Date(account.createdAt).toLocaleDateString('en-US', {
+  const memberSince = new Date(account.createdAt).toLocaleDateString(
+    LOCALE_TAGS[locale], {
     month: 'long',
     year: 'numeric',
   });
@@ -131,12 +139,15 @@ const AccountPage = async (props: {
   return (
     <>
       <PageBanner
-        title={`Hi, ${account.name.split(' ')[0]}!`}
-        crumbs={[{ label: 'Home', href: '/' }, { label: 'My account' }]}
+        title={t('hi', { name: account.name.split(' ')[0] })}
+        crumbs={[
+          { label: tCommon('home'), href: '/' },
+          { label: tCommon('myAccount') },
+        ]}
       />
       <div className='wrapper flex flex-col gap-6 !pb-16 !pt-8 md:gap-8 md:!pb-20 md:!pt-12'>
         <p className='text-brand-body'>
-          Manage your orders, details and account settings.
+          {t('intro')}
         </p>
 
         {/* grid-cols-1 (minmax(0,1fr)) keeps the column at screen width on
