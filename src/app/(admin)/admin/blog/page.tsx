@@ -83,13 +83,20 @@ const AdminBlogPage = async (props: {
               <TableRow key={post.id}>
                 <TableCell>
                   <div className='relative aspect-[594/320] w-[104px] overflow-hidden rounded'>
-                    <Image
-                      src={post.image}
-                      alt=''
-                      fill
-                      sizes='104px'
-                      className='object-cover'
-                    />
+                    {post.image ? (
+                      <Image
+                        src={post.image}
+                        alt=''
+                        fill
+                        sizes='104px'
+                        className='object-cover'
+                      />
+                    ) : (
+                      // Drafts from the daily writing task have no cover yet
+                      <div className='flex-center h-full bg-muted text-center text-[11px] text-muted-foreground'>
+                        No cover
+                      </div>
+                    )}
                   </div>
                 </TableCell>
                 <TableCell>

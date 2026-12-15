@@ -30,3 +30,20 @@ export async function deleteUnusedBlogImages(urls: (string | null)[]) {
     console.error('Failed to delete unused blog images', error);
   }
 }
+
+// Saves a draft sent by the daily writing task: unpublished, no cover image.
+// The caller has already checked the API key and parsed blogDraftSchema.
+export async function createBlogDraft(draft: {
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  category: string;
+  tags: string[];
+  publishedAt: Date;
+}) {
+  return prisma.blogPost.create({
+    data: { ...draft, image: '', isPublished: false },
+    select: { id: true, slug: true },
+  });
+}

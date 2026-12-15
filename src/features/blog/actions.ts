@@ -101,6 +101,18 @@ export async function setBlogPostPublished(id: string, isPublished: boolean) {
   await requireAdmin();
 
   try {
+    // Drafts from the daily writing task arrive without a cover image
+    if (isPublished) {
+      const draft = await prisma.blogPost.findUnique({
+        where: { id },
+        select: { image: true },
+      });
+      if (!draft) throw new Error('Post not found');
+      if (!draft.image) {
+        throw new Error('Add a cover image (Edit) before publishing');
+      }
+    }
+
     const post = await prisma.blogPost.update({
       where: { id },
       data: { isPublished },

@@ -5,7 +5,7 @@ import {
   toDbDate,
   toParagraphs,
 } from '@/features/blog/content';
-import { insertBlogPostSchema } from '@/features/blog/schemas';
+import { blogDraftSchema, insertBlogPostSchema } from '@/features/blog/schemas';
 
 describe('toParagraphs', () => {
   it('splits on blank lines and keeps single line breaks', () => {
@@ -80,5 +80,41 @@ describe('insertBlogPostSchema', () => {
     expect(insertBlogPostSchema.safeParse({ ...valid, tags }).success).toBe(
       false
     );
+  });
+});
+
+describe('blogDraftSchema', () => {
+  const draft = {
+    title: 'Christmas Gift Ideas for Kids in Sri Lanka',
+    slug: 'christmas-gift-ideas-for-kids-sri-lanka',
+    excerpt: 'Gift ideas sorted by age, from babies to 12-year-olds.',
+    content: 'Christmas is only days away.\n\nHere is our guide.',
+    category: 'Events and Promotions',
+    tags: 'christmas gifts, kids toys',
+  };
+
+  it('accepts a draft without image, status or date', () => {
+    const parsed = blogDraftSchema.parse(draft);
+    expect(parsed.tags).toEqual(['christmas gifts', 'kids toys']);
+    expect(parsed.publishedAt).toBeUndefined();
+  });
+
+  it('drops any image or publish flag sent with it', () => {
+    const parsed = blogDraftSchema.parse({
+      ...draft,
+      image: '/x.jpg',
+      isPublished: true,
+    });
+    expect(parsed).not.toHaveProperty('image');
+    expect(parsed).not.toHaveProperty('isPublished');
+  });
+
+  it('checks the slug and date like the admin form', () => {
+    expect(
+      blogDraftSchema.safeParse({ ...draft, slug: 'Bad Slug' }).success
+    ).toBe(false);
+    expect(
+      blogDraftSchema.safeParse({ ...draft, publishedAt: '15/12/2026' }).success
+    ).toBe(false);
   });
 });

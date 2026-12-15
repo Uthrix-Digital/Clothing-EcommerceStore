@@ -52,6 +52,13 @@ export const insertBlogPostSchema = z.object({
   isPublished: z.boolean(),
 });
 
+// A draft sent by the daily writing task (POST /api/blog/drafts). It has no
+// cover image yet and is never published on arrival: an admin adds the image
+// and publishes it from /admin/blog. The date defaults to today.
+export const blogDraftSchema = insertBlogPostSchema
+  .omit({ image: true, isPublished: true, publishedAt: true })
+  .extend({ publishedAt: insertBlogPostSchema.shape.publishedAt.optional() });
+
 export const updateBlogPostSchema = insertBlogPostSchema.extend({
   id: z.string().uuid('Invalid post'),
 });
