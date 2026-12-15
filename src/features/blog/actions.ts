@@ -15,7 +15,10 @@ import {
 } from '@/features/blog/schemas';
 import { toDbDate } from '@/features/blog/content';
 import { BLOG_CACHE_TAG } from '@/features/blog/constants';
-import { deleteUnusedBlogImages } from '@/features/blog/service';
+import {
+  deleteUnusedBlogImages,
+  sanitizeBlogContent,
+} from '@/features/blog/service';
 
 // Upload a blog cover image to Neon Object Storage (blog/ prefix)
 export async function uploadBlogImage(formData: FormData) {
@@ -59,7 +62,11 @@ export async function createBlogPost(
   try {
     const { publishedAt, ...post } = insertBlogPostSchema.parse(data);
     await prisma.blogPost.create({
-      data: { ...post, publishedAt: toDbDate(publishedAt) },
+      data: {
+        ...post,
+        content: sanitizeBlogContent(post.content),
+        publishedAt: toDbDate(publishedAt),
+      },
     });
 
     revalidateBlogPages(post.slug);
@@ -85,7 +92,11 @@ export async function updateBlogPost(
 
     await prisma.blogPost.update({
       where: { id },
-      data: { ...post, publishedAt: toDbDate(publishedAt) },
+      data: {
+        ...post,
+        content: sanitizeBlogContent(post.content),
+        publishedAt: toDbDate(publishedAt),
+      },
     });
     await deleteUnusedBlogImages([existing.image]);
 

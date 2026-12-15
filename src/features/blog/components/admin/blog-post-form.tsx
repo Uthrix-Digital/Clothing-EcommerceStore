@@ -19,6 +19,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import RichTextEditor from '@/components/shared/rich-text-editor';
 import ImageUpload from '@/features/products/components/image-upload';
 import ImagePreview, {
   px,
@@ -157,14 +158,22 @@ const BlogPostForm = ({
         <FormField
           control={form.control}
           name='content'
-          render={({ field }) => (
+          render={({ field, fieldState }) => (
             <FormItem>
               <FormLabel>Content</FormLabel>
               <FormControl>
-                <Textarea rows={14} className='leading-relaxed' {...field} />
+                <RichTextEditor
+                  value={field.value}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  placeholder='Write the post. Use headings for each section.'
+                  aria-invalid={!!fieldState.error}
+                />
               </FormControl>
               <FormDescription>
-                Leave a blank line between paragraphs.
+                Shown with this formatting on the post. Use Heading for each
+                main section and Subheading inside it; links to the store (e.g.
+                /search?age=0-2-years) stay on the site.
               </FormDescription>
               <FormMessage />
             </FormItem>

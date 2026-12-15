@@ -372,4 +372,18 @@
   .rich-text [dir='rtl'] {
     text-align: right;
   }
+  /* Blog posts: longer reading, so a little more air and larger headings */
+  .rich-text-article > * + * {
+    margin-top: 1.1em;
+  }
+  .rich-text-article h2 {
+    @apply text-2xl md:text-[28px];
+    margin-top: 1.6em;
+  }
+  .rich-text-article h3 {
+    @apply text-xl md:text-[22px];
+  }
+  .rich-text-article > :first-child {
+    margin-top: 0;
+  }
 }

@@ -1,4 +1,6 @@
 import {
+  blogContentHtml,
+  contentText,
   formatPostDate,
   fromDbDate,
   parseTags,
@@ -18,6 +20,40 @@ describe('toParagraphs', () => {
 
   it('ignores empty content', () => {
     expect(toParagraphs('  \n\n ')).toEqual([]);
+  });
+});
+
+describe('blogContentHtml', () => {
+  it('turns plain text into escaped paragraphs', () => {
+    expect(blogContentHtml('Tips & <tricks>\nline two\n\nNext')).toBe(
+      '<p>Tips &amp; &lt;tricks&gt;<br>line two</p><p>Next</p>'
+    );
+  });
+
+  it('leaves rich content alone', () => {
+    const html = '<h2>Why</h2><p>Because</p>';
+    expect(blogContentHtml(html)).toBe(html);
+    expect(blogContentHtml('  <p>x</p>')).toBe('  <p>x</p>');
+  });
+
+  it('does not mistake text that starts with < for HTML', () => {
+    expect(blogContentHtml('<3 toys')).toBe('<p>&lt;3 toys</p>');
+  });
+});
+
+describe('contentText', () => {
+  it('drops tags and squeezes spaces', () => {
+    expect(contentText('<h2>A</h2><p>B&nbsp; C</p>')).toBe('A B C');
+  });
+});
+
+describe('content rule', () => {
+  it('counts words, not tags', () => {
+    const content = insertBlogPostSchema.shape.content;
+    expect(content.safeParse('<p><strong></strong></p>').success).toBe(false);
+    expect(
+      content.safeParse('<h2>Why</h2><p>Because play matters.</p>').success
+    ).toBe(true);
   });
 });
 

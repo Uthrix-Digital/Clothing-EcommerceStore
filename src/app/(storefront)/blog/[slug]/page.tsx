@@ -8,7 +8,8 @@ import PageBanner from '@/components/shared/page-banner';
 import JsonLd from '@/components/shared/json-ld';
 import { blogPostingJsonLd } from '@/lib/structured-data';
 import BlogSidebar from '@/features/blog/components/blog-sidebar';
-import { formatPostDate, toParagraphs } from '@/features/blog/content';
+import { formatPostDate } from '@/features/blog/content';
+import { sanitizeBlogContent } from '@/features/blog/service';
 import { getPublishedPost } from '@/features/blog/queries';
 
 // The storefront layout reads cookies (session, bag), so this page renders per
@@ -100,13 +101,15 @@ const BlogPostPage = async (props: { params: Promise<{ slug: string }> }) => {
               className='object-cover'
             />
           </div>
-          <div className='flex max-w-[720px] flex-col gap-4 text-base leading-[1.8] text-brand-body'>
-            {toParagraphs(post.content).map((paragraph, i) => (
-              <p key={i} className='whitespace-pre-line'>
-                {paragraph}
-              </p>
-            ))}
-          </div>
+          {/* Rich text, sanitized again here (rows edited in the DB too);
+              older plain-text posts render as paragraphs */}
+          <div
+            dir='auto'
+            className='rich-text rich-text-article max-w-[720px] text-base leading-[1.8] text-brand-body'
+            dangerouslySetInnerHTML={{
+              __html: sanitizeBlogContent(post.content),
+            }}
+          />
           {post.tags.length > 0 && (
             <ul className='flex flex-wrap gap-2 border-t border-brand-line pt-6'>
               {post.tags.map((t) => (
