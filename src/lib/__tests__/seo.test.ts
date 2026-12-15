@@ -5,6 +5,7 @@ import { siteConfig } from '@/config/site';
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from '@/features/bag/pricing';
 import { buildLlmsFullTxt, buildLlmsTxt, LlmsProduct } from '@/lib/llms';
 import { absoluteUrl } from '@/lib/metadata';
+import { alternatesFor } from '@/lib/metadata';
 import { buildSitemap, categoryPath } from '@/lib/sitemap';
 import {
   breadcrumbJsonLd,
@@ -76,14 +77,37 @@ describe('buildSitemap', () => {
   });
 
   it('leaves out hidden categories but keeps their products', () => {
-    const categoryUrls = [...byUrl.keys()].filter((url) =>
-      url.includes('?category=')
+    const categoryUrls = [...byUrl.keys()].filter(
+      (url) => url.includes('?category=') && !url.includes('/si/')
     );
     expect(categoryUrls).toEqual([
       `${base}/search?category=soft-toys`,
       `${base}/search?category=soft-toys&amp;sub=hand-puppets`,
     ]);
     expect(byUrl.has(`${base}/product/secret`)).toBe(true);
+  });
+
+  it('lists each store page in English and Sinhala, with reciprocal hreflang', () => {
+    const en = byUrl.get(`${base}/product/teddy`);
+    const si = byUrl.get(`${base}/si/product/teddy`);
+    const languages = {
+      'en-LK': `${base}/product/teddy`,
+      'si-LK': `${base}/si/product/teddy`,
+      'x-default': `${base}/product/teddy`,
+    };
+    expect(en?.alternates?.languages).toEqual(languages);
+    expect(si?.alternates?.languages).toEqual(languages);
+    expect(byUrl.get(`${base}/si`)?.alternates?.languages).toMatchObject({
+      'en-LK': `${base}/`,
+    });
+    expect(
+      byUrl.get(`${base}/si/search?category=soft-toys&amp;sub=hand-puppets`)
+    ).toBeDefined();
+  });
+
+  it('lists blog posts once (they are English only)', () => {
+    expect(byUrl.has(`${base}/blog/play`)).toBe(true);
+    expect(byUrl.has(`${base}/si/blog/play`)).toBe(false);
   });
 
   it('gives product images as absolute URLs', () => {
@@ -230,5 +254,34 @@ describe('llms.txt', () => {
     expect(txt).toContain('## Catalogue (2 products)');
     expect(txt).toContain('A soft handmade teddy.');
     expect(txt).toContain('Rating: 4.5 out of 5 (2 reviews)');
+  });
+});
+
+describe('alternatesFor', () => {
+  it('gives each language its own canonical and the same hreflang set', () => {
+    const languages = {
+      'en-LK': '/faq',
+      'si-LK': '/si/faq',
+      'x-default': '/faq',
+    };
+    expect(alternatesFor('/faq', 'en')).toEqual({
+      canonical: '/faq',
+      languages,
+    });
+    expect(alternatesFor('/faq', 'si')).toEqual({
+      canonical: '/si/faq',
+      languages,
+    });
+  });
+
+  it('maps the home page to /si', () => {
+    expect(alternatesFor('/', 'si').canonical).toBe('/si');
+  });
+
+  it('points English-only pages at the English URL', () => {
+    expect(alternatesFor('/blog/play', 'si', { englishOnly: true })).toEqual({
+      canonical: '/blog/play',
+      languages: { 'en-LK': '/blog/play', 'x-default': '/blog/play' },
+    });
   });
 });

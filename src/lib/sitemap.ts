@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
-import { absoluteUrl } from '@/lib/metadata';
+import { absoluteUrl, languageAlternates } from '@/lib/metadata';
+import { LOCALES, localePath } from '@/i18n/locales';
 
 // Pure, so it is unit-tested; app/sitemap.ts feeds it from the database.
 
@@ -61,23 +62,45 @@ export function buildSitemap({
   }
 
   return [
-    { url: absoluteUrl('/'), lastModified: newest },
-    { url: absoluteUrl('/search'), lastModified: newest },
-    ...[...categories].map(([path, dates]) => ({
-      // Next writes <loc> as given, so the & between params is escaped here
-      url: xmlEscape(absoluteUrl(path)),
-      lastModified: latest(dates),
-    })),
-    ...products.map((p) => ({
-      url: absoluteUrl(`/product/${p.slug}`),
-      lastModified: p.updatedAt,
-      // Image sitemap: product photos can show in Google Images
-      images: p.images.map((src) => absoluteUrl(src)),
-    })),
+    ...translated('/', { lastModified: newest }),
+    ...translated('/search', { lastModified: newest }),
+    ...[...categories].flatMap(([path, dates]) =>
+      translated(path, { lastModified: latest(dates) })
+    ),
+    ...products.flatMap((p) =>
+      translated(`/product/${p.slug}`, {
+        lastModified: p.updatedAt,
+        // Image sitemap: product photos can show in Google Images
+        images: p.images.map((src) => absoluteUrl(src)),
+      })
+    ),
+    // Posts are written in English only: one URL each
     ...posts.map((post) => ({
       url: absoluteUrl(`/blog/${post.slug}`),
       lastModified: new Date(`${post.date}T00:00:00Z`),
     })),
-    ...FIXED_PAGES.map((path) => ({ url: absoluteUrl(path) })),
+    ...FIXED_PAGES.flatMap((path) => translated(path)),
   ];
+}
+
+type SitemapEntry = MetadataRoute.Sitemap[number];
+
+// A page in every store language (English unprefixed, Sinhala under /si),
+// each entry listing all versions as hreflang alternates. Next writes <loc>
+// and the alternates' hrefs as given, so the & between params is escaped.
+function translated(
+  path: string,
+  fields: Omit<SitemapEntry, 'url' | 'alternates'> = {}
+): SitemapEntry[] {
+  const languages = Object.fromEntries(
+    Object.entries(languageAlternates(path)).map(([tag, href]) => [
+      tag,
+      xmlEscape(absoluteUrl(href)),
+    ])
+  );
+  return LOCALES.map((locale) => ({
+    url: xmlEscape(absoluteUrl(localePath(locale, path))),
+    ...fields,
+    alternates: { languages },
+  }));
 }

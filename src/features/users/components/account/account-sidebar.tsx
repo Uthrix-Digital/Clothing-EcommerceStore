@@ -1,5 +1,7 @@
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import Link from 'next/link';
+import NextLink from 'next/link';
+import { Link } from '@/i18n/navigation';
 import {
   KeyRoundIcon,
   LayoutDashboardIcon,
@@ -29,12 +31,13 @@ export const isAccountTab = (value: unknown): value is AccountTab =>
 // /user/profile?tab=… shows one section at a time
 export const accountTabHref = (tab: AccountTab) => `/user/profile?tab=${tab}`;
 
-const TAB_LINKS: { id: AccountTab; label: string; icon: LucideIcon }[] = [
-  { id: 'orders', label: 'My orders', icon: PackageIcon },
-  { id: 'details', label: 'Account details', icon: UserIcon },
-  { id: 'address', label: 'Shipping address', icon: MapPinIcon },
-  { id: 'security', label: 'Password & security', icon: KeyRoundIcon },
-  { id: 'delete', label: 'Delete account', icon: Trash2Icon },
+// Labels: account.tabs.<id>
+const TAB_LINKS: { id: AccountTab; icon: LucideIcon }[] = [
+  { id: 'orders', icon: PackageIcon },
+  { id: 'details', icon: UserIcon },
+  { id: 'address', icon: MapPinIcon },
+  { id: 'security', icon: KeyRoundIcon },
+  { id: 'delete', icon: Trash2Icon },
 ];
 
 // Profile summary + the tabs that choose which section the page shows
@@ -53,6 +56,7 @@ const AccountSidebar = ({
   memberSince: string;
   isAdmin: boolean;
 }) => {
+  const t = useTranslations('account');
   return (
     <aside className='flex min-w-0 flex-col gap-4 lg:sticky lg:top-6 lg:gap-5'>
       {/* Phones: avatar beside the text. Desktop: stacked and centered. */}
@@ -80,18 +84,20 @@ const AccountSidebar = ({
             </p>
             <p className='truncate text-sm text-brand-body'>{email}</p>
           </div>
-          <p className='text-xs text-brand-gray'>Member since {memberSince}</p>
+          <p className='text-xs text-brand-gray'>
+            {t('memberSince', { date: memberSince })}
+          </p>
         </div>
       </div>
 
       {/* Phones: a 2-column grid of tabs (3 on small tablets), no sideways
           scrolling. Desktop: a vertical list. */}
       <nav
-        aria-label='Account sections'
+        aria-label={t('sections')}
         className='rounded-2xl border border-brand-line bg-white p-2'
       >
         <ul className='grid grid-cols-2 gap-1 sm:grid-cols-3 lg:flex lg:flex-col'>
-          {TAB_LINKS.map(({ id, label, icon: Icon }) => (
+          {TAB_LINKS.map(({ id, icon: Icon }) => (
             <li key={id} className='min-w-0'>
               <Link
                 href={accountTabHref(id)}
@@ -109,13 +115,14 @@ const AccountSidebar = ({
                 )}
               >
                 <Icon className='size-4 shrink-0' aria-hidden='true' />
-                {label}
+                {t(`tabs.${id}`)}
               </Link>
             </li>
           ))}
           {isAdmin && (
             <li className='min-w-0 lg:mt-1 lg:border-t lg:border-brand-line lg:pt-1'>
-              <Link
+              {/* The admin is English only, outside the /si routes */}
+              <NextLink
                 href='/admin/overview'
                 className='flex h-full items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] font-semibold leading-tight text-brand-ink2 transition-colors hover:bg-brand-teal/10 hover:text-brand-teal sm:text-sm lg:gap-3 lg:px-4 lg:py-3'
               >
@@ -123,8 +130,8 @@ const AccountSidebar = ({
                   className='size-4 shrink-0'
                   aria-hidden='true'
                 />
-                Admin dashboard
-              </Link>
+                {t('adminDashboard')}
+              </NextLink>
             </li>
           )}
           {/* The header account menu is desktop-only, so phones sign out
@@ -136,7 +143,7 @@ const AccountSidebar = ({
                 className='flex h-full w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold leading-tight text-brand-ink2 transition-colors hover:bg-brand-teal/10 hover:text-brand-teal sm:text-sm lg:gap-3 lg:px-4 lg:py-3'
               >
                 <LogOutIcon className='size-4 shrink-0' aria-hidden='true' />
-                Sign out
+                {t('signOut')}
               </button>
             </form>
           </li>

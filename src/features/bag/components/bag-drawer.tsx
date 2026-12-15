@@ -1,7 +1,8 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { ShoppingBag, XIcon } from 'lucide-react';
 import {
   Drawer,
@@ -29,13 +30,15 @@ import {
 // Header bag icon that opens the bag in a panel on the right, like the
 // category drawer on the left. The full bag page stays one click away.
 const BagDrawer = ({ bag }: { bag?: Bag }) => {
+  const t = useTranslations('bag');
+  const tCommon = useTranslations('common');
   const items = bag?.items ?? [];
   const count = items.reduce((sum, item) => sum + item.qty, 0);
 
   return (
     <Drawer swipeDirection='right'>
       <DrawerTrigger
-        aria-label={`Bag (${count} items)`}
+        aria-label={t('bagCount', { count })}
         className={headerIconClass}
       >
         <ShoppingBag className='size-5' strokeWidth={1.9} />
@@ -47,17 +50,15 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
         <DrawerHeader className='flex-row items-start justify-between gap-4 px-6 pb-4 pt-4 text-left'>
           <div className='grid gap-1.5'>
             <DrawerTitle className='font-heading text-2xl'>
-              Your bag
+              {t('yourBag')}
             </DrawerTitle>
             <DrawerDescription>
-              {count === 0
-                ? 'Your bag is empty'
-                : `${count} ${count === 1 ? 'item' : 'items'}`}
+              {count === 0 ? t('empty') : tCommon('items', { count })}
             </DrawerDescription>
           </div>
           <DrawerClose className='inline-flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-brand-line text-brand-ink transition-colors hover:bg-brand-teal/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
             <XIcon className='size-5' />
-            <span className='sr-only'>Close bag</span>
+            <span className='sr-only'>{t('closeBag')}</span>
           </DrawerClose>
         </DrawerHeader>
 
@@ -67,9 +68,7 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
               className='size-12 text-brand-gray'
               strokeWidth={1.25}
             />
-            <p className='text-brand-gray'>
-              Find something fun for your little one.
-            </p>
+            <p className='text-brand-gray'>{t('findSomething')}</p>
             <DrawerClose
               render={
                 <Link
@@ -79,7 +78,7 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
               }
               nativeButton={false}
             >
-              Start shopping
+              {t('startShopping')}
             </DrawerClose>
           </div>
         ) : (
@@ -141,13 +140,13 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
         {bag && items.length > 0 && (
           <DrawerFooter className='gap-4 border-t border-brand-line px-6 pb-6 pt-4'>
             <div className='flex justify-between font-semibold text-brand-ink'>
-              <span>Subtotal</span>
+              <span>{t('subtotal')}</span>
               <span className='font-price'>
                 {formatCurrency(bag.itemsPrice)}
               </span>
             </div>
             <p className='-mt-2 text-sm text-brand-gray'>
-              Shipping is added at checkout.
+              {t('shippingAtCheckout')}
             </p>
             <DrawerClose
               render={
@@ -158,7 +157,7 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
               }
               nativeButton={false}
             >
-              View bag
+              {t('viewBag')}
             </DrawerClose>
           </DrawerFooter>
         )}

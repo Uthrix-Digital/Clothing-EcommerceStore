@@ -1,7 +1,9 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { createContext, useContext, useState, useTransition } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { ToastAction } from '@/components/ui/toast';
 import { setWatched } from '@/features/watchlist/actions';
@@ -36,6 +38,7 @@ export const WatchlistProvider = ({
 }) => {
   const router = useRouter();
   const pathname = usePathname();
+  const t = useTranslations('watchlist');
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
   const [overrides, setOverrides] = useState<Record<string, boolean>>({});
@@ -52,17 +55,17 @@ export const WatchlistProvider = ({
   const toggle = (productId: string) => {
     if (!signedIn) {
       toast({
-        description: 'Sign in to save toys to your watchlist',
+        description: t('signInToSave'),
         action: (
           <ToastAction
-            altText='Sign in'
+            altText={t('signIn')}
             onClick={() =>
               router.push(
                 `/sign-in?callbackUrl=${encodeURIComponent(pathname)}`
               )
             }
           >
-            Sign in
+            {t('signIn')}
           </ToastAction>
         ),
       });
@@ -95,10 +98,10 @@ export const WatchlistProvider = ({
         description: res.message,
         action: watched ? (
           <ToastAction
-            altText='View watchlist'
+            altText={t('viewAll')}
             onClick={() => router.push('/watchlist')}
           >
-            View
+            {t('view')}
           </ToastAction>
         ) : undefined,
       });

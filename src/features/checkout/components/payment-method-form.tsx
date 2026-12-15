@@ -1,5 +1,6 @@
 'use client';
-import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { useRouter } from '@/i18n/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { useTransition } from 'react';
 import { paymentMethodSchema } from '@/features/checkout/schemas';
@@ -11,6 +12,7 @@ import {
   CASH_ON_DELIVERY,
   DEFAULT_PAYMENT_METHOD,
   isBankTransfer,
+  isOfferedPaymentMethod,
 } from '@/features/checkout/payment-methods';
 import {
   Form,
@@ -28,24 +30,13 @@ import CheckoutCard from '@/features/checkout/components/checkout-card';
 import BankTransferNote from '@/features/checkout/components/bank-transfer-note';
 import { cn } from '@/lib/utils';
 
-const METHOD_INFO: Record<
+// Label and hint: checkout.methods.<method>
+const METHOD_ICONS: Record<
   string,
-  {
-    label: string;
-    hint: string;
-    icon: React.ComponentType<{ className?: string }>;
-  }
+  React.ComponentType<{ className?: string }>
 > = {
-  [CASH_ON_DELIVERY]: {
-    label: 'Cash on delivery',
-    hint: 'Pay when your order arrives',
-    icon: Banknote,
-  },
-  [BANK_TRANSFER]: {
-    label: 'Bank transfer',
-    hint: 'Transfer to our bank account and send us the slip',
-    icon: Landmark,
-  },
+  [CASH_ON_DELIVERY]: Banknote,
+  [BANK_TRANSFER]: Landmark,
 };
 
 const PaymentMethodForm = ({
@@ -56,6 +47,7 @@ const PaymentMethodForm = ({
   // The methods offered right now (getAvailablePaymentMethods)
   paymentMethods: string[];
 }) => {
+  const t = useTranslations('checkout');
   const router = useRouter();
   const { toast } = useToast();
 
@@ -92,10 +84,7 @@ const PaymentMethodForm = ({
   };
 
   return (
-    <CheckoutCard
-      title='Payment'
-      subtitle='Choose how you want to pay for your order.'
-    >
+    <CheckoutCard title={t('payment')} subtitle={t('paymentSubtitle')}>
       <Form {...form}>
         <form
           method='post'
@@ -114,12 +103,13 @@ const PaymentMethodForm = ({
                     className='flex flex-col gap-3'
                   >
                     {paymentMethods.map((paymentMethod) => {
-                      const info = METHOD_INFO[paymentMethod] ?? {
-                        label: paymentMethod,
-                        hint: '',
-                        icon: Banknote,
-                      };
-                      const Icon = info.icon;
+                      const info = isOfferedPaymentMethod(paymentMethod)
+                        ? {
+                            label: t(`methods.${paymentMethod}.label`),
+                            hint: t(`methods.${paymentMethod}.hint`),
+                          }
+                        : { label: paymentMethod, hint: '' };
+                      const Icon = METHOD_ICONS[paymentMethod] ?? Banknote;
                       const selected = field.value === paymentMethod;
                       return (
                         <FormItem
@@ -168,7 +158,7 @@ const PaymentMethodForm = ({
             className='flex h-12 items-center justify-center gap-2 rounded-full bg-brand-teal md:h-11 font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-70'
           >
             {isPending && <Loader className='size-4 animate-spin' />}
-            Continue to review
+            {t('continueToReview')}
           </button>
         </form>
       </Form>

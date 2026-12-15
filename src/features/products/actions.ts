@@ -7,6 +7,7 @@ import { CATEGORIES_CACHE_TAG } from '@/features/categories/constants';
 import { AGE_RANGES_CACHE_TAG } from '@/features/age-ranges/constants';
 import { after } from 'next/server';
 import { notifyIndexNow } from '@/lib/indexnow';
+import { allLocalePaths } from '@/i18n/locales';
 import {
   insertProductSchema,
   updateProductSchema,
@@ -14,7 +15,7 @@ import {
 import { z } from 'zod';
 import { requireAdmin } from '@/lib/auth/guards';
 import { uploadPublicImage } from '@/lib/storage';
-import { sanitizeRichText } from '@/lib/rich-text';
+import { isRichTextEmpty, sanitizeRichText } from '@/lib/rich-text';
 import {
   deleteUnusedProductImages,
   productImageUrls,
@@ -43,14 +44,17 @@ function revalidateProductPages(...slugs: string[]) {
   updateTag(CATEGORIES_CACHE_TAG);
   updateTag(AGE_RANGES_CACHE_TAG);
   revalidatePath('/admin/products');
-  revalidatePath('/');
-  revalidatePath('/search');
   revalidatePath('/sitemap.xml');
   revalidatePath('/llms.txt');
   revalidatePath('/llms-full.txt');
-  const productPaths = [...new Set(slugs)].map((slug) => `/product/${slug}`);
-  for (const path of productPaths) revalidatePath(path);
-  after(() => notifyIndexNow(['/', '/search', ...productPaths]));
+  // Store pages in every language (/x and /si/x)
+  const storePaths = [
+    '/',
+    '/search',
+    ...new Set(slugs.map((slug) => `/product/${slug}`)),
+  ].flatMap(allLocalePaths);
+  for (const path of storePaths) revalidatePath(path);
+  after(() => notifyIndexNow(storePaths));
 }
 
 // The product's subcategory must sit in its category, and its age ranges
@@ -123,6 +127,11 @@ export async function createProduct(data: z.infer<typeof insertProductSchema>) {
         data: {
           ...product,
           fullDescription: sanitizeRichText(product.fullDescription),
+          // An editor left empty still sends '<p></p>': store null so the
+          // Sinhala store falls back to the English
+          fullDescriptionSi: isRichTextEmpty(product.fullDescriptionSi)
+            ? null
+            : sanitizeRichText(product.fullDescriptionSi!),
           ageRanges: {
             create: ageRangeIds.map((ageRangeId) => ({ ageRangeId })),
           },
@@ -173,6 +182,11 @@ export async function updateProduct(data: z.infer<typeof updateProductSchema>) {
         data: {
           ...product,
           fullDescription: sanitizeRichText(product.fullDescription),
+          // An editor left empty still sends '<p></p>': store null so the
+          // Sinhala store falls back to the English
+          fullDescriptionSi: isRichTextEmpty(product.fullDescriptionSi)
+            ? null
+            : sanitizeRichText(product.fullDescriptionSi!),
           // The ticked ranges replace the old ones
           ageRanges: {
             deleteMany: {},

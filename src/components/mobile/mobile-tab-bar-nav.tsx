@@ -1,8 +1,8 @@
 'use client';
 
 import { forwardRef } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { Link } from '@/i18n/navigation';
+import { usePathname } from '@/i18n/navigation';
 import {
   House,
   LayoutGrid,
@@ -11,6 +11,7 @@ import {
   Store,
   UserRound,
 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 
 const itemClass =
@@ -46,16 +47,19 @@ const TabLabel = ({
 export const CategoriesTabButton = forwardRef<
   HTMLButtonElement,
   React.ButtonHTMLAttributes<HTMLButtonElement>
->((props, ref) => (
-  <button
-    ref={ref}
-    type='button'
-    {...props}
-    className={cn(itemClass, 'w-full text-brand-gray')}
-  >
-    <TabLabel icon={LayoutGrid} label='Categories' />
-  </button>
-));
+>((props, ref) => {
+  const t = useTranslations('common.tabs');
+  return (
+    <button
+      ref={ref}
+      type='button'
+      {...props}
+      className={cn(itemClass, 'w-full text-brand-gray')}
+    >
+      <TabLabel icon={LayoutGrid} label={t('categories')} />
+    </button>
+  );
+});
 CategoriesTabButton.displayName = 'CategoriesTabButton';
 
 const MobileTabBarNav = ({
@@ -67,6 +71,7 @@ const MobileTabBarNav = ({
   signedIn: boolean;
   categories: React.ReactNode;
 }) => {
+  const t = useTranslations('common.tabs');
   const pathname = usePathname();
 
   const tabs: {
@@ -76,23 +81,23 @@ const MobileTabBarNav = ({
     active: boolean;
     badge?: number;
   }[] = [
-    { href: '/', label: 'Home', icon: House, active: pathname === '/' },
+    { href: '/', label: t('home'), icon: House, active: pathname === '/' },
     {
       href: '/search',
-      label: 'Shop',
+      label: t('shop'),
       icon: Store,
       active: pathname.startsWith('/search') || pathname.startsWith('/product'),
     },
     {
       href: '/bag',
-      label: 'Bag',
+      label: t('bag'),
       icon: ShoppingBag,
       active: pathname.startsWith('/bag'),
       badge: bagCount,
     },
     {
       href: signedIn ? '/user/profile' : '/sign-in',
-      label: signedIn ? 'Account' : 'Sign in',
+      label: signedIn ? t('account') : t('signIn'),
       icon: UserRound,
       active: pathname.startsWith('/user'),
     },
@@ -105,7 +110,7 @@ const MobileTabBarNav = ({
         aria-current={tab.active ? 'page' : undefined}
         aria-label={
           tab.badge
-            ? `${tab.label} (${tab.badge} ${tab.badge === 1 ? 'item' : 'items'})`
+            ? t('badge', { label: tab.label, count: tab.badge })
             : undefined
         }
         className={cn(
@@ -120,7 +125,7 @@ const MobileTabBarNav = ({
 
   return (
     <nav
-      aria-label='App'
+      aria-label={t('app')}
       className='fixed inset-x-0 bottom-0 z-40 border-t border-brand-line bg-white/95 pb-safe shadow-[0_-4px_16px_rgba(0,0,0,0.05)] backdrop-blur md:hidden'
     >
       <ul className='grid h-[var(--tabbar-h)] grid-cols-5'>

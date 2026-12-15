@@ -1,0 +1,15 @@
+{
+  "freeShipping": "<strong>{amount}</strong> ට වැඩි ඇණවුම්වලට නොමිලේ බෙදාහැරීම",
+  "language": "භාෂාව",
+  "switchTo": "{language} භාෂාවට මාරු වන්න",
+  "user": {
+    "signIn": "ලොග් වන්න",
+    "menu": "ගිණුම් මෙනුව",
+    "admin": "පරිපාලක",
+    "profile": "මගේ පැතිකඩ",
+    "orders": "මගේ ඇණවුම්",
+    "watchlist": "ප්‍රියතම ලැයිස්තුව",
+    "adminDashboard": "පරිපාලක පුවරුව",
+    "signOut": "ඉවත් වන්න"
+  }
+}

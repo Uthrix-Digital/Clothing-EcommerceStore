@@ -1,7 +1,9 @@
 'use client';
 
+import { useValidationMessage } from '@/i18n/use-validation-message';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -32,6 +34,8 @@ function useCountdown(until: number) {
 
 // Verify the saved phone number: text a code, then type it in
 const PhoneVerification = ({ phone }: { phone: string }) => {
+  const t = useTranslations('account.verify');
+  const validationMessage = useValidationMessage();
   const router = useRouter();
   const { toast } = useToast();
   const [codeSent, setCodeSent] = useState(false);
@@ -73,7 +77,7 @@ const PhoneVerification = ({ phone }: { phone: string }) => {
     });
   };
 
-  const codeError = form.formState.errors.code?.message;
+  const codeError = validationMessage(form.formState.errors.code?.message);
 
   return (
     <div className='flex flex-col gap-4 rounded-[10px] border border-brand-line bg-[#f7f7f6] p-4'>
@@ -83,24 +87,20 @@ const PhoneVerification = ({ phone }: { phone: string }) => {
           aria-hidden='true'
         />
         <p className='text-sm text-brand-body'>
-          {codeSent ? (
-            <>
-              Enter the {OTP_LENGTH}-digit code we texted to{' '}
-              <span className='font-semibold text-brand-ink'>
-                {formatPhone(phone)}
-              </span>
-              . It expires in 5 minutes.
-            </>
-          ) : (
-            <>
-              Verify{' '}
-              <span className='font-semibold text-brand-ink'>
-                {formatPhone(phone)}
-              </span>{' '}
-              so our courier can reach you about your delivery. We&apos;ll text
-              you a code.
-            </>
-          )}
+          {codeSent
+            ? t.rich('codeSent', {
+                length: OTP_LENGTH,
+                phone: formatPhone(phone),
+                strong: (chunks) => (
+                  <span className='font-semibold text-brand-ink'>{chunks}</span>
+                ),
+              })
+            : t.rich('intro', {
+                phone: formatPhone(phone),
+                strong: (chunks) => (
+                  <span className='font-semibold text-brand-ink'>{chunks}</span>
+                ),
+              })}
         </p>
       </div>
 
@@ -111,7 +111,7 @@ const PhoneVerification = ({ phone }: { phone: string }) => {
         >
           <div className='flex flex-col gap-1 sm:w-44'>
             <label htmlFor='phone-code' className='sr-only'>
-              Verification code
+              {t('code')}
             </label>
             <input
               id='phone-code'
@@ -133,7 +133,7 @@ const PhoneVerification = ({ phone }: { phone: string }) => {
             className={primaryButtonClass}
           >
             {isVerifying && <Loader className='size-4 animate-spin' />}
-            Verify
+            {t('verify')}
           </button>
           <button
             type='button'
@@ -142,7 +142,7 @@ const PhoneVerification = ({ phone }: { phone: string }) => {
             className={outlineButtonClass}
           >
             {isSending && <Loader className='size-4 animate-spin' />}
-            {wait > 0 ? `Resend in ${wait}s` : 'Resend code'}
+            {wait > 0 ? t('resendIn', { seconds: wait }) : t('resend')}
           </button>
         </form>
       ) : (
@@ -154,7 +154,7 @@ const PhoneVerification = ({ phone }: { phone: string }) => {
             className={primaryButtonClass}
           >
             {isSending && <Loader className='size-4 animate-spin' />}
-            {wait > 0 ? `Send code in ${wait}s` : 'Send code'}
+            {wait > 0 ? t('sendIn', { seconds: wait }) : t('send')}
           </button>
         </div>
       )}

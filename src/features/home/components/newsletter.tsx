@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { SendIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
@@ -7,13 +8,14 @@ import { Sparkle } from '@/components/shared/decorations';
 
 // UI only: there is no newsletter backend yet
 const Newsletter = () => {
+  const t = useTranslations('home.newsletter');
   const [email, setEmail] = useState('');
   const { toast } = useToast();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     toast({
-      description: 'Newsletter sign-up is coming soon. Thanks for your interest!',
+      description: t('soon'),
     });
     setEmail('');
   };
@@ -33,11 +35,8 @@ const Newsletter = () => {
         <Sparkle className='bottom-8 left-[46%] size-3.5 text-brand-teal-bright' />
         <div className='flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-12'>
           <div className='flex max-w-xl flex-col gap-2'>
-            <h2 className='section-title'>Join our newsletter</h2>
-            <p className='section-subtitle'>
-              Get 15% off your first purchase! Plus, be the first to know about
-              sales, new product launches, and exclusive offers.
-            </p>
+            <h2 className='section-title'>{t('title')}</h2>
+            <p className='section-subtitle'>{t('text')}</p>
           </div>
           <form
             onSubmit={handleSubmit}
@@ -48,12 +47,12 @@ const Newsletter = () => {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder='Enter your email address'
-              aria-label='Email address'
+              placeholder={t('placeholder')}
+              aria-label={t('email')}
               className='h-14 w-full min-w-0 rounded-full border border-white bg-white pl-6 pr-32 text-base font-medium text-brand-navy shadow-soft placeholder:text-brand-gray focus:border-brand-teal focus:outline-none focus:ring-2 focus:ring-brand-teal/20'
             />
             <button type='submit' className='btn-pill absolute right-1.5 h-11'>
-              Join
+              {t('join')}
               <SendIcon className='size-4' aria-hidden='true' />
             </button>
           </form>

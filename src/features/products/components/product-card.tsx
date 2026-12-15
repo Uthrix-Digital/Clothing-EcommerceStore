@@ -1,4 +1,5 @@
-import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import Image from 'next/image';
 import { Product } from '@/features/products/types';
 import { Bag } from '@/features/bag/types';
@@ -25,6 +26,7 @@ const ProductCard = ({
   withAddToBag?: boolean;
   bag?: Bag;
 }) => {
+  const t = useTranslations('product');
   const inStock = product.stock > 0;
   const href = `/product/${product.slug}`;
   const rating = Number(product.rating);
@@ -58,7 +60,7 @@ const ProductCard = ({
                 : 'bg-brand-navy text-white'
             )}
           >
-            {inStock ? 'Top pick' : 'Sold out'}
+            {inStock ? t('topPick') : t('soldOut')}
           </span>
         )}
         <WatchlistButton

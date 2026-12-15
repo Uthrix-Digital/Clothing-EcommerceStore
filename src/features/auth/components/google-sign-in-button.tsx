@@ -1,21 +1,23 @@
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { signInWithGoogle } from '@/features/auth/actions';
 
 // "Continue with Google" plus an "or" divider above the email form. Render it
 // only when isGoogleEnabled (lib/auth) is true.
 const GoogleSignInButton = ({ callbackUrl }: { callbackUrl: string }) => {
+  const t = useTranslations('auth');
   return (
     <div className='space-y-4'>
       <form action={signInWithGoogle}>
         <input type='hidden' name='callbackUrl' value={callbackUrl} />
         <Button type='submit' variant='outline' className='w-full'>
           <GoogleIcon />
-          Continue with Google
+          {t('continueWithGoogle')}
         </Button>
       </form>
       <div className='flex items-center gap-3 text-xs uppercase text-muted-foreground'>
         <span className='h-px flex-1 bg-border' />
-        or
+        {t('or')}
         <span className='h-px flex-1 bg-border' />
       </div>
     </div>

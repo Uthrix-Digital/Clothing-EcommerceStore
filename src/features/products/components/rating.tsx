@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 // `size` is the star width in px (18 on the product page, smaller on cards)
 const Rating = ({
   value,
@@ -8,6 +9,7 @@ const Rating = ({
   caption?: string;
   size?: number;
 }) => {
+  const t = useTranslations('product');
   const Full = () => (
     <svg
       xmlns='http://www.w3.org/2000/svg'
@@ -46,7 +48,7 @@ const Rating = ({
     <div className='flex items-center gap-2'>
       <div
         role='img'
-        aria-label={`Rated ${Math.round(value * 10) / 10} out of 5`}
+        aria-label={t('rated', { value: Math.round(value * 10) / 10 })}
         className={size < 16 ? 'flex gap-0.5' : 'flex gap-1'}
       >
         {value >= 1 ? <Full /> : value >= 0.5 ? <Half /> : <Empty />}

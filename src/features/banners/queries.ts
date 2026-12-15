@@ -1,5 +1,7 @@
 import 'server-only';
 
+import { localized, localizedOptional } from '@/i18n/localized';
+import { getLocale } from 'next-intl/server';
 import { unstable_cache } from 'next/cache';
 import { z } from 'zod';
 import { prisma } from '@/lib/db/prisma';
@@ -13,7 +15,8 @@ import {
 // the home page then costs no database round trip for them until an admin
 // changes a banner. Admin reads are never cached.
 const cached = <R>(fn: () => Promise<R>, key: string) =>
-  unstable_cache(fn, ['banners', key], {
+  // v2: rows carry their Sinhala text
+  unstable_cache(fn, ['banners-v2', key], {
     tags: [BANNERS_CACHE_TAG],
     revalidate: BANNERS_CACHE_SECONDS,
   });
@@ -24,13 +27,14 @@ const slideOrder = [
 ];
 
 // Slides shown in the home page hero carousel
-export const getActiveHeroSlides = cached(async () => {
+const getCachedHeroSlides = cached(async () => {
   const data = await prisma.heroSlide.findMany({
     where: { isActive: true },
     orderBy: slideOrder,
     select: {
       id: true,
       title: true,
+      titleSi: true,
       image: true,
       mobileImage: true,
       link: true,
@@ -39,6 +43,19 @@ export const getActiveHeroSlides = cached(async () => {
 
   return convertToPlainObject(data);
 }, 'getActiveHeroSlides');
+
+// The banner reads below cache both languages' text in one entry and pick
+// the shopper's language per request
+export async function getActiveHeroSlides() {
+  const [slides, locale] = await Promise.all([
+    getCachedHeroSlides(),
+    getLocale(),
+  ]);
+  return slides.map(({ titleSi, ...slide }) => ({
+    ...slide,
+    title: localized(locale, slide.title, titleSi),
+  }));
+}
 
 // Every slide, for /admin/banners
 export async function getAllHeroSlides() {
@@ -55,15 +72,26 @@ export async function getHeroSlideById(id: string) {
 }
 
 // Photos in the home page "Recent photoshoots" gallery
-export const getActiveGalleryPhotos = cached(async () => {
+const getCachedGalleryPhotos = cached(async () => {
   const data = await prisma.galleryPhoto.findMany({
     where: { isActive: true },
     orderBy: slideOrder,
-    select: { id: true, image: true, alt: true, link: true },
+    select: { id: true, image: true, alt: true, altSi: true, link: true },
   });
 
   return convertToPlainObject(data);
 }, 'getActiveGalleryPhotos');
+
+export async function getActiveGalleryPhotos() {
+  const [photos, locale] = await Promise.all([
+    getCachedGalleryPhotos(),
+    getLocale(),
+  ]);
+  return photos.map(({ altSi, ...photo }) => ({
+    ...photo,
+    alt: localized(locale, photo.alt, altSi),
+  }));
+}
 
 // Every photo, for /admin/banners/photoshoots
 export async function getAllGalleryPhotos() {
@@ -79,23 +107,41 @@ export async function getGalleryPhotoById(id: string) {
 }
 
 // Promo banners on the home page, under "Top picks"
-export const getActiveFeaturedBanners = cached(async () => {
+const getCachedFeaturedBanners = cached(async () => {
   const data = await prisma.featuredBanner.findMany({
     where: { isActive: true },
     orderBy: slideOrder,
     select: {
       id: true,
       title: true,
+      titleSi: true,
       description: true,
+      descriptionSi: true,
       image: true,
       layout: true,
       buttonLabel: true,
+      buttonLabelSi: true,
       link: true,
     },
   });
 
   return convertToPlainObject(data);
 }, 'getActiveFeaturedBanners');
+
+export async function getActiveFeaturedBanners() {
+  const [banners, locale] = await Promise.all([
+    getCachedFeaturedBanners(),
+    getLocale(),
+  ]);
+  return banners.map(
+    ({ titleSi, descriptionSi, buttonLabelSi, ...banner }) => ({
+      ...banner,
+      title: localized(locale, banner.title, titleSi),
+      description: localizedOptional(locale, banner.description, descriptionSi),
+      buttonLabel: localizedOptional(locale, banner.buttonLabel, buttonLabelSi),
+    })
+  );
+}
 
 // Every featured banner, for /admin/banners/featured
 export async function getAllFeaturedBanners() {

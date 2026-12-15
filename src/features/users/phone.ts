@@ -5,6 +5,7 @@ import { prisma, type Tx } from '@/lib/db/prisma';
 import { canSendSms, sendSms } from '@/lib/sms';
 import { isSmsCapable } from '@/lib/phone';
 import { siteConfig } from '@/config/site';
+import { getTranslations } from 'next-intl/server';
 import {
   DAY_MS,
   HOUR_MS,
@@ -74,23 +75,23 @@ export async function sendPhoneCode(userId: string): Promise<SendCodeResult> {
     select: { phoneNumber: true, phoneNumberVerified: true },
   });
   const phone = user.phoneNumber;
+  const t = await getTranslations('account.phone');
 
   // Refuse before logging a send, so it doesn't count towards the limits
   if (!canSendSms) {
     return {
       success: false,
-      message: 'Phone verification is not available yet',
+      message: t('unavailable'),
     };
   }
-  if (!phone) return { success: false, message: 'Add a phone number first' };
+  if (!phone) return { success: false, message: t('addFirst') };
   if (user.phoneNumberVerified) {
-    return { success: false, message: 'Your phone number is already verified' };
+    return { success: false, message: t('alreadyVerified') };
   }
   if (!isSmsCapable(phone)) {
     return {
       success: false,
-      message:
-        'We can only text a mobile number. Use a mobile number to verify.',
+      message: t('mobileOnly'),
     };
   }
 
@@ -133,7 +134,7 @@ export async function sendPhoneCode(userId: string): Promise<SendCodeResult> {
   if (!check.ok) {
     return {
       success: false,
-      message: check.message,
+      message: t(`send.${check.reason}`, { seconds: check.retryAfter }),
       retryAfter: check.retryAfter,
     };
   }
@@ -176,7 +177,7 @@ export async function sendPhoneCode(userId: string): Promise<SendCodeResult> {
 
   return {
     success: true,
-    message: 'We texted you a code',
+    message: t('sent'),
     retryAfter: OTP_RESEND_COOLDOWN_MS / 1000,
   };
 }
@@ -187,6 +188,7 @@ export async function verifyPhoneCode(
   code: string
 ): Promise<{ success: boolean; message: string }> {
   const now = new Date();
+  const t = await getTranslations('account.phone');
 
   return prisma.$transaction(async (tx) => {
     const [user, row] = await Promise.all([
@@ -201,7 +203,7 @@ export async function verifyPhoneCode(
     ]);
 
     if (user.phoneNumberVerified) {
-      return { success: true, message: 'Phone number verified' };
+      return { success: true, message: t('verified') };
     }
 
     const record = row ? parseOtpRecord(row.value) : null;
@@ -227,7 +229,12 @@ export async function verifyPhoneCode(
           },
         });
       }
-      return { success: false, message: result.message };
+      return {
+        success: false,
+        message: t(`code.${result.reason}`, {
+          count: result.attemptsLeft ?? 0,
+        }),
+      };
     }
 
     // Claim the code: a parallel request that already used it (or counted
@@ -236,13 +243,13 @@ export async function verifyPhoneCode(
       where: { id: row!.id, value: row!.value },
     });
     if (claimed.count === 0) {
-      return { success: false, message: 'Please try that code again' };
+      return { success: false, message: t('tryAgain') };
     }
 
     await tx.user.update({
       where: { id: userId },
       data: { phoneNumberVerified: true },
     });
-    return { success: true, message: 'Phone number verified' };
+    return { success: true, message: t('verified') };
   });
 }

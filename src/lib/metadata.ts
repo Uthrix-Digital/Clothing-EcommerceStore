@@ -1,5 +1,13 @@
 import type { Metadata } from 'next';
 import { siteConfig } from '@/config/site';
+import {
+  LOCALES,
+  LOCALE_TAGS,
+  OG_LOCALES,
+  isLocale,
+  localePath,
+  type Locale,
+} from '@/i18n/locales';
 
 // Open Graph fields every page shares. A page that sets its own `openGraph`
 // replaces the parent's object (Next merges metadata one level deep), so
@@ -45,12 +53,44 @@ export function absoluteUrl(path: string) {
   return new URL(path, siteConfig.url).toString();
 }
 
-// A page's canonical URL plus hreflang links. The store has one language
-// (English, for Sri Lanka), so each page lists itself as the en-LK version
-// and as the x-default: search engines then know who the page is for.
-export function pageAlternates(path: string) {
+// hreflang links for a store path: every language version (en-LK at the
+// unprefixed path, si-LK under /si) plus x-default (English). The same set on
+// every version, so the links are reciprocal.
+export function languageAlternates(path: string) {
+  return Object.fromEntries([
+    ...LOCALES.map((locale) => [LOCALE_TAGS[locale], localePath(locale, path)]),
+    ['x-default', path],
+  ]) as Record<string, string>;
+}
+
+// A page's canonical URL (its own language version) plus hreflang links.
+// `englishOnly` pages (blog posts are written in English) point every
+// version's canonical at the English URL and list only that. Pages call it
+// through pageAlternates() in src/i18n/metadata.ts, which knows the locale.
+export function alternatesFor(
+  path: string,
+  locale: string,
+  { englishOnly = false }: { englishOnly?: boolean } = {}
+) {
+  if (englishOnly) {
+    return {
+      canonical: path,
+      languages: { [LOCALE_TAGS.en]: path, 'x-default': path },
+    } satisfies Metadata['alternates'];
+  }
   return {
-    canonical: path,
-    languages: { 'en-LK': path, 'x-default': path },
+    canonical: localePath(isLocale(locale) ? locale : 'en', path),
+    languages: languageAlternates(path),
   } satisfies Metadata['alternates'];
+}
+
+// baseOpenGraph in a language (og:locale + og:locale:alternate)
+export function openGraphFor(locale: Locale) {
+  return {
+    ...baseOpenGraph,
+    locale: OG_LOCALES[locale],
+    alternateLocale: LOCALES.filter((l) => l !== locale).map(
+      (l) => OG_LOCALES[l]
+    ),
+  } satisfies NonNullable<Metadata['openGraph']>;
 }

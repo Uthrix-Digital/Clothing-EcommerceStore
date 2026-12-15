@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { MenuIcon } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 import { headerIconClass } from '@/components/layout/header/styles';
 
@@ -16,6 +17,7 @@ const MobileMenu = ({
   className?: string;
   children: React.ReactNode;
 }) => {
+  const t = useTranslations('common');
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -34,7 +36,7 @@ const MobileMenu = ({
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
         className={cn(headerIconClass, 'xl:hidden')}
-        aria-label='Open menu'
+        aria-label={t('openMenu')}
       >
         <MenuIcon className='size-5' />
       </SheetTrigger>

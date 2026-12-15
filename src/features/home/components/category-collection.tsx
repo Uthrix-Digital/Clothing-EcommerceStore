@@ -1,4 +1,5 @@
-import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { categoryPath } from '@/lib/sitemap';
 import { StoreCategory } from '@/features/categories/types';
@@ -27,14 +28,12 @@ const CategoryCollection = ({
 }: {
   categories: StoreCategory[];
 }) => {
+  const t = useTranslations('home.categories');
   if (categories.length === 0) return null;
 
   return (
     <section className='wrapper flex flex-col gap-6 !pb-2 !pt-8 md:gap-8 md:!pb-4 md:!pt-10'>
-      <SectionHeading
-        title='Shop by category'
-        subtitle='Find the perfect toy for every age, stage and little personality.'
-      />
+      <SectionHeading title={t('title')} subtitle={t('subtitle')} />
       <Carousel opts={{ align: 'start', dragFree: true }} className='md:px-6'>
         <CarouselContent
           className={cn(categories.length <= PER_ROW_LG && 'lg:justify-center')}

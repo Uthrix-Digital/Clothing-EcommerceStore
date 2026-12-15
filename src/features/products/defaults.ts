@@ -22,4 +22,7 @@ export const productDefaultValues = {
   sizes: [],
   hasSizeChart: false,
   sizeChart: null,
+  nameSi: null,
+  descriptionSi: null,
+  fullDescriptionSi: null,
 } satisfies z.input<typeof insertProductSchema>;

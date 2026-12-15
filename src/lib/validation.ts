@@ -11,13 +11,14 @@ export const currency = z
     'Price must have exactly two decimal places'
   );
 
-const PHONE_MESSAGE = 'Enter a valid phone number, e.g. 077 123 4567';
+// Messages are keys of the `validation` messages (translated where shown)
+const PHONE_MESSAGE = 'phoneInvalid';
 
 // A phone number as typed (077 123 4567, +94 77…) → E.164 (+94771234567)
 export const phoneNumber = z
   .string()
   .trim()
-  .min(1, 'Phone number is required')
+  .min(1, 'phoneRequired')
   .transform((value, ctx) => {
     const e164 = normalizePhone(value);
     if (!e164) {
@@ -40,3 +41,13 @@ export const optionalPhoneNumber = z
     }
     return e164;
   });
+
+// Optional translation of a text field (e.g. a Sinhala name): trimmed, and
+// blank is stored as null so the store falls back to the English
+export const optionalTranslation = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, `Keep it under ${max.toLocaleString('en')} characters`)
+    .nullish()
+    .transform((value) => value || null);

@@ -1,5 +1,7 @@
 import 'server-only';
 
+import { localizeProduct } from '@/features/products/localize';
+import { getLocale } from 'next-intl/server';
 import { cache } from 'react';
 import { prisma } from '@/lib/db/prisma';
 import { getSession } from '@/lib/auth/guards';
@@ -23,6 +25,7 @@ export const getMyWatchlistEntries = cache(
           select: {
             id: true,
             name: true,
+            nameSi: true,
             slug: true,
             images: true,
             price: true,
@@ -38,10 +41,11 @@ export const getMyWatchlistEntries = cache(
       },
     });
 
+    const locale = await getLocale();
     return convertToPlainObject(
       rows.map(({ product }) => ({
         id: product.id,
-        name: product.name,
+        name: localizeProduct(product, locale).name,
         slug: product.slug,
         price: product.price,
         stock: product.stock,
@@ -59,6 +63,9 @@ export async function getMyWatchlist(userId: string) {
     orderBy: { createdAt: 'desc' },
     include: { product: true },
   });
+  const locale = await getLocale();
 
-  return convertToPlainObject(rows.map((row) => row.product));
+  return convertToPlainObject(
+    rows.map((row) => localizeProduct(row.product, locale))
+  );
 }

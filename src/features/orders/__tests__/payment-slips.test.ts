@@ -61,7 +61,7 @@ describe('uploadPaymentSlip', () => {
   it('refuses types that are not allowed', async () => {
     await expect(
       uploadPaymentSlip(slip([1, 2, 3], 'image/svg+xml'))
-    ).rejects.toThrow(/JPG/);
+    ).rejects.toThrow('orders.slip.errors.type');
     expect(mockUpload).not.toHaveBeenCalled();
   });
 });

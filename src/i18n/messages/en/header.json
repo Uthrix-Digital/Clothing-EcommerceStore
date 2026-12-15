@@ -1,0 +1,15 @@
+{
+  "freeShipping": "Free shipping on orders over <strong>{amount}</strong>",
+  "language": "Language",
+  "switchTo": "Switch to {language}",
+  "user": {
+    "signIn": "Sign in",
+    "menu": "Account menu",
+    "admin": "Admin",
+    "profile": "My profile",
+    "orders": "My orders",
+    "watchlist": "Watchlist",
+    "adminDashboard": "Admin dashboard",
+    "signOut": "Sign out"
+  }
+}

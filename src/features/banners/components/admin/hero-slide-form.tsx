@@ -1,5 +1,7 @@
 'use client';
 
+import { missingSinhala } from '@/i18n/localized';
+import { SinhalaCard } from '@/components/admin/sinhala-card';
 import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 import { useForm } from 'react-hook-form';
@@ -52,6 +54,9 @@ const HeroSlideForm = ({
 
   const image = form.watch('image');
   const mobileImage = form.watch('mobileImage');
+
+  // Text with English but no Sinhala yet (badge on the Sinhala card)
+  const [title, titleSi] = form.watch(['title', 'titleSi']);
 
   const onSubmit = (values: HeroSlideInput) => {
     startTransition(async () => {
@@ -219,6 +224,33 @@ const HeroSlideForm = ({
             )}
           />
         </div>
+
+        <SinhalaCard
+          missing={
+            missingSinhala({
+              title: [title, titleSi],
+            }).length
+          }
+        >
+          <FormField
+            control={form.control}
+            name='titleSi'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Title in Sinhala (image alt text)</FormLabel>
+                <FormControl>
+                  <Input
+                    lang='si'
+                    placeholder='ස්ලයිඩයේ මාතෘකාව'
+                    {...field}
+                    value={field.value ?? ''}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </SinhalaCard>
 
         <Button type='submit' size='lg' disabled={isPending} className='w-full'>
           {isPending ? 'Saving…' : slide ? 'Update slide' : 'Create slide'}

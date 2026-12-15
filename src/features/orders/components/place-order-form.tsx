@@ -1,7 +1,8 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { Loader, WifiOff } from 'lucide-react';
 import { createOrder } from '@/features/orders/actions';
 import { useIsOffline } from '@/features/pwa/use-offline';
@@ -11,6 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 // order if it changed since (e.g. in another tab), so the customer always
 // places the order they reviewed.
 const PlaceOrderForm = ({ paymentMethod }: { paymentMethod: string }) => {
+  const t = useTranslations('orders');
   const router = useRouter();
   const { toast } = useToast();
   const offline = useIsOffline();
@@ -47,7 +49,7 @@ const PlaceOrderForm = ({ paymentMethod }: { paymentMethod: string }) => {
       >
         {isPending && <Loader className='size-4 animate-spin' />}
         {offline && !isPending && <WifiOff className='size-4' />}
-        {offline && !isPending ? 'Waiting for connection…' : 'Place order'}
+        {offline && !isPending ? t('waitingConnection') : t('placeOrder')}
       </button>
     </form>
   );

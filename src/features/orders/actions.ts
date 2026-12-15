@@ -1,5 +1,8 @@
 'use server';
 
+import { TranslatableError } from '@/i18n/translatable-error';
+import { localizedError } from '@/i18n/errors';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { isRedirectError } from 'next/dist/client/components/redirect-error';
 import { formatError } from '@/lib/utils';
 import { getMyBag } from '@/features/bag/queries';
@@ -64,13 +67,14 @@ export async function createOrder(formData: FormData = new FormData()) {
   const { userId } = await requireUser();
 
   try {
+    const t = await getTranslations('orders');
     const bag = await getMyBag();
     const user = await getUserById(userId);
 
     if (!bag || bag.items.length === 0) {
       return {
         success: false,
-        message: 'Your bag is empty',
+        message: t('errors.bagEmpty'),
         redirectTo: '/bag',
       };
     }
@@ -80,7 +84,7 @@ export async function createOrder(formData: FormData = new FormData()) {
     if (!user.address || !user.phoneNumber) {
       return {
         success: false,
-        message: user.address ? 'No phone number' : 'No shipping address',
+        message: user.address ? t('errors.noPhone') : t('errors.noAddress'),
         redirectTo: '/shipping-address',
       };
     }
@@ -90,7 +94,7 @@ export async function createOrder(formData: FormData = new FormData()) {
     if (!(await isPaymentMethodAvailable(user.paymentMethod))) {
       return {
         success: false,
-        message: 'No payment method',
+        message: t('errors.noPaymentMethod'),
         redirectTo: '/payment-method',
       };
     }
@@ -101,7 +105,7 @@ export async function createOrder(formData: FormData = new FormData()) {
     if (typeof shownMethod === 'string' && shownMethod !== user.paymentMethod) {
       return {
         success: false,
-        message: 'Your payment method changed. Please review your order.',
+        message: t('errors.methodChanged'),
         redirectTo: '/place-order',
       };
     }
@@ -116,7 +120,7 @@ export async function createOrder(formData: FormData = new FormData()) {
       if (unpaid >= MAX_UNPAID_BANK_TRANSFERS) {
         return {
           success: false,
-          message: `You already have ${unpaid} bank transfer orders waiting for payment. Please pay for those first, or choose cash on delivery.`,
+          message: t('errors.tooManyUnpaid', { count: unpaid }),
         };
       }
     }
@@ -128,7 +132,7 @@ export async function createOrder(formData: FormData = new FormData()) {
     if (missing) {
       return {
         success: false,
-        message: `Please choose a ${missing.need} for ${missing.name}: remove it from your bag and add it again from its page.`,
+        message: t('errors.missingOption', missing),
         redirectTo: '/bag',
       };
     }
@@ -147,6 +151,7 @@ export async function createOrder(formData: FormData = new FormData()) {
       shippingPrice: bag.shippingPrice,
       taxPrice: bag.taxPrice,
       totalPrice: bag.totalPrice,
+      locale: await getLocale(),
     });
 
     // Create a transaction to create order and order items in database
@@ -189,12 +194,12 @@ export async function createOrder(formData: FormData = new FormData()) {
 
     return {
       success: true,
-      message: 'Order created',
+      message: t('messages.created'),
       redirectTo: `/order/${insertedOrderId}`,
     };
   } catch (error) {
     if (isRedirectError(error)) throw error;
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await localizedError(error) };
   }
 }
 
@@ -248,10 +253,10 @@ async function findOwnUnpaidTransfer(orderId: string, userId: string) {
     : null;
 
   if (!order || !isBankTransfer(order.paymentMethod)) {
-    throw new Error('Order not found');
+    throw new TranslatableError('orders.errors.notFound');
   }
   if (order.status !== 'PENDING') {
-    throw new Error('This order is no longer waiting for payment');
+    throw new TranslatableError('orders.errors.notAwaitingPayment');
   }
   return order;
 }
@@ -269,7 +274,7 @@ export async function uploadOrderPaymentSlip(
     const order = await findOwnUnpaidTransfer(orderId, userId);
 
     const slip = slipFromForm(formData);
-    if (!slip) throw new Error('Choose your payment slip to upload');
+    if (!slip) throw new TranslatableError('orders.errors.chooseSlip');
 
     newKey = await uploadPaymentSlip(slip);
 
@@ -285,7 +290,7 @@ export async function uploadOrderPaymentSlip(
       data: { paymentSlip: newKey },
     });
     if (count === 0) {
-      throw new Error('This order changed. Refresh the page and try again.');
+      throw new TranslatableError('orders.errors.changed');
     }
 
     // The replaced slip belongs to nothing now
@@ -293,10 +298,11 @@ export async function uploadOrderPaymentSlip(
     newKey = null;
 
     revalidateOrderPages(order.id);
-    return { success: true, message: 'Payment slip uploaded. Thank you!' };
+    const t = await getTranslations('orders.messages');
+    return { success: true, message: t('slipUploaded') };
   } catch (error) {
     await deletePaymentSlip(newKey);
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await localizedError(error) };
   }
 }
 
@@ -313,14 +319,13 @@ export async function setSlipSentOnWhatsApp(orderId: string, sent: boolean) {
     });
 
     revalidateOrderPages(order.id);
+    const t = await getTranslations('orders.messages');
     return {
       success: true,
-      message: sent
-        ? 'Thanks! We’ll check your slip and confirm your payment.'
-        : 'Noted',
+      message: sent ? t('slipSent') : t('noted'),
     };
   } catch (error) {
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await localizedError(error) };
   }
 }
 

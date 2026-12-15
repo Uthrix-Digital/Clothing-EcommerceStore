@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import {
   CircleHelpIcon,
   MailIcon,
@@ -6,6 +6,7 @@ import {
   TruckIcon,
   UserRoundIcon,
 } from 'lucide-react';
+import { getTranslations } from 'next-intl/server';
 import { getSession } from '@/lib/auth/guards';
 import { emailHref, phoneHref, siteConfig } from '@/config/site';
 import { FREE_SHIPPING_THRESHOLD } from '@/features/bag/pricing';
@@ -15,7 +16,11 @@ import { formatCurrency } from '@/lib/utils';
 // offer and the account links. Phones show only the offer (the tab bar has
 // sign-in).
 const Toolbar = async () => {
-  const session = await getSession();
+  const [session, t, tHeader] = await Promise.all([
+    getSession(),
+    getTranslations('common'),
+    getTranslations('header'),
+  ]);
 
   return (
     <div className='w-full bg-brand-teal text-[13px] font-medium text-white'>
@@ -39,10 +44,14 @@ const Toolbar = async () => {
         <p className='flex items-center gap-2'>
           <TruckIcon className='size-4' aria-hidden='true' />
           <span>
-            Free shipping on orders over{' '}
-            <strong className='font-bold text-white underline decoration-brand-yellow decoration-2 underline-offset-4'>
-              {formatCurrency(FREE_SHIPPING_THRESHOLD, { cents: false })}
-            </strong>
+            {tHeader.rich('freeShipping', {
+              amount: formatCurrency(FREE_SHIPPING_THRESHOLD, { cents: false }),
+              strong: (chunks) => (
+                <strong className='font-bold text-white underline decoration-brand-yellow decoration-2 underline-offset-4'>
+                  {chunks}
+                </strong>
+              ),
+            })}
           </span>
         </p>
         <div className='hidden items-center gap-5 md:flex'>
@@ -51,22 +60,24 @@ const Toolbar = async () => {
             className='flex items-center gap-1.5 hover:underline'
           >
             <CircleHelpIcon className='size-3.5' aria-hidden='true' />
-            Help
+            {t('help')}
           </Link>
           {session ? (
             <span className='flex items-center gap-1.5'>
               <UserRoundIcon className='size-3.5' aria-hidden='true' />
-              Hi, {session.user?.name?.split(' ')[0] ?? 'there'}!
+              {session.user?.name
+                ? t('hiName', { name: session.user.name.split(' ')[0] })
+                : t('hiThere')}
             </span>
           ) : (
             <span className='flex items-center gap-1.5'>
               <UserRoundIcon className='size-3.5' aria-hidden='true' />
               <Link href='/sign-in' className='hover:underline'>
-                Login
+                {t('login')}
               </Link>
               <span aria-hidden='true'>/</span>
               <Link href='/sign-up' className='hover:underline'>
-                Register
+                {t('register')}
               </Link>
             </span>
           )}

@@ -128,6 +128,13 @@ export function colorForImage(
   return colors.find((c) => c.images.includes(image));
 }
 
+// Why a pick was refused; also a message key (bag.errors.<code>)
+export type SelectionError =
+  | 'chooseSize'
+  | 'sizeUnavailable'
+  | 'chooseColor'
+  | 'colorUnavailable';
+
 // Checks a customer's pick against what the product offers and returns it in
 // the product's own spelling. Options the product doesn't offer are dropped,
 // so an old bag line keeps working after a list is switched off.
@@ -136,15 +143,18 @@ export function resolveSelection(
   pick: { size?: string | null; color?: string | null }
 ):
   | { ok: true; size: string | null; color: ProductColor | null }
-  | { ok: false; message: string } {
+  | { ok: false; code: SelectionError; message: string } {
   let size: string | null = null;
   if (options.sizes.length > 0) {
     const found = findSize(options.sizes, pick.size);
     if (!found) {
-      return {
-        ok: false,
-        message: pick.size ? 'That size is not available' : 'Choose a size',
-      };
+      return pick.size
+        ? {
+            ok: false,
+            code: 'sizeUnavailable',
+            message: 'That size is not available',
+          }
+        : { ok: false, code: 'chooseSize', message: 'Choose a size' };
     }
     size = found;
   }
@@ -153,12 +163,13 @@ export function resolveSelection(
   if (options.colors.length > 0) {
     const found = findColor(options.colors, pick.color);
     if (!found) {
-      return {
-        ok: false,
-        message: pick.color
-          ? 'That colour is not available'
-          : 'Choose a colour',
-      };
+      return pick.color
+        ? {
+            ok: false,
+            code: 'colorUnavailable',
+            message: 'That colour is not available',
+          }
+        : { ok: false, code: 'chooseColor', message: 'Choose a colour' };
     }
     color = found;
   }
@@ -171,14 +182,25 @@ export function colorImageUrls(colors: unknown): string[] {
   return parseProductColors(colors).flatMap((c) => c.images);
 }
 
-// "Size: M · Colour: Pink" for bag lines, orders and receipts
-export function describeSelection(item: {
-  size?: string | null;
-  color?: string | null;
-}): string {
+// "Size: M · Colour: Pink" for bag lines, orders and receipts. Pass
+// `labels` to word it in the shopper's language (bag.selection messages).
+export type SelectionLabels = {
+  size: (size: string) => string;
+  color: (color: string) => string;
+};
+
+const ENGLISH_SELECTION: SelectionLabels = {
+  size: (size) => `Size: ${size}`,
+  color: (color) => `Colour: ${color}`,
+};
+
+export function describeSelection(
+  item: { size?: string | null; color?: string | null },
+  labels: SelectionLabels = ENGLISH_SELECTION
+): string {
   return [
-    item.size ? `Size: ${item.size}` : null,
-    item.color ? `Colour: ${item.color}` : null,
+    item.size ? labels.size(item.size) : null,
+    item.color ? labels.color(item.color) : null,
   ]
     .filter(Boolean)
     .join(' · ');

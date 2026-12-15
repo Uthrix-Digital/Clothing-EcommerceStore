@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { formUrlQuery } from '@/lib/utils';
@@ -31,6 +32,7 @@ const Pagination = ({
   urlParamName,
   hash,
 }: PaginationProps) => {
+  const t = useTranslations('common');
   const router = useRouter();
   const searchParams = useSearchParams();
   const current = Number(page);
@@ -46,10 +48,10 @@ const Pagination = ({
   };
 
   return (
-    <nav aria-label='Pagination' className='flex items-center gap-2'>
+    <nav aria-label={t('pagination')} className='flex items-center gap-2'>
       <button
         type='button'
-        aria-label='Previous page'
+        aria-label={t('previousPage')}
         disabled={current <= 1}
         onClick={() => goTo(current - 1)}
         className='flex size-10 items-center justify-center rounded-full border border-brand-line bg-white text-brand-navy transition-colors hover:border-brand-teal hover:bg-brand-teal hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-brand-line disabled:hover:bg-white disabled:hover:text-brand-navy'
@@ -65,7 +67,7 @@ const Pagination = ({
           <button
             key={p}
             type='button'
-            aria-label={`Page ${p}`}
+            aria-label={t('pageN', { page: p })}
             aria-current={p === current ? 'page' : undefined}
             onClick={() => p !== current && goTo(p)}
             className={cn(
@@ -81,7 +83,7 @@ const Pagination = ({
       )}
       <button
         type='button'
-        aria-label='Next page'
+        aria-label={t('nextPage')}
         disabled={current >= totalPages}
         onClick={() => goTo(current + 1)}
         className='flex size-10 items-center justify-center rounded-full border border-brand-line bg-white text-brand-navy transition-colors hover:border-brand-teal hover:bg-brand-teal hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-brand-line disabled:hover:bg-white disabled:hover:text-brand-navy'

@@ -4,8 +4,9 @@ import { OTP_LENGTH } from '@/features/users/phone-otp';
 
 // Schema for updating the user profile
 export const updateProfileSchema = z.object({
-  name: z.string().min(3, 'Name must be at leaast 3 characters'),
-  email: z.string().min(3, 'Email must be at leaast 3 characters'),
+  // Messages are keys of the `validation` messages
+  name: z.string().min(3, 'nameMin3'),
+  email: z.string().min(3, 'emailMin3'),
 });
 
 // Schema to update users
@@ -26,9 +27,6 @@ export const phoneCodeSchema = z.object({
     .string()
     .transform((v) => v.replace(/\s/g, ''))
     .pipe(
-      z
-        .string()
-        .length(OTP_LENGTH, `Enter the ${OTP_LENGTH}-digit code`)
-        .regex(/^\d+$/, `Enter the ${OTP_LENGTH}-digit code`)
+      z.string().length(OTP_LENGTH, 'codeDigits').regex(/^\d+$/, 'codeDigits')
     ),
 });

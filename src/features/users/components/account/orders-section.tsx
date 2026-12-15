@@ -1,5 +1,8 @@
+import { useSelectionLabels } from '@/features/bag/use-selection-labels';
+import { usePaymentMethodLabel } from '@/features/checkout/use-payment-method-label';
+import { useFormatter, useTranslations } from 'next-intl';
 import Image from 'next/image';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import {
   ArrowRightIcon,
   CheckCircle2Icon,
@@ -7,7 +10,6 @@ import {
   PackageIcon,
   TruckIcon,
 } from 'lucide-react';
-import { paymentMethodLabel } from '@/features/checkout/payment-methods';
 import Pagination from '@/components/shared/pagination';
 import AccountCard, {
   primaryButtonClass,
@@ -19,7 +21,7 @@ import {
   isPaidStatus,
   type OrderStatus,
 } from '@/features/orders/status';
-import { cn, formatCurrency, formatDateTime } from '@/lib/utils';
+import { cn, formatCurrency } from '@/lib/utils';
 import { describeSelection } from '@/features/products/options';
 import { formatOrderRef } from '@/features/orders/reference';
 
@@ -48,24 +50,34 @@ const StatusBadge = ({
   doneLabel: string;
   pendingLabel: string;
   date: Date | null;
-}) => (
-  <span
-    className={cn(
-      'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold',
-      done
-        ? 'bg-brand-green/10 text-[#1b8a09]'
-        : 'bg-brand-orange/10 text-[#b85d0c]'
-    )}
-    title={done && date ? formatDateTime(date).dateTime : undefined}
-  >
-    {done ? (
-      <CheckCircle2Icon className='size-3.5' aria-hidden='true' />
-    ) : (
-      <ClockIcon className='size-3.5' aria-hidden='true' />
-    )}
-    {done ? doneLabel : pendingLabel}
-  </span>
-);
+}) => {
+  const format = useFormatter();
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold',
+        done
+          ? 'bg-brand-green/10 text-[#1b8a09]'
+          : 'bg-brand-orange/10 text-[#b85d0c]'
+      )}
+      title={
+        done && date
+          ? format.dateTime(new Date(date), {
+              dateStyle: 'medium',
+              timeStyle: 'short',
+            })
+          : undefined
+      }
+    >
+      {done ? (
+        <CheckCircle2Icon className='size-3.5' aria-hidden='true' />
+      ) : (
+        <ClockIcon className='size-3.5' aria-hidden='true' />
+      )}
+      {done ? doneLabel : pendingLabel}
+    </span>
+  );
+};
 
 const Stat = ({ label, value }: { label: string; value: string }) => (
   <div className='flex min-w-0 flex-col justify-between rounded-xl bg-brand-teal/5 px-3 py-2.5 sm:px-4 sm:py-3'>
@@ -81,41 +93,48 @@ const Stat = ({ label, value }: { label: string; value: string }) => (
 const OrderCard = ({ order }: { order: AccountOrder }) => {
   const address = order.shippingAddress as ShippingAddress;
   const itemCount = order.orderitems.reduce((n, i) => n + i.qty, 0);
+  const t = useTranslations('account.orders');
+  const format = useFormatter();
+  const tc = useTranslations('checkout');
+  const methodLabel = usePaymentMethodLabel();
+  const selectionLabels = useSelectionLabels();
 
   return (
     <article className='overflow-hidden rounded-xl border border-brand-line'>
       <header className='flex flex-wrap items-center justify-between gap-3 bg-[#f7f7f6] px-4 py-3'>
         <div className='flex flex-wrap items-center gap-x-6 gap-y-1 text-sm'>
           <div>
-            <span className='text-brand-gray'>Order </span>
+            <span className='text-brand-gray'>{t('order')} </span>
             <span className='font-bold text-brand-ink'>
               {formatOrderRef(order.id)}
             </span>
           </div>
           <div className='text-brand-body'>
-            {formatDateTime(order.createdAt).dateOnly}
+            {format.dateTime(new Date(order.createdAt), {
+              dateStyle: 'medium',
+            })}
           </div>
           <div className='text-brand-body'>
-            {itemCount} item{itemCount === 1 ? '' : 's'}
+            {t('items', { count: itemCount })}
           </div>
         </div>
         <div className='flex flex-wrap gap-2'>
           {order.status === 'CANCELLED' ? (
             <span className='inline-flex items-center rounded-full bg-brand-red/10 px-3 py-1 text-xs font-bold text-brand-red'>
-              Cancelled
+              {t('cancelled')}
             </span>
           ) : (
             <>
               <StatusBadge
                 done={isPaidStatus(order.status)}
-                doneLabel='Paid'
-                pendingLabel='Pay on delivery'
+                doneLabel={t('paid')}
+                pendingLabel={t('payOnDelivery')}
                 date={order.paidAt}
               />
               <StatusBadge
                 done={isDeliveredStatus(order.status)}
-                doneLabel='Delivered'
-                pendingLabel='On its way'
+                doneLabel={t('delivered')}
+                pendingLabel={t('onItsWay')}
                 date={order.deliveredAt}
               />
             </>
@@ -145,7 +164,7 @@ const OrderCard = ({ order }: { order: AccountOrder }) => {
               </Link>
               <p className='text-sm text-brand-gray'>
                 {[
-                  describeSelection(item),
+                  describeSelection(item, selectionLabels),
                   `${item.qty} × ${formatCurrency(item.price)}`,
                 ]
                   .filter(Boolean)
@@ -162,7 +181,7 @@ const OrderCard = ({ order }: { order: AccountOrder }) => {
       <footer className='grid gap-4 border-t border-brand-line px-4 py-4 text-sm sm:grid-cols-2 xl:grid-cols-[1fr_240px_auto] xl:items-end'>
         <div>
           <p className='mb-1 flex items-center gap-1.5 font-semibold text-brand-ink'>
-            <TruckIcon className='size-4' aria-hidden='true' /> Ship to
+            <TruckIcon className='size-4' aria-hidden='true' /> {t('shipTo')}
           </p>
           <p className='text-brand-body'>
             {address.fullName}, {address.streetAddress}, {address.city}{' '}
@@ -170,23 +189,23 @@ const OrderCard = ({ order }: { order: AccountOrder }) => {
           </p>
         </div>
         <dl className='grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-brand-body'>
-          <dt>Payment</dt>
+          <dt>{t('payment')}</dt>
           <dd className='whitespace-nowrap text-right text-brand-ink'>
-            {paymentMethodLabel(order.paymentMethod)}
+            {methodLabel(order.paymentMethod)}
           </dd>
-          <dt>Shipping</dt>
+          <dt>{tc('shipping')}</dt>
           <dd className='text-right'>
             {Number(order.shippingPrice) === 0
-              ? 'Free'
+              ? tc('free')
               : formatCurrency(order.shippingPrice)}
           </dd>
           {Number(order.taxPrice) > 0 && (
             <>
-              <dt>Tax</dt>
+              <dt>{tc('tax')}</dt>
               <dd className='text-right'>{formatCurrency(order.taxPrice)}</dd>
             </>
           )}
-          <dt className='font-bold text-brand-ink'>Total</dt>
+          <dt className='font-bold text-brand-ink'>{tc('total')}</dt>
           <dd className='text-right font-bold text-brand-ink'>
             {formatCurrency(order.totalPrice)}
           </dd>
@@ -195,7 +214,8 @@ const OrderCard = ({ order }: { order: AccountOrder }) => {
           href={`/order/${order.id}`}
           className='inline-flex items-center gap-1.5 justify-self-start font-semibold text-brand-teal hover:underline sm:col-span-2 xl:col-span-1 xl:justify-self-end'
         >
-          Order details <ArrowRightIcon className='size-4' aria-hidden='true' />
+          {t('details')}{' '}
+          <ArrowRightIcon className='size-4' aria-hidden='true' />
         </Link>
       </footer>
     </article>
@@ -213,30 +233,32 @@ const OrdersSection = ({
   totalPages: number;
   stats: { total: number; inProgress: number; totalSpent: string };
 }) => {
+  const t = useTranslations('account.orders');
   return (
     <AccountCard
       id='orders'
       icon={PackageIcon}
-      title='My orders'
-      description='Track your orders and their payment and delivery status.'
+      title={t('title')}
+      description={t('description')}
     >
       <div className='mb-6 grid grid-cols-3 gap-2 sm:gap-3'>
-        <Stat label='Orders' value={String(stats.total)} />
-        <Stat label='In progress' value={String(stats.inProgress)} />
-        <Stat label='Total paid' value={formatCurrency(stats.totalSpent)} />
+        <Stat label={t('stats.orders')} value={String(stats.total)} />
+        <Stat label={t('stats.inProgress')} value={String(stats.inProgress)} />
+        <Stat
+          label={t('stats.totalPaid')}
+          value={formatCurrency(stats.totalSpent)}
+        />
       </div>
 
       {orders.length === 0 ? (
         <div className='flex flex-col items-center gap-4 rounded-xl border border-dashed border-brand-line px-6 py-12 text-center'>
           <PackageIcon className='size-10 text-brand-gray' aria-hidden='true' />
           <div>
-            <p className='font-semibold text-brand-ink'>No orders yet</p>
-            <p className='text-sm text-brand-body'>
-              When you place an order, it will show up here.
-            </p>
+            <p className='font-semibold text-brand-ink'>{t('empty')}</p>
+            <p className='text-sm text-brand-body'>{t('emptyHint')}</p>
           </div>
           <Link href='/search' className={primaryButtonClass}>
-            Start shopping
+            {t('startShopping')}
           </Link>
         </div>
       ) : (

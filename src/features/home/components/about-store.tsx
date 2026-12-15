@@ -1,12 +1,12 @@
-import Link from 'next/link';
+import type { Locale } from '@/i18n/locales';
+import { useLocale, useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import { Minus, Plus } from 'lucide-react';
 import { siteConfig } from '@/config/site';
 import { FREE_SHIPPING_THRESHOLD } from '@/features/bag/pricing';
-import { FAQS } from '@/features/faq/faqs';
+import { getFaqs } from '@/features/faq/faqs';
 import { RETURN_WINDOW_DAYS } from '@/lib/structured-data';
 import { formatCurrency } from '@/lib/utils';
-
-const HOME_FAQS = FAQS.filter((item) => item.home);
 
 const linkClass = 'font-semibold text-brand-teal hover:underline';
 
@@ -17,7 +17,9 @@ const linkClass = 'font-semibold text-brand-teal hover:underline';
 // (features/faq/faqs.tsx).
 const AboutStore = () => {
   const free = formatCurrency(FREE_SHIPPING_THRESHOLD, { cents: false });
-  const { name, country, contact } = siteConfig;
+  const { name } = siteConfig;
+  const t = useTranslations();
+  const homeFaqs = getFaqs(useLocale() as Locale).filter((item) => item.home);
 
   return (
     <section
@@ -30,47 +32,45 @@ const AboutStore = () => {
             id='about-store'
             className='text-2xl font-bold leading-tight text-brand-navy md:text-[28px]'
           >
-            Toys and thoughtful gifts for little ones in {country.name}
+            {t('home.about.title')}
           </h2>
           <p className='text-[15px] leading-relaxed text-brand-body'>
-            {name} is an online toy and gift shop for babies, toddlers and young
-            children. We pick toys that help little ones play, learn and grow,
-            from cot mobiles for the nursery to eco-friendly toys for curious
-            hands, plus thoughtful gifts for birthdays and new arrivals.
+            {t('home.about.intro', { name })}
           </p>
           <ul className='flex list-disc flex-col gap-1.5 pl-5 text-[15px] leading-relaxed text-brand-body marker:text-brand-teal'>
+            <li>{t('home.about.delivery', { amount: free })}</li>
+            <li>{t('home.about.payment')}</li>
+            <li>{t('home.about.returns', { days: RETURN_WINDOW_DAYS })}</li>
             <li>
-              Island-wide delivery across {country.name}, free on orders over{' '}
-              {free}.
-            </li>
-            <li>Pay by cash on delivery or bank transfer.</li>
-            <li>
-              Returns within {RETURN_WINDOW_DAYS} days of delivery if something
-              isn&apos;t right.
-            </li>
-            <li>
-              Friendly help {contact.hours.days}, {contact.hours.time}, by
-              phone, WhatsApp or email.
+              {t('home.about.help', {
+                days: t('common.hours.days'),
+                time: t('common.hours.time'),
+              })}
             </li>
           </ul>
           <p className='text-[15px] leading-relaxed text-brand-body'>
-            <Link href='/search' className={linkClass}>
-              Browse all toys and gifts
-            </Link>{' '}
-            or{' '}
-            <Link href='/contact' className={linkClass}>
-              contact the {name} team
-            </Link>
-            .
+            {t.rich('home.about.links', {
+              name,
+              shop: (chunks) => (
+                <Link href='/search' className={linkClass}>
+                  {chunks}
+                </Link>
+              ),
+              contact: (chunks) => (
+                <Link href='/contact' className={linkClass}>
+                  {chunks}
+                </Link>
+              ),
+            })}
           </p>
         </div>
 
         <div className='flex flex-col gap-4'>
           <h2 className='text-2xl font-bold leading-tight text-brand-navy md:text-[28px]'>
-            Questions parents ask
+            {t('home.about.questions')}
           </h2>
           <div className='flex flex-col gap-3'>
-            {HOME_FAQS.map((item) => (
+            {homeFaqs.map((item) => (
               <details
                 key={item.q}
                 className='group rounded-2xl border border-brand-line bg-white transition-colors open:border-brand-teal/40 open:bg-brand-teal-soft/40'
@@ -99,7 +99,7 @@ const AboutStore = () => {
             ))}
           </div>
           <Link href='/faq' className={`${linkClass} mt-1 w-fit text-[15px]`}>
-            Read all frequently asked questions
+            {t('home.about.allFaqs')}
           </Link>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { optionalTranslation } from '@/lib/validation';
 
 // A banner link is a path in this store (/search?category=Toys) or a full
 // http(s) URL. Empty means it isn't clickable.
@@ -18,6 +19,7 @@ export const bannerLink = z
 
 export const insertHeroSlideSchema = z.object({
   title: z.string().trim().min(1, 'Title is required').max(120),
+  titleSi: optionalTranslation(120),
   image: z.string().min(1, 'Upload a desktop image'),
   mobileImage: z.string().nullable(),
   link: bannerLink,
@@ -33,6 +35,7 @@ export const updateHeroSlideSchema = insertHeroSlideSchema.extend({
 export const insertGalleryPhotoSchema = z.object({
   image: z.string().min(1, 'Upload a photo'),
   alt: z.string().trim().min(1, 'Describe the photo').max(160),
+  altSi: optionalTranslation(160),
   link: bannerLink,
   position: z.coerce.number().int().min(0, 'Position must be 0 or more'),
   isActive: z.boolean(),
@@ -56,9 +59,12 @@ const optionalText = (max: number) =>
 export const insertFeaturedBannerSchema = z.object({
   title: z.string().trim().min(1, 'Title is required').max(80),
   description: optionalText(200),
+  titleSi: optionalTranslation(80),
+  descriptionSi: optionalTranslation(200),
   image: z.string().min(1, 'Upload an image'),
   layout: z.enum(FEATURED_BANNER_LAYOUTS),
   buttonLabel: optionalText(30),
+  buttonLabelSi: optionalTranslation(30),
   link: bannerLink,
   position: z.coerce.number().int().min(0, 'Position must be 0 or more'),
   isActive: z.boolean(),
