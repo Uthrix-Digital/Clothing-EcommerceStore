@@ -14,5 +14,21 @@
   "colorLabel": "Colour:",
   "sizeChart": "Size chart",
   "chooseSize": "Choose a size",
-  "chooseColor": "Choose a colour"
+  "chooseColor": "Choose a colour",
+  "notFound": "Product not found",
+  "metaSuffix": "Buy {product} online at {name}, with island-wide delivery across Sri Lanka and cash on delivery or bank transfer.",
+  "shop": "Shop",
+  "reviewCount": "({count, plural, one {# review} other {# reviews}})",
+  "shareThis": "Share this:",
+  "shareOn": "Share on {network}",
+  "outOfStock": "Out of stock",
+  "inStock": "In stock",
+  "details": "Product details",
+  "brand": "Brand:",
+  "category": "Category:",
+  "ages": "Ages:",
+  "availability": "Availability:",
+  "code": "Product code:",
+  "safeCheckout": "Safe checkout: pay your way",
+  "related": "Related products"
 }

@@ -1,3 +1,5 @@
+import { localePath } from '@/i18n/locales';
+import { getLocale, getTranslations } from 'next-intl/server';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import { CheckIcon, Search as SearchIcon } from 'lucide-react';
@@ -16,23 +18,27 @@ const BlogSidebar = async ({
   category?: string;
   tag?: string;
 }) => {
-  const { recent, categories, tags } = await getBlogSidebar();
+  const [{ recent, categories, tags }, t, locale] = await Promise.all([
+    getBlogSidebar(),
+    getTranslations('blog'),
+    getLocale(),
+  ]);
 
   return (
     <aside className='flex w-full shrink-0 flex-col gap-8 lg:w-[245px] lg:gap-6'>
       {/* Search */}
-      <form action='/blog' method='GET'>
+      <form action={localePath(locale, '/blog')} method='GET'>
         <div className='relative flex h-11 items-center rounded-full border border-brand-line bg-white transition-colors focus-within:border-brand-teal'>
           <input
             name='q'
             defaultValue={q}
-            placeholder='Search'
-            aria-label='Search the blog'
+            placeholder={t('search')}
+            aria-label={t('searchBlog')}
             className='h-full w-full rounded-full bg-transparent pl-5 pr-12 text-base font-medium text-brand-navy placeholder:text-brand-gray focus:outline-none md:text-sm'
           />
           <button
             type='submit'
-            aria-label='Search'
+            aria-label={t('search')}
             className='absolute right-1 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-brand-teal text-white transition-colors hover:bg-brand-teal-deep'
           >
             <SearchIcon className='size-3.5' strokeWidth={2.5} />
@@ -41,7 +47,7 @@ const BlogSidebar = async ({
       </form>
 
       {categories.length > 0 && (
-        <SidebarCard title='Categories'>
+        <SidebarCard title={t('categories')}>
           <ul className='flex flex-col gap-3.5'>
             {categories.map((c) => {
               const active = category === c;
@@ -80,7 +86,7 @@ const BlogSidebar = async ({
       )}
 
       {recent.length > 0 && (
-        <SidebarCard title='Recent Posts'>
+        <SidebarCard title={t('recent')}>
           <ul className='flex flex-col gap-4'>
             {recent.map((p) => (
               <li key={p.slug}>
@@ -108,7 +114,7 @@ const BlogSidebar = async ({
       )}
 
       {tags.length > 0 && (
-        <SidebarCard title='Popular Tag'>
+        <SidebarCard title={t('tags')}>
           <ul className='flex flex-wrap gap-2'>
             {tags.map((t) => {
               const active = tag === t;
@@ -137,13 +143,13 @@ const BlogSidebar = async ({
       {/* Promo banner */}
       <div className='relative flex min-h-[420px] flex-col items-center overflow-hidden rounded-2xl bg-gradient-to-b from-[#f6a6c1] to-[#f9c6d6] px-5 pt-14 text-center'>
         <p className='text-2xl font-bold leading-tight text-brand-navy'>
-          Dream Toys at Delightful Prices!
+          {t('promoTitle')}
         </p>
         <p className='mt-3 text-sm font-medium text-brand-navy'>
-          New arrivals every week for little explorers
+          {t('promoText')}
         </p>
         <PillButton href='/search' className='mt-6 w-fit'>
-          Shop now
+          {t('shopNow')}
         </PillButton>
         <Image
           src='/images/home/cat-stuffed.svg'

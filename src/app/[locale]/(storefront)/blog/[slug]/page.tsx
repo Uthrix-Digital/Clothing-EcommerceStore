@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { baseOpenGraph, pageAlternates } from '@/lib/metadata';
@@ -21,7 +22,10 @@ export async function generateMetadata(props: {
 }): Promise<Metadata> {
   const { slug } = await props.params;
   const post = await getPublishedPost(slug);
-  if (!post) return { title: 'Post not found' };
+  if (!post) {
+    const t = await getTranslations('blog');
+    return { title: t('postNotFound') };
+  }
 
   const url = `/blog/${post.slug}`;
   return {
@@ -47,6 +51,7 @@ const BlogPostPage = async (props: { params: Promise<{ slug: string }> }) => {
   const { slug } = await props.params;
   const post = await getPublishedPost(slug);
   if (!post) notFound();
+  const t = await getTranslations();
 
   return (
     <>
@@ -54,10 +59,10 @@ const BlogPostPage = async (props: { params: Promise<{ slug: string }> }) => {
       {/* The post title is the page's h1 below */}
       <PageBanner
         as='p'
-        title='Our blog'
+        title={t('blog.title')}
         crumbs={[
-          { label: 'Home', href: '/' },
-          { label: 'News', href: '/blog' },
+          { label: t('common.home'), href: '/' },
+          { label: t('blog.crumb'), href: '/blog' },
           { label: post.title },
         ]}
       />

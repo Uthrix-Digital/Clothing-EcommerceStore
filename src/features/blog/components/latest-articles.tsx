@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import { ArrowRightIcon, CalendarDays, UserRound } from 'lucide-react';
@@ -9,13 +10,14 @@ import { BlogPostSummary } from '@/features/blog/types';
 
 // Home page: the newest blog posts as cards. Hidden when none are published.
 const LatestArticles = ({ posts }: { posts: BlogPostSummary[] }) => {
+  const t = useTranslations('blog');
   if (posts.length === 0) return null;
 
   return (
     <section className='wrapper flex flex-col gap-8 pb-16! pt-12! md:gap-8 md:pb-4!'>
       <SectionHeading
-        title='Our latest news & articles'
-        subtitle='Play ideas, toy safety tips and stories from the KOKOKIDS family.'
+        title={t('latestTitle')}
+        subtitle={t('latestSubtitle', { name: siteConfig.name.toUpperCase() })}
       />
       {/* Phones show the two newest, so the page doesn't end in a long stack */}
       <div className='grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6 max-sm:[&>*:nth-child(n+3)]:hidden'>
@@ -28,6 +30,7 @@ const LatestArticles = ({ posts }: { posts: BlogPostSummary[] }) => {
 };
 
 const ArticleCard = ({ post }: { post: BlogPostSummary }) => {
+  const t = useTranslations('blog');
   const href = `/blog/${post.slug}`;
 
   return (
@@ -63,7 +66,7 @@ const ArticleCard = ({ post }: { post: BlogPostSummary }) => {
           </time>
           <span className='flex items-center gap-1.5'>
             <UserRound className='size-4 text-brand-teal' aria-hidden='true' />
-            By {siteConfig.name}
+            {t('by', { name: siteConfig.name })}
           </span>
         </div>
         <h3 className='line-clamp-2 text-lg font-bold leading-snug text-brand-navy transition-colors group-hover:text-brand-teal'>
@@ -78,7 +81,7 @@ const ArticleCard = ({ post }: { post: BlogPostSummary }) => {
           prefetch={false}
           className='inline-flex items-center gap-1.5 text-sm font-bold text-brand-navy transition-colors hover:text-brand-teal'
         >
-          Read more
+          {t('readMore')}
           <ArrowRightIcon className='size-4' aria-hidden='true' />
           <span className='sr-only'>: {post.title}</span>
         </Link>

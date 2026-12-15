@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { LayoutGridIcon, ListIcon, X } from 'lucide-react';
 import ProductCard from '@/features/products/components/product-card';
@@ -25,10 +26,7 @@ import { Product } from '@/features/products/types';
 import { convertToPlainObject, cn, formatCurrency } from '@/lib/utils';
 import type { Metadata } from 'next';
 import { siteConfig } from '@/config/site';
-import {
-  NEW_ARRIVALS_CATEGORY,
-  NEW_ARRIVALS_LABEL,
-} from '@/features/products/constants';
+import { NEW_ARRIVALS_CATEGORY } from '@/features/products/constants';
 import { noIndex, noIndexFollow, pageAlternates } from '@/lib/metadata';
 import { categoryPath } from '@/lib/sitemap';
 import { PAGE_SIZE } from '@/config/pagination';
@@ -68,14 +66,18 @@ export async function generateMetadata(props: {
   const isAgeSet = age !== 'all' && age.trim() !== '';
   const isPriceSet = price !== 'all' && price.trim() !== '';
   const isFirstPage = Number(page) <= 1;
+  const t = await getTranslations('search.meta');
+  const tm = await getTranslations('meta');
+  const tc = await getTranslations('common');
+  const store = { name: siteConfig.name, tagline: tm('tagline') };
 
   if (isQuerySet || isPriceSet) {
     return {
       title: [
-        'Search',
-        isQuerySet && `“${q}”`,
-        isCategorySet && `in ${category}`,
-        isPriceSet && `(price ${price})`,
+        t('search'),
+        isQuerySet && t('query', { q }),
+        isCategorySet && t('inCategory', { category }),
+        isPriceSet && t('price', { price }),
       ]
         .filter(Boolean)
         .join(' '),
@@ -86,8 +88,8 @@ export async function generateMetadata(props: {
   // Changes with every new product and overlaps the other listings
   if (category === NEW_ARRIVALS_CATEGORY) {
     return {
-      title: NEW_ARRIVALS_LABEL,
-      description: `The newest toys at ${siteConfig.name}. ${siteConfig.tagline}`,
+      title: tc('newArrivals'),
+      description: t('newArrivals', store),
       robots: noIndexFollow,
     };
   }
@@ -97,8 +99,8 @@ export async function generateMetadata(props: {
     const known = ranges.find((r) => r.slug === age);
     const ages = known ? ageRangeName(known) : age;
     return {
-      title: `Toys and gifts for ages ${ages}`,
-      description: `Shop toys and gifts for kids aged ${ages} at ${siteConfig.name}. ${siteConfig.tagline} Island-wide delivery across ${siteConfig.country.name}.`,
+      title: t('agesTitle', { ages }),
+      description: t('agesDescription', { ages, ...store }),
       robots: known ? noIndexFollow : noIndex,
     };
   }
@@ -113,7 +115,11 @@ export async function generateMetadata(props: {
       const subName = knownSub?.name ?? sub;
       return {
         title: `${subName} | ${name}`,
-        description: `Shop ${subName} (${name}) for babies and kids at ${siteConfig.name}. ${siteConfig.tagline} Island-wide delivery across ${siteConfig.country.name}, cash on delivery or bank transfer.`,
+        description: t('subDescription', {
+          sub: subName,
+          category: name,
+          ...store,
+        }),
         alternates: pageAlternates(
           categoryPath(known?.slug ?? category, knownSub?.slug ?? sub)
         ),
@@ -121,16 +127,16 @@ export async function generateMetadata(props: {
       };
     }
     return {
-      title: `${name} for kids in ${siteConfig.country.name}`,
-      description: `Shop ${name} for babies and kids at ${siteConfig.name}. ${siteConfig.tagline} Island-wide delivery across ${siteConfig.country.name}, cash on delivery or bank transfer.`,
+      title: t('categoryTitle', { category: name }),
+      description: t('categoryDescription', { category: name, ...store }),
       alternates: pageAlternates(categoryPath(known?.slug ?? category)),
       ...listingRobots(known ? isFirstPage : null),
     };
   }
 
   return {
-    title: `Shop all toys and gifts for kids in ${siteConfig.country.name}`,
-    description: `Browse every toy and gift for babies and kids at ${siteConfig.name}. ${siteConfig.tagline} Island-wide delivery across ${siteConfig.country.name}, cash on delivery or bank transfer.`,
+    title: t('allTitle'),
+    description: t('allDescription', store),
     alternates: pageAlternates('/search'),
     ...listingRobots(isFirstPage),
   };
@@ -175,6 +181,9 @@ const SearchPage = async (props: {
     view = 'grid',
   } = await props.searchParams;
   const isList = view === 'list';
+  const t = await getTranslations('search');
+  const tc = await getTranslations('common');
+  const newArrivalsLabel = tc('newArrivals');
 
   // A filter URL: the current filters with some changed. Category,
   // subcategory, age and price combine; defaults are left out of the URL.
@@ -272,22 +281,22 @@ const SearchPage = async (props: {
 
   const hasQuery = q !== 'all' && q !== '';
   const categoryLabel = isNewArrivals
-    ? NEW_ARRIVALS_LABEL
+    ? newArrivalsLabel
     : (current?.name ?? category);
   const subLabel = currentSub?.name ?? sub;
   const title = hasQuery
-    ? `Results for “${q}”`
+    ? t('resultsFor', { q })
     : hasSub
       ? subLabel
       : hasCategory
         ? categoryLabel
         : hasAge
-          ? `Ages ${ageLabel}`
-          : 'All Products';
+          ? t('ages', { ages: ageLabel })
+          : t('allProducts');
 
   const crumbs: Crumb[] = [
-    { label: 'Home', href: '/' },
-    { label: 'Products', href: '/search' },
+    { label: tc('home'), href: '/' },
+    { label: t('products'), href: '/search' },
   ];
   if (hasSub && current) {
     crumbs.push({ label: categoryLabel, href: categoryPath(current.slug) });
@@ -298,10 +307,16 @@ const SearchPage = async (props: {
 
   // Active filter chips (each removes its own filter)
   const chips = [
-    hasQuery && { label: `Search: ${q}`, href: getFilterUrl({ query: 'all' }) },
+    hasQuery && {
+      label: t('searchChip', { q }),
+      href: getFilterUrl({ query: 'all' }),
+    },
     hasCategory && { label: categoryLabel, href: getFilterUrl({ c: 'all' }) },
     hasSub && { label: subLabel, href: getFilterUrl({ sb: 'all' }) },
-    hasAge && { label: `Ages ${ageLabel}`, href: getFilterUrl({ a: 'all' }) },
+    hasAge && {
+      label: t('ages', { ages: ageLabel }),
+      href: getFilterUrl({ a: 'all' }),
+    },
     price !== 'all' && {
       label: price
         .split('-')
@@ -316,19 +331,19 @@ const SearchPage = async (props: {
   // Shown in the sidebar from md up, and in the Filters sheet on phones
   const filters = (
     <>
-      <SidebarCard title='Product categories'>
+      <SidebarCard title={t('categories')}>
         <ul className='flex flex-col gap-3.5'>
           <li>
             <FilterLink
               href={getFilterUrl({ c: NEW_ARRIVALS_CATEGORY })}
-              label={NEW_ARRIVALS_LABEL}
+              label={newArrivalsLabel}
               active={isNewArrivals}
             />
           </li>
           <li>
             <FilterLink
               href={getFilterUrl({ c: 'all' })}
-              label='All products'
+              label={t('allProducts')}
               active={!hasCategory}
             />
           </li>
@@ -341,7 +356,7 @@ const SearchPage = async (props: {
               />
               {x.subcategories.length > 0 && (
                 <ul
-                  aria-label={`${x.name} subcategories`}
+                  aria-label={t('subcategoriesOf', { category: x.name })}
                   className='ml-[8px] flex flex-col gap-2.5 border-l border-brand-line pl-4'
                 >
                   {x.subcategories.map((y) => (
@@ -362,12 +377,12 @@ const SearchPage = async (props: {
       </SidebarCard>
 
       {ageRanges.length > 0 && (
-        <SidebarCard title='Shop by age'>
+        <SidebarCard title={t('byAge')}>
           <ul className='flex flex-col gap-3.5'>
             <li>
               <FilterLink
                 href={getFilterUrl({ a: 'all' })}
-                label='All ages'
+                label={t('allAges')}
                 active={!hasAge}
               />
             </li>
@@ -384,7 +399,7 @@ const SearchPage = async (props: {
         </SidebarCard>
       )}
 
-      <SidebarCard title='Filter by price'>
+      <SidebarCard title={t('byPrice')}>
         <PriceFilter key={price} />
       </SidebarCard>
     </>
@@ -412,7 +427,7 @@ const SearchPage = async (props: {
 
           {popularItems.length > 0 && (
             <div className='hidden lg:block'>
-              <SidebarCard title='Popular products'>
+              <SidebarCard title={t('popular')}>
                 <PopularProducts products={popularItems} />
               </SidebarCard>
             </div>
@@ -425,8 +440,11 @@ const SearchPage = async (props: {
           <div className='flex items-center justify-between gap-3 rounded-full border border-brand-line bg-white py-1.5 pl-1.5 pr-2 sm:pl-5'>
             <p className='hidden truncate text-sm font-semibold text-brand-body sm:block'>
               {items.length > 0
-                ? `Showing ${firstIndex}–${firstIndex + items.length - 1} results`
-                : 'No results'}
+                ? t('showing', {
+                    from: firstIndex,
+                    to: firstIndex + items.length - 1,
+                  })
+                : t('noResults')}
             </p>
             <div className='flex shrink-0 items-center gap-1.5 max-sm:w-full max-sm:justify-between sm:gap-3'>
               <MobileFilters activeCount={chips.length}>
@@ -436,7 +454,7 @@ const SearchPage = async (props: {
               <div className='hidden items-center gap-1 sm:flex'>
                 <Link
                   href={getFilterUrl({ v: 'grid' })}
-                  aria-label='Grid view'
+                  aria-label={t('gridView')}
                   aria-current={!isList ? 'true' : undefined}
                   className={cn(
                     'flex size-9 items-center justify-center rounded-full transition-colors',
@@ -449,7 +467,7 @@ const SearchPage = async (props: {
                 </Link>
                 <Link
                   href={getFilterUrl({ v: 'list' })}
-                  aria-label='List view'
+                  aria-label={t('listView')}
                   aria-current={isList ? 'true' : undefined}
                   className={cn(
                     'flex size-9 items-center justify-center rounded-full transition-colors',
@@ -473,14 +491,14 @@ const SearchPage = async (props: {
                   className='flex items-center gap-1 rounded-full bg-brand-teal-soft px-3 py-1.5 text-sm font-semibold text-brand-navy transition-colors hover:bg-brand-teal hover:text-white'
                 >
                   {chip.label}
-                  <X className='size-3.5' aria-label='Remove filter' />
+                  <X className='size-3.5' aria-label={t('removeFilter')} />
                 </Link>
               ))}
               <Link
                 href='/search'
                 className='px-2 text-sm font-semibold text-brand-teal hover:underline'
               >
-                Clear all
+                {t('clearAll')}
               </Link>
             </div>
           )}
@@ -488,13 +506,13 @@ const SearchPage = async (props: {
           {items.length === 0 ? (
             <div className='flex flex-col items-center gap-4 rounded-2xl border border-dashed border-brand-line bg-muted/50 px-6 py-16 text-center'>
               <p className='text-2xl font-bold text-brand-navy'>
-                No toys found
+                {t('noToys')}
               </p>
               <p className='text-brand-gray'>
-                Try another category or age, or widen the price range.
+                {t('noToysHint')}
               </p>
               <Link href='/search' className='btn-pill'>
-                Show all toys
+                {t('showAll')}
               </Link>
             </div>
           ) : isList ? (

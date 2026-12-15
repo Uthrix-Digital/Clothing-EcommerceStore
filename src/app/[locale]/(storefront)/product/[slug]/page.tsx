@@ -1,3 +1,6 @@
+import { localePath } from '@/i18n/locales';
+import { usePaymentMethodLabel } from '@/features/checkout/use-payment-method-label';
+import { getLocale, getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
 import { Link } from '@/i18n/navigation';
 import { categoryPath } from '@/lib/sitemap';
@@ -23,7 +26,6 @@ import PageBanner from '@/components/shared/page-banner';
 import MobileActionBar from '@/components/mobile/mobile-action-bar';
 import { Product } from '@/features/products/types';
 import { getSession } from '@/lib/auth/guards';
-import { paymentMethodLabel } from '@/features/checkout/payment-methods';
 import { getAvailablePaymentMethods } from '@/features/checkout/queries';
 import { siteConfig } from '@/config/site';
 import { currencyConfig } from '@/config/currency';
@@ -43,7 +45,8 @@ export async function generateMetadata(props: {
 }): Promise<Metadata> {
   const { slug } = await props.params;
   const product = await getProductBySlug(slug);
-  if (!product) return { title: 'Product not found' };
+  const t = await getTranslations('product');
+  if (!product) return { title: t('notFound') };
 
   const url = `/product/${product.slug}`;
   // Short product texts make thin search snippets: add what the store
@@ -51,7 +54,7 @@ export async function generateMetadata(props: {
   const description = toMetaDescription(
     product.description.trim().length >= 120
       ? product.description
-      : `${product.description.trim().replace(/([^.!?])$/, '$1.')} Buy ${product.name} online at ${siteConfig.name}, with island-wide delivery across ${siteConfig.country.name} and cash on delivery or bank transfer.`
+      : `${product.description.trim().replace(/([^.!?])$/, '$1.')} ${t('metaSuffix', { product: product.name, name: siteConfig.name })}`
   );
 
   return {
@@ -72,6 +75,24 @@ export async function generateMetadata(props: {
   };
 }
 
+// The payment methods on offer, in the shopper's language
+const PaymentMethodPills = ({ methods }: { methods: string[] }) => {
+  const methodLabel = usePaymentMethodLabel();
+  return (
+    <ul className='flex flex-wrap gap-2'>
+      {methods.map((m) => (
+        <li
+          key={m}
+          className='flex items-center gap-1.5 rounded-full bg-brand-teal-soft px-3 py-1.5 text-xs font-bold text-brand-navy'
+        >
+          <Banknote className='size-4 text-brand-teal' />
+          {methodLabel(m)}
+        </li>
+      ))}
+    </ul>
+  );
+};
+
 const ProductDetailsPage = async (props: {
   params: Promise<{ slug: string }>;
 }) => {
@@ -82,6 +103,8 @@ const ProductDetailsPage = async (props: {
 
   const session = await getSession();
   const userId = session?.user?.id;
+  const t = await getTranslations();
+  const locale = await getLocale();
 
   const [bag, related, paymentMethods] = await Promise.all([
     getMyBag(),
@@ -110,7 +133,7 @@ const ProductDetailsPage = async (props: {
     image: product.images![0],
   };
   const pageUrl = encodeURIComponent(
-    `${siteConfig.url}/product/${product.slug}`
+    `${siteConfig.url}${localePath(locale, `/product/${product.slug}`)}`
   );
   const shareLinks: { name: SocialName; href: string }[] = [
     {
@@ -164,8 +187,8 @@ const ProductDetailsPage = async (props: {
         as='p'
         title={product.category.name}
         crumbs={[
-          { label: 'Home', href: '/' },
-          { label: 'Shop', href: '/search' },
+          { label: t('common.home'), href: '/' },
+          { label: t('product.shop'), href: '/search' },
           { label: product.name },
         ]}
       />
@@ -194,8 +217,7 @@ const ProductDetailsPage = async (props: {
                 <a href='#reviews' className='flex w-fit items-center gap-2'>
                   <Rating value={Number(product.rating)} />
                   <span className='text-sm font-medium text-brand-body hover:text-brand-teal'>
-                    ({product.numReviews}{' '}
-                    {product.numReviews === 1 ? 'Review' : 'Reviews'})
+                    {t('product.reviewCount', { count: product.numReviews })}
                   </span>
                 </a>
                 <p className='text-[28px] font-bold text-brand-teal md:text-[32px]'>
@@ -210,7 +232,7 @@ const ProductDetailsPage = async (props: {
 
               <div className='flex items-center gap-3'>
                 <span className='text-sm font-bold text-brand-navy'>
-                  Share this:
+                  {t('product.shareThis')}
                 </span>
                 {shareLinks.map((s) => {
                   const Icon = socialIcons[s.name];
@@ -220,7 +242,7 @@ const ProductDetailsPage = async (props: {
                       href={s.href}
                       target='_blank'
                       rel='noopener noreferrer'
-                      aria-label={`Share on ${s.name}`}
+                      aria-label={t('product.shareOn', { network: s.name })}
                       className='flex-center size-9 rounded-full border border-brand-line text-brand-navy transition-colors hover:border-brand-teal hover:bg-brand-teal hover:text-white'
                     >
                       <Icon className='size-4' aria-hidden='true' />
@@ -237,23 +259,23 @@ const ProductDetailsPage = async (props: {
                   </div>
                 ) : (
                   <span className='w-fit rounded-full bg-brand-navy px-4 py-1.5 text-sm font-bold text-white'>
-                    Out of stock
+                    {t('product.outOfStock')}
                   </span>
                 )}
               </div>
 
               <div className='flex flex-col gap-4 border-t border-brand-line pt-6'>
-                <h2 className='sr-only'>Product details</h2>
+                <h2 className='sr-only'>{t('product.details')}</h2>
                 <dl className='grid grid-cols-1 gap-x-6 gap-y-3 text-sm text-brand-body sm:grid-cols-2'>
                   <div>
                     <dt className='inline font-bold text-brand-navy'>
-                      Brand:{' '}
+                      {t('product.brand')}{' '}
                     </dt>
                     <dd className='inline'>{product.brand}</dd>
                   </div>
                   <div>
                     <dt className='inline font-bold text-brand-navy'>
-                      Category:{' '}
+                      {t('product.category')}{' '}
                     </dt>
                     <dd className='inline'>
                       <Link
@@ -281,7 +303,7 @@ const ProductDetailsPage = async (props: {
                   {product.ageRanges.length > 0 && (
                     <div>
                       <dt className='inline font-bold text-brand-navy'>
-                        Ages:{' '}
+                        {t('product.ages')}{' '}
                       </dt>
                       <dd className='inline'>
                         {product.ageRanges.map((range, i) => (
@@ -300,7 +322,7 @@ const ProductDetailsPage = async (props: {
                   )}
                   <div>
                     <dt className='inline font-bold text-brand-navy'>
-                      Availability:{' '}
+                      {t('product.availability')}{' '}
                     </dt>
                     <dd
                       className={
@@ -309,12 +331,14 @@ const ProductDetailsPage = async (props: {
                           : 'inline text-brand-red'
                       }
                     >
-                      {inStock ? 'In stock' : 'Out of stock'}
+                      {inStock
+                        ? t('product.inStock')
+                        : t('product.outOfStock')}
                     </dd>
                   </div>
                   <div>
                     <dt className='inline font-bold text-brand-navy'>
-                      Product code:{' '}
+                      {t('product.code')}{' '}
                     </dt>
                     <dd className='inline uppercase'>{formatId(product.id)}</dd>
                   </div>
@@ -323,19 +347,9 @@ const ProductDetailsPage = async (props: {
 
               <div className='relative rounded-2xl border border-brand-line px-5 pb-5 pt-6'>
                 <h2 className='absolute -top-2.5 left-4 bg-white px-2 text-sm font-bold leading-5 text-brand-navy'>
-                  Safe checkout: pay your way
+                  {t('product.safeCheckout')}
                 </h2>
-                <ul className='flex flex-wrap gap-2'>
-                  {paymentMethods.map((m) => (
-                    <li
-                      key={m}
-                      className='flex items-center gap-1.5 rounded-full bg-brand-teal-soft px-3 py-1.5 text-xs font-bold text-brand-navy'
-                    >
-                      <Banknote className='size-4 text-brand-teal' />
-                      {paymentMethodLabel(m)}
-                    </li>
-                  ))}
-                </ul>
+                <PaymentMethodPills methods={paymentMethods} />
               </div>
             </div>
           </section>
@@ -359,7 +373,9 @@ const ProductDetailsPage = async (props: {
 
           {relatedProducts.length > 0 && (
             <section className='flex flex-col gap-8 md:gap-10'>
-              <h2 className='section-title text-center'>Related products</h2>
+              <h2 className='section-title text-center'>
+                {t('product.related')}
+              </h2>
               <div className='product-showcase'>
                 {relatedProducts.map((p) => (
                   <ProductCard key={p.id} product={p} bag={bag} withAddToBag />
@@ -385,7 +401,7 @@ const ProductDetailsPage = async (props: {
             </div>
           ) : (
             <span className='shrink-0 rounded-full bg-brand-navy px-4 py-1.5 text-sm font-bold text-white'>
-              Out of stock
+              {t('product.outOfStock')}
             </span>
           )}
         </MobileActionBar>

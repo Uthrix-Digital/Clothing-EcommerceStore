@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { X } from 'lucide-react';
 import { Metadata } from 'next';
@@ -9,11 +10,14 @@ import { getBlogPage } from '@/features/blog/queries';
 import { pageAlternates } from '@/lib/metadata';
 import { siteConfig } from '@/config/site';
 
-export const metadata: Metadata = {
-  title: 'Blog: play ideas and toy tips for parents',
-  description: `Play ideas, toy safety tips and parenting stories from the ${siteConfig.name} family, to help little ones learn, grow and have fun with the right toys.`,
-  alternates: pageAlternates('/blog'),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('blog');
+  return {
+    title: t('metaTitle'),
+    description: t('metaDescription', { name: siteConfig.name }),
+    alternates: pageAlternates('/blog'),
+  };
+}
 
 const BlogPage = async (props: {
   searchParams: Promise<{
@@ -24,6 +28,7 @@ const BlogPage = async (props: {
   }>;
 }) => {
   const { q, category, tag, page = '1' } = await props.searchParams;
+  const t = await getTranslations();
 
   // Only this page's posts, list fields only (no content)
   const {
@@ -34,18 +39,21 @@ const BlogPage = async (props: {
   } = await getBlogPage({ q, category, tag }, Number(page) || 1);
 
   const filter = q
-    ? `Search: ${q}`
+    ? t('blog.searchChip', { q })
     : category
       ? category
       : tag
-        ? `Tag: ${tag}`
+        ? t('blog.tagChip', { tag })
         : null;
 
   return (
     <>
       <PageBanner
-        title='Our blog'
-        crumbs={[{ label: 'Home', href: '/' }, { label: 'News' }]}
+        title={t('blog.title')}
+        crumbs={[
+          { label: t('common.home'), href: '/' },
+          { label: t('blog.crumb') },
+        ]}
       />
       {/* Mobile order: posts, sidebar. Desktop: sidebar column on the left */}
       <div className='wrapper grid grid-cols-1 gap-8 !pb-20 !pt-8 md:!pt-14 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-x-8'>
@@ -61,10 +69,10 @@ const BlogPage = async (props: {
                 className='flex items-center gap-1 rounded-full bg-brand-teal-soft px-3 py-1.5 text-sm font-semibold text-brand-navy transition-colors hover:bg-brand-teal hover:text-white'
               >
                 {filter}
-                <X className='size-3.5' aria-label='Clear filter' />
+                <X className='size-3.5' aria-label={t('blog.clearFilter')} />
               </Link>
               <span className='text-sm text-brand-gray'>
-                {total} {total === 1 ? 'post' : 'posts'}
+                {t('blog.posts', { count: total })}
               </span>
             </div>
           )}
@@ -72,10 +80,10 @@ const BlogPage = async (props: {
           {pagePosts.length === 0 ? (
             <div className='flex flex-col items-center gap-4 rounded-2xl border border-dashed border-brand-line bg-muted/50 px-6 py-16 text-center'>
               <p className='text-2xl font-bold text-brand-navy'>
-                No posts found
+                {t('blog.noPosts')}
               </p>
               <Link href='/blog' className='btn-pill'>
-                See all posts
+                {t('blog.seeAll')}
               </Link>
             </div>
           ) : (

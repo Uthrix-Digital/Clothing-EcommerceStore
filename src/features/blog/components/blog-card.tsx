@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import { ArrowRightIcon, CalendarDays } from 'lucide-react';
@@ -11,6 +12,7 @@ const BlogCard = ({
   post: BlogPostSummary;
   priority?: boolean;
 }) => {
+  const t = useTranslations('blog');
   const href = `/blog/${post.slug}`;
 
   return (
@@ -53,7 +55,7 @@ const BlogCard = ({
           href={href}
           className='mt-1 inline-flex w-fit items-center gap-1.5 text-sm font-bold text-brand-navy transition-colors hover:text-brand-teal'
         >
-          Read more
+          {t('readMore')}
           <ArrowRightIcon className='size-4' aria-hidden='true' />
           <span className='sr-only'>: {post.title}</span>
         </Link>

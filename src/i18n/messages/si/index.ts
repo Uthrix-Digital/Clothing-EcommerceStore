@@ -2,6 +2,7 @@ import type { Messages } from '..';
 import account from './account.json';
 import auth from './auth.json';
 import bag from './bag.json';
+import blog from './blog.json';
 import checkout from './checkout.json';
 import common from './common.json';
 import consent from './consent.json';
@@ -26,6 +27,7 @@ const messages: Messages = {
   account,
   auth,
   bag,
+  blog,
   checkout,
   common,
   consent,
