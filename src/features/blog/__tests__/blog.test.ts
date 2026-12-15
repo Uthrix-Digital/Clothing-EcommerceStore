@@ -7,7 +7,11 @@ import {
   toDbDate,
   toParagraphs,
 } from '@/features/blog/content';
-import { blogDraftSchema, insertBlogPostSchema } from '@/features/blog/schemas';
+import {
+  blogDraftSchema,
+  blogPostPatchSchema,
+  insertBlogPostSchema,
+} from '@/features/blog/schemas';
 
 describe('toParagraphs', () => {
   it('splits on blank lines and keeps single line breaks', () => {
@@ -152,5 +156,30 @@ describe('blogDraftSchema', () => {
     expect(
       blogDraftSchema.safeParse({ ...draft, publishedAt: '15/12/2026' }).success
     ).toBe(false);
+  });
+});
+
+describe('blogPostPatchSchema', () => {
+  it('accepts a partial rewrite', () => {
+    const parsed = blogPostPatchSchema.parse({
+      content: '<h2>Why play matters</h2><p>Children learn by playing.</p>',
+      tags: 'play, sri lanka',
+    });
+    expect(parsed.tags).toEqual(['play', 'sri lanka']);
+  });
+
+  it('never takes the slug, image, date or published state', () => {
+    const parsed = blogPostPatchSchema.parse({
+      title: 'A new title',
+      slug: 'new-slug',
+      image: '/x.jpg',
+      publishedAt: '2026-01-01',
+      isPublished: false,
+    });
+    expect(Object.keys(parsed)).toEqual(['title']);
+  });
+
+  it('rejects an empty patch', () => {
+    expect(blogPostPatchSchema.safeParse({}).success).toBe(false);
   });
 });
