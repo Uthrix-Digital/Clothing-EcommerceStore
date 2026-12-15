@@ -6,7 +6,7 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/db/prisma';
 import { convertToPlainObject } from '@/lib/utils';
 import { PAGE_SIZE } from '@/config/pagination';
-import { fromDbDate } from '@/features/blog/content';
+import { blogContentHtml, fromDbDate } from '@/features/blog/content';
 import {
   BLOG_CACHE_SECONDS,
   BLOG_CACHE_TAG,
@@ -247,7 +247,8 @@ export async function getBlogPostById(id: string) {
     title: post.title,
     slug: post.slug,
     excerpt: post.excerpt,
-    content: post.content,
+    // Older plain-text posts open in the editor as paragraphs
+    content: blogContentHtml(post.content),
     image: post.image,
     category: post.category,
     tags: post.tags.join(', '),
