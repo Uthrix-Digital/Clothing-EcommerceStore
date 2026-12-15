@@ -1,5 +1,7 @@
 'use server';
 
+import { getTranslations } from 'next-intl/server';
+import { localizedError } from '@/i18n/errors';
 import { isPaymentMethodAvailable } from '@/features/checkout/queries';
 import {
   checkoutDetailsSchema,
@@ -26,7 +28,7 @@ import {
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { cookies, headers } from 'next/headers';
-import { redirect } from 'next/navigation';
+import { localizedRedirect } from '@/i18n/server';
 import { auth } from '@/lib/auth';
 import { requireAdmin, requireUser } from '@/lib/auth/guards';
 import { OPEN_ORDER_STATUSES } from '@/features/orders/status';
@@ -45,12 +47,13 @@ export async function updateUserAddress(data: ShippingAddress) {
     });
 
     revalidatePath('/user/profile');
+    const t = await getTranslations('account.messages');
     return {
       success: true,
-      message: 'Shipping address saved',
+      message: t('addressSaved'),
     };
   } catch (error) {
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await localizedError(error) };
   }
 }
 
@@ -68,9 +71,10 @@ export async function updateCheckoutDetails(data: CheckoutDetailsInput) {
     });
 
     revalidatePath('/user/profile');
-    return { success: true, message: 'Delivery details saved' };
+    const t = await getTranslations('account.messages');
+    return { success: true, message: t('deliverySaved') };
   } catch (error) {
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await localizedError(error) };
   }
 }
 
@@ -81,7 +85,7 @@ export async function requestPhoneCode(): Promise<SendCodeResult> {
   try {
     return await sendPhoneCode(userId);
   } catch (error) {
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await localizedError(error) };
   }
 }
 
@@ -95,7 +99,7 @@ export async function confirmPhoneCode(data: z.input<typeof phoneCodeSchema>) {
     if (res.success) revalidatePath('/user/profile');
     return res;
   } catch (error) {
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await localizedError(error) };
   }
 }
 
@@ -109,7 +113,8 @@ export async function updateUserPaymentMethod(
     const paymentMethod = paymentMethodSchema.parse(data);
     // Bank transfer is only offered while a bank account is active
     if (!(await isPaymentMethodAvailable(paymentMethod.type))) {
-      throw new Error('This payment method is not available right now');
+      const t = await getTranslations('account.messages');
+      throw new Error(t('methodUnavailable'));
     }
 
     await prisma.user.update({
@@ -117,12 +122,13 @@ export async function updateUserPaymentMethod(
       data: { paymentMethod: paymentMethod.type },
     });
 
+    const t = await getTranslations('account.messages');
     return {
       success: true,
-      message: 'User updated successfully',
+      message: t('paymentSaved'),
     };
   } catch (error) {
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await localizedError(error) };
   }
 }
 
@@ -142,15 +148,16 @@ export async function updateProfile(
     });
 
     revalidatePath('/user/profile');
+    const t = await getTranslations('account.messages');
     return {
       success: true,
       message:
         phoneChanged && phone
-          ? 'Profile updated. Verify your new phone number.'
-          : 'Profile updated',
+          ? t('profileUpdatedVerify')
+          : t('profileUpdated'),
     };
   } catch (error) {
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await localizedError(error) };
   }
 }
 
@@ -218,20 +225,17 @@ export async function deleteMyAccount(
   const { session, userId } = await requireUser();
 
   try {
+    const t = await getTranslations('account.messages');
     const confirmEmail = String(formData.get('confirmEmail') ?? '').trim();
     if (confirmEmail.toLowerCase() !== session.user.email.toLowerCase()) {
-      throw new Error('Type your email address exactly to confirm');
+      throw new Error(t('confirmEmail'));
     }
 
     const openOrders = await prisma.order.count({
       where: { userId, status: { in: OPEN_ORDER_STATUSES } },
     });
     if (openOrders > 0) {
-      const plural = openOrders > 1;
-      throw new Error(
-        `You have ${openOrders} order${plural ? 's' : ''} still in progress. ` +
-          `You can delete your account once ${plural ? 'they are' : 'it is'} delivered.`
-      );
+      throw new Error(t('openOrders', { count: openOrders }));
     }
 
     // Products whose ratings include this user's reviews
@@ -259,10 +263,10 @@ export async function deleteMyAccount(
       }
     });
   } catch (error) {
-    return { success: false, message: formatError(error) };
+    return { success: false, message: await localizedError(error) };
   }
 
   // Fresh guest bag for whoever uses this browser next
   (await cookies()).set('sessionCartId', crypto.randomUUID());
-  redirect('/');
+  return localizedRedirect('/');
 }

@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
 // Next's own list of bots that get metadata in the first HTML response
 import { HTML_LIMITED_BOT_UA_RE_STRING } from 'next/dist/shared/lib/router/utils/is-bot';
 import { AI_SEARCH_BOTS, AI_TRAINING_BOTS } from './src/config/crawlers';
@@ -54,7 +55,10 @@ const nextConfig: NextConfig = {
   },
   // The cart was renamed to "bag"; keep old links and bookmarks working
   async redirects() {
-    return [{ source: '/cart', destination: '/bag', permanent: true }];
+    return [
+      { source: '/cart', destination: '/bag', permanent: true },
+      { source: '/si/cart', destination: '/si/bag', permanent: true },
+    ];
   },
   async headers() {
     return [
@@ -88,4 +92,7 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// next-intl reads its per-request config (locale + messages) from here
+const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
+
+export default withNextIntl(nextConfig);

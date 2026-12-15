@@ -1,11 +1,12 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import PasswordInput from '@/components/shared/password-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { signUpDefaultValues } from '@/features/auth/defaults';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import {
   startTransition,
   useActionState,
@@ -14,7 +15,8 @@ import {
   useState,
 } from 'react';
 import { signUpUser } from '@/features/auth/actions';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { ToastAction } from '@/components/ui/toast';
 import { MailCheckIcon } from 'lucide-react';
@@ -25,16 +27,17 @@ import { useNewPassword } from '@/features/auth/use-new-password';
 import { z } from 'zod';
 
 // Same rules as signUpFormSchema, worded for the field they sit under
+// (keys of auth.fieldErrors)
 const emailFormat = z.string().email();
 const fieldError = {
   name: (value: string) => {
-    if (!value.trim()) return 'Enter your name';
-    if (value.length < 3) return 'Name must be at least 3 characters';
+    if (!value.trim()) return 'nameRequired' as const;
+    if (value.length < 3) return 'nameMin' as const;
   },
   email: (value: string) => {
-    if (!value.trim()) return 'Enter your email address';
+    if (!value.trim()) return 'emailRequired' as const;
     if (!emailFormat.safeParse(value).success) {
-      return 'Enter a valid email address';
+      return 'emailInvalid' as const;
     }
   },
 };
@@ -47,6 +50,7 @@ const FieldError = ({ id, message }: { id: string; message?: string }) =>
   ) : null;
 
 const SignUpForm = () => {
+  const t = useTranslations('auth');
   const [data, action, pending] = useActionState(signUpUser, {
     success: false,
     message: '',
@@ -64,23 +68,28 @@ const SignUpForm = () => {
     toast({
       variant: 'destructive',
       description: data.emailTaken
-        ? `${data.message} Sign in instead, or use another email.`
+        ? t('emailTakenHint', { message: data.message })
         : data.message,
       action: data.emailTaken ? (
-        <ToastAction altText='Sign in' onClick={() => router.push(signInHref)}>
-          Sign in
+        <ToastAction
+          altText={t('signInLower')}
+          onClick={() => router.push(signInHref)}
+        >
+          {t('signInLower')}
         </ToastAction>
       ) : undefined,
     });
-  }, [data, toast, router, signInHref]);
+  }, [data, toast, router, signInHref, t]);
 
   const [name, setName] = useState(signUpDefaultValues.name);
   const [email, setEmail] = useState(signUpDefaultValues.email);
   // A field shows its error once the user has left it or tried to submit,
   // then updates as they type
   const [touched, setTouched] = useState({ name: false, email: false });
-  const nameError = touched.name ? fieldError.name(name) : undefined;
-  const emailError = touched.email ? fieldError.email(email) : undefined;
+  const nameErrorKey = touched.name ? fieldError.name(name) : undefined;
+  const emailErrorKey = touched.email ? fieldError.email(email) : undefined;
+  const nameError = nameErrorKey && t(`fieldErrors.${nameErrorKey}`);
+  const emailError = emailErrorKey && t(`fieldErrors.${emailErrorKey}`);
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
 
@@ -104,14 +113,16 @@ const SignUpForm = () => {
     return (
       <div className='space-y-4 text-center'>
         <MailCheckIcon className='mx-auto size-10' />
-        <p className='font-bold'>Check your inbox</p>
+        <p className='font-bold'>{t('checkInbox')}</p>
         <p className='text-sm text-muted-foreground'>{data.message}</p>
         <p className='text-sm text-muted-foreground'>
-          No email? Check spam, or{' '}
-          <Link href='/sign-in' className='link'>
-            sign in
-          </Link>{' '}
-          to get a new link.
+          {t.rich('noEmail', {
+            link: (chunks) => (
+              <Link href='/sign-in' className='link'>
+                {chunks}
+              </Link>
+            ),
+          })}
         </p>
       </div>
     );
@@ -124,7 +135,7 @@ const SignUpForm = () => {
       <input type='hidden' name='callbackUrl' value={callbackUrl} />
       <div className='space-y-6'>
         <div>
-          <Label htmlFor='name'>Name</Label>
+          <Label htmlFor='name'>{t('name')}</Label>
           <Input
             id='name'
             name='name'
@@ -140,7 +151,7 @@ const SignUpForm = () => {
           <FieldError id='name-error' message={nameError} />
         </div>
         <div>
-          <Label htmlFor='email'>Email</Label>
+          <Label htmlFor='email'>{t('email')}</Label>
           <Input
             id='email'
             name='email'
@@ -156,7 +167,7 @@ const SignUpForm = () => {
           <FieldError id='email-error' message={emailError} />
         </div>
         <div>
-          <Label htmlFor='password'>Password</Label>
+          <Label htmlFor='password'>{t('password')}</Label>
           <PasswordInput
             id='password'
             name='password'
@@ -170,7 +181,7 @@ const SignUpForm = () => {
           <PasswordRules id='password-rules' value={pw.password} />
         </div>
         <div>
-          <Label htmlFor='confirmPassword'>Confirm Password</Label>
+          <Label htmlFor='confirmPassword'>{t('confirmPassword')}</Label>
           <PasswordInput
             id='confirmPassword'
             name='confirmPassword'
@@ -192,14 +203,14 @@ const SignUpForm = () => {
             className='w-full'
             variant='default'
           >
-            {pending ? 'Submitting...' : 'Sign Up'}
+            {pending ? t('submitting') : t('signUp')}
           </Button>
         </div>
 
         <div className='text-sm text-center text-muted-foreground'>
-          Already have an account?{' '}
+          {t('haveAccount')}{' '}
           <Link href={signInHref} className='link'>
-            Sign In
+            {t('signIn')}
           </Link>
         </div>
       </div>

@@ -1,7 +1,8 @@
 'use client';
 
 import { createContext, useContext, useState, useTransition } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { ToastAction } from '@/components/ui/toast';
 import { setWatched } from '@/features/watchlist/actions';

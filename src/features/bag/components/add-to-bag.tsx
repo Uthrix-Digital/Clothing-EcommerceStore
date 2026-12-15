@@ -1,6 +1,7 @@
 'use client';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
+import { useRouter } from '@/i18n/navigation';
 import {
   Plus,
   Minus,
@@ -50,6 +51,7 @@ const AddToBag = ({
     'flex items-center justify-center hover:bg-brand-teal/10 disabled:opacity-60',
     lg ? 'w-12' : sm ? 'flex-1' : 'w-10'
   );
+  const t = useTranslations('bag');
   const router = useRouter();
   const { toast } = useToast();
 
@@ -92,10 +94,10 @@ const AddToBag = ({
         action: (
           <ToastAction
             className='bg-primary text-white hover:bg-gray-800'
-            altText='Go To Bag'
+            altText={t('goToBag')}
             onClick={() => router.push('/bag')}
           >
-            Go To Bag
+            {t('goToBag')}
           </ToastAction>
         ),
       });
@@ -131,7 +133,7 @@ const AddToBag = ({
     return (
       <Link href={optionsHref} className={buttonClass}>
         <SlidersHorizontal className='size-4' />
-        Select options
+        {t('selectOptions')}
       </Link>
     );
   }
@@ -147,7 +149,7 @@ const AddToBag = ({
       >
         <button
           type='button'
-          aria-label='Remove one'
+          aria-label={t('removeOne')}
           onClick={handleRemoveFromBag}
           disabled={isPending}
           className={stepButtonClass}
@@ -168,7 +170,7 @@ const AddToBag = ({
         </span>
         <button
           type='button'
-          aria-label='Add one more'
+          aria-label={t('addOneMore')}
           onClick={handleAddToBag}
           disabled={isPending}
           className={stepButtonClass}
@@ -181,7 +183,7 @@ const AddToBag = ({
           href='/bag'
           className='text-sm font-semibold text-brand-teal hover:underline'
         >
-          View bag
+          {t('viewBag')}
         </Link>
       )}
     </div>
@@ -197,7 +199,7 @@ const AddToBag = ({
       ) : (
         <ShoppingBag className='size-4' />
       )}
-      Add to bag
+      {t('addToBag')}
     </button>
   );
 };

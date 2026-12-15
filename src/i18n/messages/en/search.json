@@ -1,0 +1,15 @@
+{
+  "minPrice": "Minimum price",
+  "maxPrice": "Maximum price",
+  "reset": "Reset",
+  "apply": "Apply",
+  "sortProducts": "Sort products",
+  "sort": {
+    "newest": "Default sorting",
+    "lowest": "Price: low to high",
+    "highest": "Price: high to low",
+    "rating": "Top rated"
+  },
+  "filters": "Filters",
+  "filtersDescription": "Filter products by category and price"
+}

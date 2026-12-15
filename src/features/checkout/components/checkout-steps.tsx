@@ -1,10 +1,12 @@
+import { useTranslations } from 'next-intl';
 import React from 'react';
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-const STEPS = ['Sign in', 'Delivery info', 'Payment', 'Place order'];
+const STEPS = ['signIn', 'delivery', 'payment', 'placeOrder'] as const;
 
 const CheckoutSteps = ({ current = 0 }) => {
+  const t = useTranslations('checkout.steps');
   return (
     <ol className='flex items-center gap-x-2 sm:gap-x-3'>
       {STEPS.map((step, index) => {
@@ -31,7 +33,7 @@ const CheckoutSteps = ({ current = 0 }) => {
               </span>
               {/* Phones: only the current step is named, so it fits a line */}
               <span className={cn(!active && 'sr-only sm:not-sr-only')}>
-                {step}
+                {t(step)}
               </span>
             </li>
             {index < STEPS.length - 1 && (

@@ -1,0 +1,75 @@
+{
+  "fields": {
+    "fullName": {
+      "label": "Full name",
+      "placeholder": "Your full name"
+    },
+    "streetAddress": {
+      "label": "Street address",
+      "placeholder": "Address"
+    },
+    "city": {
+      "label": "Town / City",
+      "placeholder": "City"
+    },
+    "postalCode": {
+      "label": "ZIP code",
+      "placeholder": "Zip code"
+    },
+    "country": {
+      "label": "Country",
+      "placeholder": "Country"
+    }
+  },
+  "phone": "Phone number",
+  "phoneHint": "Our courier calls this number to deliver and collect the cash.",
+  "deliveryInfo": "Delivery info",
+  "continueToPayment": "Continue to payment",
+  "payment": "Payment",
+  "paymentSubtitle": "Choose how you want to pay for your order.",
+  "continueToReview": "Continue to review",
+  "methods": {
+    "CashOnDelivery": {
+      "label": "Cash on delivery",
+      "hint": "Pay when your order arrives"
+    },
+    "BankTransfer": {
+      "label": "Bank transfer",
+      "hint": "Transfer to our bank account and send us the slip"
+    }
+  },
+  "bankTransferNote": "Once you place your order, we'll show you our bank details and the exact amount to transfer. Then upload the payment slip on your order page, or send it to us on WhatsApp with your order number.",
+  "checkOut": "Check out",
+  "checkoutCrumb": "Checkout",
+  "steps": {
+    "signIn": "Sign in",
+    "delivery": "Delivery info",
+    "payment": "Payment",
+    "placeOrder": "Place order"
+  },
+  "yourOrder": "Your order",
+  "qty": "Qty: {qty}",
+  "subtotal": "Subtotal",
+  "shipping": "Shipping",
+  "free": "Free",
+  "tax": "Tax",
+  "total": "Total",
+  "copied": "{label} copied",
+  "copy": "Copy {label}",
+  "bank": {
+    "amount": "Amount",
+    "anyAccount": "Pay into any one of these accounts.",
+    "bank": "Bank",
+    "branch": "Branch",
+    "accountName": "Account name",
+    "accountNumber": "Account number"
+  },
+  "edit": "Edit",
+  "payByTransferAfter": "Pay by bank transfer after you place your order.",
+  "payCashOnDelivery": "Pay in cash when your order is delivered.",
+  "meta": {
+    "shipping": "Shipping Address",
+    "payment": "Select Payment Method",
+    "placeOrder": "Place Order"
+  }
+}

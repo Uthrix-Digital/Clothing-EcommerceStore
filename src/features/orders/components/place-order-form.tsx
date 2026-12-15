@@ -1,7 +1,7 @@
 'use client';
 
 import { useTransition } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { Loader, WifiOff } from 'lucide-react';
 import { createOrder } from '@/features/orders/actions';
 import { useIsOffline } from '@/features/pwa/use-offline';

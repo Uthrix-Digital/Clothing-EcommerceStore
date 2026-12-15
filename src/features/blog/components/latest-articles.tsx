@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { ArrowRightIcon, CalendarDays, UserRound } from 'lucide-react';
 import { siteConfig } from '@/config/site';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';

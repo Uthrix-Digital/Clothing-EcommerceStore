@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { ArrowRightIcon, CalendarDays } from 'lucide-react';
 import { formatPostDate } from '@/features/blog/content';
 import { BlogPostSummary } from '@/features/blog/types';

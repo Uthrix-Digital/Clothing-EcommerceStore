@@ -1,27 +1,8 @@
-import { Suspense } from 'react';
 import type { Metadata, Viewport } from 'next';
-import { Quicksand } from 'next/font/google';
 import '@/assets/styles/globals.css';
 import { siteConfig } from '@/config/site';
 import { BRAND_THEME_COLOR } from '@/config/pwa';
 import { baseOpenGraph, isIndexableDeploy, noIndex } from '@/lib/metadata';
-import { Toaster } from '@/components/ui/toaster';
-import RegisterServiceWorker from '@/components/pwa/register-sw';
-import OfflineBanner from '@/features/pwa/components/offline-banner';
-import PageViews from '@/features/analytics/components/page-views';
-import ConsentBanner from '@/features/analytics/components/consent-banner';
-import JsonLd from '@/components/shared/json-ld';
-import { organizationJsonLd, websiteJsonLd } from '@/lib/structured-data';
-import { SpeedInsights } from '@vercel/speed-insights/next';
-
-// The storefront's one typeface: rounded and friendly, readable at small
-// sizes. Headings, prices and body text all use it (tailwind.config.ts).
-const quicksand = Quicksand({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-quicksand',
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   title: {
@@ -59,29 +40,14 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 };
 
+// The <html> element is rendered by the two root layouts below this one:
+// app/[locale]/layout.tsx (the store, in English or Sinhala) and
+// app/(admin)/layout.tsx (the admin, English only). This layout only holds
+// the metadata both share.
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return (
-    <html lang='en-LK' className='font-sans'>
-      <body className={`${quicksand.variable} font-sans antialiased`}>
-        {/* Who the store is and how to search it (search engines, AI) */}
-        <JsonLd data={organizationJsonLd()} />
-        <JsonLd data={websiteJsonLd()} />
-        <SpeedInsights />
-        {children}
-        <Toaster />
-        <RegisterServiceWorker />
-        <OfflineBanner />
-        {/* Facebook Pixel + Google Analytics: load only after the visitor
-            accepts cookies, and never track the admin (features/analytics) */}
-        <Suspense fallback={null}>
-          <PageViews />
-        </Suspense>
-        <ConsentBanner />
-      </body>
-    </html>
-  );
+  return children;
 }

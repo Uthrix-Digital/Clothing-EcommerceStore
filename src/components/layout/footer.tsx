@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import {
   ChevronsRightIcon,
   ClockIcon,
@@ -8,89 +8,92 @@ import {
   PhoneIcon,
   type LucideIcon,
 } from 'lucide-react';
+import { getTranslations } from 'next-intl/server';
 import { emailHref, phoneHref, siteConfig } from '@/config/site';
 import { socialIcons, type SocialName } from '@/components/shared/social-icons';
 
 type FooterLink = { title: string; href: string; prefetch?: false };
 
-const columns: { title: string; links: FooterLink[] }[] = [
-  {
-    title: 'Shop',
-    links: [
-      { title: 'Shop all products', href: '/search' },
-      { title: 'New arrivals', href: '/search?category=new-arrivals' },
-      { title: 'Shopping bag', href: '/bag' },
-      { title: 'Watchlist', href: '/watchlist' },
-      // The blog loads only when its link is clicked, not when the footer
-      // scrolls into view
-      { title: 'Blog', href: '/blog', prefetch: false },
-    ],
-  },
-  {
-    title: 'My account',
-    links: [
-      { title: 'Track my order', href: '/user/profile?tab=orders' },
-      { title: 'My profile', href: '/user/profile?tab=details' },
-      { title: 'Sign in', href: '/sign-in' },
-      { title: 'Create an account', href: '/sign-up' },
-    ],
-  },
-  {
-    title: 'Customer care',
-    links: [
-      { title: 'Contact us', href: '/contact' },
-      { title: "FAQ's", href: '/faq' },
-      { title: 'Privacy policy', href: '/privacy-policy' },
-      { title: 'Terms & conditions', href: '/terms-and-conditions' },
-    ],
-  },
-];
-
-const socials = (
-  [
-    { name: 'Instagram', href: siteConfig.socials.instagram },
-    { name: 'Facebook', href: siteConfig.socials.facebook },
-    { name: 'Pinterest', href: siteConfig.socials.pinterest },
-  ] satisfies { name: SocialName; href: string }[]
-).filter((s) => s.href); // networks left empty in config/site.ts are hidden
-
-const contacts: {
-  icon: LucideIcon;
-  label: string;
-  value: string;
-  href?: string;
-  color: string;
-}[] = [
-  {
-    icon: PhoneIcon,
-    label: 'Call or WhatsApp',
-    value: siteConfig.contact.phone,
-    href: phoneHref,
-    color: 'bg-brand-teal-bright',
-  },
-  {
-    icon: MailIcon,
-    label: 'Email us',
-    value: siteConfig.contact.email,
-    href: emailHref,
-    color: 'bg-brand-rose',
-  },
-  {
-    icon: ClockIcon,
-    label: siteConfig.contact.hours.days,
-    value: siteConfig.contact.hours.time,
-    color: 'bg-brand-orange',
-  },
-  {
-    icon: MapPinIcon,
-    label: 'We deliver',
-    value: `Island-wide, ${siteConfig.country.name}`,
-    color: 'bg-[#2E9BEA]',
-  },
-];
-
-const Footer = () => {
+const Footer = async () => {
+  const t = await getTranslations('footer');
+  const tCommon = await getTranslations('common');
   const currentYear = new Date().getFullYear();
+
+  const columns: { title: string; links: FooterLink[] }[] = [
+    {
+      title: t('shop'),
+      links: [
+        { title: t('shopAll'), href: '/search' },
+        { title: t('newArrivals'), href: '/search?category=new-arrivals' },
+        { title: t('bag'), href: '/bag' },
+        { title: t('watchlist'), href: '/watchlist' },
+        // The blog loads only when its link is clicked, not when the footer
+        // scrolls into view
+        { title: t('blog'), href: '/blog', prefetch: false },
+      ],
+    },
+    {
+      title: t('myAccount'),
+      links: [
+        { title: t('trackOrder'), href: '/user/profile?tab=orders' },
+        { title: t('profile'), href: '/user/profile?tab=details' },
+        { title: t('signIn'), href: '/sign-in' },
+        { title: t('createAccount'), href: '/sign-up' },
+      ],
+    },
+    {
+      title: t('customerCare'),
+      links: [
+        { title: t('contactUs'), href: '/contact' },
+        { title: t('faq'), href: '/faq' },
+        { title: t('privacy'), href: '/privacy-policy' },
+        { title: t('terms'), href: '/terms-and-conditions' },
+      ],
+    },
+  ];
+
+  const socials = (
+    [
+      { name: 'Instagram', href: siteConfig.socials.instagram },
+      { name: 'Facebook', href: siteConfig.socials.facebook },
+      { name: 'Pinterest', href: siteConfig.socials.pinterest },
+    ] satisfies { name: SocialName; href: string }[]
+  ).filter((s) => s.href); // networks left empty in config/site.ts are hidden
+
+  const contacts: {
+    icon: LucideIcon;
+    label: string;
+    value: string;
+    href?: string;
+    color: string;
+  }[] = [
+    {
+      icon: PhoneIcon,
+      label: t('callOrWhatsApp'),
+      value: siteConfig.contact.phone,
+      href: phoneHref,
+      color: 'bg-brand-teal-bright',
+    },
+    {
+      icon: MailIcon,
+      label: t('emailUs'),
+      value: siteConfig.contact.email,
+      href: emailHref,
+      color: 'bg-brand-rose',
+    },
+    {
+      icon: ClockIcon,
+      label: tCommon('hours.days'),
+      value: tCommon('hours.time'),
+      color: 'bg-brand-orange',
+    },
+    {
+      icon: MapPinIcon,
+      label: t('weDeliver'),
+      value: t('islandWide', { country: siteConfig.country.name }),
+      color: 'bg-[#2E9BEA]',
+    },
+  ];
 
   return (
     <footer className='relative overflow-hidden bg-brand-navy text-white/75'>
@@ -136,21 +139,20 @@ const Footer = () => {
         <div className='col-span-2 flex flex-col gap-5 md:col-span-4 lg:col-span-1'>
           <Link
             href='/'
-            aria-label={`${siteConfig.name} home`}
+            aria-label={tCommon('homeLabel', { name: siteConfig.name })}
             className='w-fit'
           >
             {/* White version of the logo for the dark background */}
             <Image
               src='/images/brand/logo.svg'
-              alt={`${siteConfig.name} logo`}
+              alt={tCommon('logoAlt', { name: siteConfig.name })}
               width={792}
               height={201}
               className='h-11 w-auto brightness-0 invert'
             />
           </Link>
           <p className='max-w-xs text-sm leading-relaxed'>
-            {siteConfig.tagline} Toys and thoughtful gifts for little ones,
-            delivered across {siteConfig.country.name}.
+            {t('tagline')} {t('about', { country: siteConfig.country.name })}
           </p>
           <div className='flex gap-2.5'>
             {socials.map((s) => {
@@ -206,10 +208,10 @@ const Footer = () => {
         <div className='wrapper flex flex-col items-center gap-3 !py-4 text-center text-sm sm:flex-row sm:justify-between sm:text-left'>
           <div className='flex flex-col gap-1'>
             <span>
-              &copy; {currentYear} {siteConfig.name}. All rights reserved.
+              {t('rights', { year: currentYear, name: siteConfig.name })}
             </span>
             <span className='text-xs text-white'>
-              Designed and developed by{' '}
+              {t('designedBy')}{' '}
               <a
                 href='https://uthrix.com/'
                 target='_blank'
@@ -221,14 +223,14 @@ const Footer = () => {
             </span>
           </div>
           <ul
-            aria-label='Ways to pay'
+            aria-label={t('waysToPay')}
             className='flex flex-wrap justify-center gap-2 text-xs font-bold'
           >
             <li className='rounded-md bg-brand-teal-deep px-2.5 py-1'>
-              Cash on delivery
+              {tCommon('cashOnDelivery')}
             </li>
             <li className='rounded-md bg-brand-teal-deep px-2.5 py-1'>
-              Bank transfer
+              {tCommon('bankTransfer')}
             </li>
           </ul>
         </div>

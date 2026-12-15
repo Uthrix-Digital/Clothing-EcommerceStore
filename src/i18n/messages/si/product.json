@@ -1,0 +1,18 @@
+{
+  "topPick": "ජනප්‍රිය",
+  "soldOut": "විකිණී අවසන්",
+  "rated": "5 න් {value} ක ශ්‍රේණිගත කිරීමක්",
+  "description": "විස්තරය",
+  "reviewsCount": "සමාලෝචන ({count})",
+  "noProducts": "භාණ්ඩ හමු නොවීය",
+  "imageFallback": "භාණ්ඩයේ රූපය",
+  "imageAlt": "{base}, රූපය {n}",
+  "viewLarger": "විශාල රූපය බලන්න",
+  "showImage": "රූපය {n} පෙන්වන්න",
+  "showImageColor": "රූපය {n} පෙන්වන්න ({color})",
+  "sizeLabel": "ප්‍රමාණය:",
+  "colorLabel": "වර්ණය:",
+  "sizeChart": "ප්‍රමාණ සටහන",
+  "chooseSize": "ප්‍රමාණයක් තෝරන්න",
+  "chooseColor": "වර්ණයක් තෝරන්න"
+}

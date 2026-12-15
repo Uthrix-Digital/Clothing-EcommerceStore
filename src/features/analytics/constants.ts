@@ -1,3 +1,5 @@
+import { splitLocalePath } from '@/i18n/locales';
+
 // The visitor's answer to the cookie banner, kept for a year.
 export const CONSENT_COOKIE = 'cookie_consent';
 export const CONSENT_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
@@ -9,8 +11,10 @@ export type Consent = 'granted' | 'denied';
 const UNTRACKED_PREFIXES = ['/admin', '/offline'];
 
 export function isTrackedPath(pathname: string) {
+  // /si/offline is the offline page too
+  const { path } = splitLocalePath(pathname);
   return !UNTRACKED_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+    (prefix) => path === prefix || path.startsWith(`${prefix}/`)
   );
 }
 

@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { Maximize2 } from 'lucide-react';
@@ -18,7 +19,7 @@ type Swatch = { name: string; hex: string };
 // `swatches[i]` marks photo i as a colour's photo on its thumbnail.
 const ProductImages = ({
   images,
-  name = 'Product image',
+  name,
   action,
   index,
   onIndexChange,
@@ -31,6 +32,8 @@ const ProductImages = ({
   onIndexChange?: (index: number) => void;
   swatches?: (Swatch | null | undefined)[];
 }) => {
+  const t = useTranslations('product');
+  name ??= t('imageFallback');
   const [own, setOwn] = useState(0);
   const current = Math.min(index ?? own, Math.max(images.length - 1, 0));
   const [slide, setSlide] = useState(current);
@@ -53,7 +56,7 @@ const ProductImages = ({
   const alt = (i: number) => {
     const swatch = swatches?.[i];
     const base = swatch ? `${name}, ${swatch.name}` : name;
-    return i === 0 ? base : `${base}, image ${i + 1}`;
+    return i === 0 ? base : t('imageAlt', { base, n: i + 1 });
   };
 
   return (
@@ -124,7 +127,7 @@ const ProductImages = ({
           />
           <Dialog>
             <DialogTrigger
-              aria-label='View larger image'
+              aria-label={t('viewLarger')}
               className='absolute right-5 top-5 flex size-9 items-center justify-center rounded-full border border-brand-line bg-white text-brand-navy transition-colors hover:border-brand-teal hover:text-brand-teal'
             >
               <Maximize2 className='size-4' strokeWidth={2} />
@@ -154,8 +157,8 @@ const ProductImages = ({
                   type='button'
                   aria-label={
                     swatch
-                      ? `Show image ${i + 1} (${swatch.name})`
-                      : `Show image ${i + 1}`
+                      ? t('showImageColor', { n: i + 1, color: swatch.name })
+                      : t('showImage', { n: i + 1 })
                   }
                   aria-current={current === i}
                   onClick={() => select(i)}

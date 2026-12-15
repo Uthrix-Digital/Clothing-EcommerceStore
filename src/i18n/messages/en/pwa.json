@@ -1,0 +1,13 @@
+{
+  "offline": "You're offline. We'll reconnect automatically.",
+  "tryAgain": "Try again",
+  "installRegion": "Install the app",
+  "getTheApp": "Get the app",
+  "shopFaster": "Shop faster, right from your home screen.",
+  "install": "Install",
+  "notNow": "Not now",
+  "iosTitle": "Add {name} to your home screen",
+  "iosDescription": "It opens full screen, like an app.",
+  "iosStep1": "Tap <strong>Share</strong> in Safari's toolbar.",
+  "iosStep2": "Choose <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>."
+}

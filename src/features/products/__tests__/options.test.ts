@@ -86,10 +86,12 @@ describe('resolveSelection', () => {
   it('asks for what is missing', () => {
     expect(resolveSelection(options, {})).toEqual({
       ok: false,
+      code: 'chooseSize',
       message: 'Choose a size',
     });
     expect(resolveSelection(options, { size: 'S' })).toEqual({
       ok: false,
+      code: 'chooseColor',
       message: 'Choose a colour',
     });
   });
@@ -97,10 +99,12 @@ describe('resolveSelection', () => {
   it('refuses options the product does not offer', () => {
     expect(resolveSelection(options, { size: 'XL', color: 'Pink' })).toEqual({
       ok: false,
+      code: 'sizeUnavailable',
       message: 'That size is not available',
     });
     expect(resolveSelection(options, { size: 'S', color: 'Red' })).toEqual({
       ok: false,
+      code: 'colorUnavailable',
       message: 'That colour is not available',
     });
   });

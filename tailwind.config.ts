@@ -10,10 +10,10 @@ export default {
   		fontFamily: {
   			// One rounded, friendly family for the whole storefront (Quicksand).
   			// heading/display/price stay as aliases so existing classes work.
-  			sans: ['var(--font-quicksand)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-  			heading: ['var(--font-quicksand)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-  			display: ['var(--font-quicksand)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-  			price: ['var(--font-quicksand)', 'ui-sans-serif', 'system-ui', 'sans-serif']
+  			sans: ['var(--font-quicksand)', 'var(--font-sinhala, ui-sans-serif)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+  			heading: ['var(--font-quicksand)', 'var(--font-sinhala, ui-sans-serif)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+  			display: ['var(--font-quicksand)', 'var(--font-sinhala, ui-sans-serif)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+  			price: ['var(--font-quicksand)', 'var(--font-sinhala, ui-sans-serif)', 'ui-sans-serif', 'system-ui', 'sans-serif']
   		},
   		colors: {
   			// KOKOKIDS storefront palette. Teal comes from the logo's accent;

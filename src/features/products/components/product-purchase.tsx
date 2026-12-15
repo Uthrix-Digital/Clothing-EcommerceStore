@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import {
   createContext,
   useCallback,
@@ -69,14 +70,15 @@ export function ProductSelection({
   const [size, setSizeState] = useState<string | null>(
     options.sizes.length === 1 ? options.sizes[0] : null
   );
+  const t = useTranslations('product');
   const [showMissing, setShowMissing] = useState(false);
   const pickerRef = useRef<HTMLDivElement | null>(null);
 
   const missing =
     options.sizes.length > 0 && !size
-      ? 'Choose a size'
+      ? t('chooseSize')
       : options.colors.length > 0 && !color
-        ? 'Choose a colour'
+        ? t('chooseColor')
         : null;
 
   const askForMissing = useCallback(() => {
@@ -176,6 +178,7 @@ export function ProductOptionPicker() {
     pickerRef,
   } = useSelection();
   const { colors, sizes, sizeChart } = options;
+  const t = useTranslations('product');
 
   if (colors.length === 0 && sizes.length === 0 && !sizeChart) return null;
 
@@ -192,7 +195,7 @@ export function ProductOptionPicker() {
         {sizes.length > 0 && (
           <div className='flex flex-wrap items-center gap-3'>
             <span id='size-label' className={optionLabelClass}>
-              Size:
+              {t('sizeLabel')}
             </span>
             <div
               role='radiogroup'
@@ -228,7 +231,7 @@ export function ProductOptionPicker() {
         {colors.length > 0 && (
           <div className='flex flex-wrap items-center gap-3'>
             <span id='color-label' className={optionLabelClass}>
-              Colour:
+              {t('colorLabel')}
               {color && (
                 <span className='ml-1.5 font-semibold text-brand-body'>
                   {color.name}
@@ -279,16 +282,16 @@ export function ProductOptionPicker() {
         <Dialog>
           <DialogTrigger className='flex w-fit items-center gap-1.5 text-sm font-semibold text-brand-teal underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
             <Ruler className='size-4' aria-hidden='true' />
-            Size chart
+            {t('sizeChart')}
           </DialogTrigger>
           <DialogContent className='max-w-3xl p-3'>
             <DialogTitle className='px-1 text-lg font-bold text-brand-navy'>
-              Size chart
+              {t('sizeChart')}
             </DialogTitle>
             <div className='relative max-h-[75vh] w-full overflow-auto'>
               <Image
                 src={sizeChart}
-                alt='Size chart'
+                alt={t('sizeChart')}
                 width={1200}
                 height={900}
                 sizes='768px'

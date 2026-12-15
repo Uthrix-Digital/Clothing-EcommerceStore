@@ -1,0 +1,33 @@
+{
+  "phone": {
+    "unavailable": "Phone verification is not available yet",
+    "addFirst": "Add a phone number first",
+    "alreadyVerified": "Your phone number is already verified",
+    "mobileOnly": "We can only text a mobile number. Use a mobile number to verify.",
+    "sent": "We texted you a code",
+    "verified": "Phone number verified",
+    "tryAgain": "Please try that code again",
+    "send": {
+      "cooldown": "Please wait {seconds}s before asking for a new code",
+      "user_limit": "Too many codes requested. Please try again in an hour.",
+      "number_limit": "Too many codes sent to this number. Please try again tomorrow."
+    },
+    "code": {
+      "missing": "No code is pending. Ask for a new code.",
+      "expired": "That code has expired. Ask for a new code.",
+      "number_changed": "Your phone number changed. Ask for a new code.",
+      "too_many_attempts": "Too many wrong codes. Ask for a new code.",
+      "wrong": "That code is not right. {count, plural, one {# try} other {# tries}} left."
+    }
+  },
+  "messages": {
+    "addressSaved": "Shipping address saved",
+    "deliverySaved": "Delivery details saved",
+    "methodUnavailable": "This payment method is not available right now",
+    "paymentSaved": "Payment method saved",
+    "profileUpdated": "Profile updated",
+    "profileUpdatedVerify": "Profile updated. Verify your new phone number.",
+    "confirmEmail": "Type your email address exactly to confirm",
+    "openOrders": "You have {count, plural, one {# order still in progress. You can delete your account once it is delivered.} other {# orders still in progress. You can delete your account once they are delivered.}}"
+  }
+}

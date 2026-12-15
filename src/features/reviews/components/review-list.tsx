@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { Review } from '@/features/reviews/types';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { useState } from 'react';
 import ReviewForm from '@/features/reviews/components/review-form';
 import { getReviews } from '@/features/reviews/actions';

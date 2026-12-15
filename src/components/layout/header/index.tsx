@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
+import { Link } from '@/i18n/navigation';
 import { siteConfig } from '@/config/site';
 import Toolbar from '@/components/layout/header/toolbar';
 import Menu from '@/components/layout/header/menu';
@@ -8,7 +9,9 @@ import NavLinks from '@/components/layout/header/nav-links';
 import { navLinkClass } from '@/components/layout/header/styles';
 import CategoryDrawer from '@/components/layout/header/category-drawer';
 
-const Header = () => {
+const Header = async () => {
+  const t = await getTranslations('common');
+
   return (
     <>
       <Toolbar />
@@ -19,11 +22,11 @@ const Header = () => {
           <Link
             href='/'
             className='shrink-0'
-            aria-label={`${siteConfig.name} home`}
+            aria-label={t('homeLabel', { name: siteConfig.name })}
           >
             <Image
               src='/images/brand/logo.svg'
-              alt={`${siteConfig.name} logo`}
+              alt={t('logoAlt', { name: siteConfig.name })}
               width={792}
               height={201}
               loading='eager'
@@ -40,7 +43,7 @@ const Header = () => {
                       <button
                         className={`${navLinkClass} flex items-center gap-1`}
                       >
-                        Categories
+                        {t('categories')}
                       </button>
                     }
                   />

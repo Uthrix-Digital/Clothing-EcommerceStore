@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { Minus, Plus } from 'lucide-react';
 import { siteConfig } from '@/config/site';
 import { FREE_SHIPPING_THRESHOLD } from '@/features/bag/pricing';

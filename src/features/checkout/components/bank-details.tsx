@@ -1,11 +1,13 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import type { BankAccountDetails } from '@/features/bank-accounts/types';
 import { formatCurrency } from '@/lib/utils';
 
 const CopyButton = ({ value, label }: { value: string; label: string }) => {
+  const t = useTranslations('checkout');
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -25,7 +27,7 @@ const CopyButton = ({ value, label }: { value: string; label: string }) => {
           .then(() => setCopied(true))
           .catch(() => {})
       }
-      aria-label={copied ? `${label} copied` : `Copy ${label}`}
+      aria-label={copied ? t('copied', { label }) : t('copy', { label })}
       className='inline-flex size-8 shrink-0 items-center justify-center rounded-md text-brand-teal hover:bg-brand-teal/10'
     >
       {copied ? <Check className='size-4' /> : <Copy className='size-4' />}
@@ -61,17 +63,22 @@ const BankDetails = ({
   accounts: BankAccountDetails[];
   amount?: string;
 }) => {
+  const t = useTranslations('checkout.bank');
   return (
     <div className='flex flex-col gap-3'>
       {amount && (
         <dl className='rounded-[10px] bg-brand-teal/5 px-4 py-1 text-sm'>
           {/* Copy the plain number: banking apps don't accept "Rs" or commas */}
-          <Row label='Amount' value={formatCurrency(amount)} copy={amount} />
+          <Row
+            label={t('amount')}
+            value={formatCurrency(amount)}
+            copy={amount}
+          />
         </dl>
       )}
       {accounts.length > 1 && (
         <p className='text-sm text-brand-ink2'>
-          Pay into any one of these accounts.
+          {t('anyAccount')}
         </p>
       )}
       {accounts.map((account) => (
@@ -79,11 +86,11 @@ const BankDetails = ({
           key={account.id}
           className='flex flex-col divide-y divide-brand-line rounded-[10px] bg-brand-teal/5 px-4 py-1 text-sm'
         >
-          <Row label='Bank' value={account.bankName} />
-          {account.branch && <Row label='Branch' value={account.branch} />}
-          <Row label='Account name' value={account.accountName} />
+          <Row label={t('bank')} value={account.bankName} />
+          {account.branch && <Row label={t('branch')} value={account.branch} />}
+          <Row label={t('accountName')} value={account.accountName} />
           <Row
-            label='Account number'
+            label={t('accountNumber')}
             value={account.accountNumber}
             copy={account.accountNumber.replace(/[\s-]/g, '')}
           />

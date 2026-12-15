@@ -1,0 +1,16 @@
+{
+  "region": "Cookie choice",
+  "intro": "We use essential cookies to keep your bag and sign-in working.",
+  "withOk": "With your OK, we also use {uses}.",
+  "and": ", and ",
+  "ga": "Google Analytics to see how the shop is used",
+  "pixel": "Facebook's pixel to see which of our ads bring you here",
+  "policy": "Read our cookie policy",
+  "decline": "Decline",
+  "accept": "Accept",
+  "current": "Your current choice: <strong>{choice}</strong>.",
+  "granted": "optional cookies allowed",
+  "denied": "optional cookies declined",
+  "notChosen": "not chosen yet",
+  "change": "Change cookie choice"
+}

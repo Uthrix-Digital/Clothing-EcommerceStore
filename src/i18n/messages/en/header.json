@@ -1,0 +1,5 @@
+{
+  "freeShipping": "Free shipping on orders over <strong>{amount}</strong>",
+  "language": "Language",
+  "switchTo": "Switch to {language}"
+}

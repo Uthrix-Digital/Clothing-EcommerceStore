@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { Heart, X } from 'lucide-react';
 import { Product } from '@/features/products/types';
 import { Bag } from '@/features/bag/types';

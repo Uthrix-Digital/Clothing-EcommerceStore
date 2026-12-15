@@ -1,0 +1,18 @@
+{
+  "topPick": "Top pick",
+  "soldOut": "Sold out",
+  "rated": "Rated {value} out of 5",
+  "description": "Description",
+  "reviewsCount": "Reviews ({count})",
+  "noProducts": "No products found",
+  "imageFallback": "Product image",
+  "imageAlt": "{base}, image {n}",
+  "viewLarger": "View larger image",
+  "showImage": "Show image {n}",
+  "showImageColor": "Show image {n} ({color})",
+  "sizeLabel": "Size:",
+  "colorLabel": "Colour:",
+  "sizeChart": "Size chart",
+  "chooseSize": "Choose a size",
+  "chooseColor": "Choose a colour"
+}

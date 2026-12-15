@@ -25,5 +25,12 @@ export const PAYMENT_METHOD_LABELS: Record<string, string> = {
 export const paymentMethodLabel = (method: string) =>
   PAYMENT_METHOD_LABELS[method] ?? method;
 
+// The methods offered today, by name: their labels are translated
+// (checkout.methods.<method>); older ones show as stored
+export type OfferedPaymentMethod = 'CashOnDelivery' | 'BankTransfer';
+export const isOfferedPaymentMethod = (
+  method: string
+): method is OfferedPaymentMethod => method in PAYMENT_METHOD_LABELS;
+
 export const isBankTransfer = (method: string | null | undefined) =>
   method === BANK_TRANSFER;

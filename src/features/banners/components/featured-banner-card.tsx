@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import PillButton from '@/features/home/components/pill-button';
 import { FeaturedBannerView } from '@/features/banners/types';

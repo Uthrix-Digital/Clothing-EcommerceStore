@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { getImageProps } from 'next/image';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import Autoplay from 'embla-carousel-autoplay';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {

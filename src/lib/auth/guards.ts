@@ -5,6 +5,7 @@ import { cookies, headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db/prisma';
+import { localizedRedirect } from '@/i18n/server';
 
 // Data access layer for authorization. The proxy only does a quick
 // cookie-present check; these guards are the real security boundary. Every
@@ -30,7 +31,7 @@ export async function requireUser() {
   const session = await getSession();
   const userId = session?.user?.id;
 
-  if (!session || !userId) redirect('/sign-in');
+  if (!session || !userId) return localizedRedirect('/sign-in');
 
   return { session, userId };
 }
@@ -40,7 +41,7 @@ export async function requireUser() {
 export async function requireAdmin() {
   const { session, userId } = await requireUser();
 
-  if (session.user.role !== 'admin') redirect('/unauthorized');
+  if (session.user.role !== 'admin') return localizedRedirect('/unauthorized');
 
   return { session, userId };
 }
@@ -60,7 +61,7 @@ export async function requireOrderOwner(orderId: string) {
 
   if (order.userId !== userId) {
     if (session.user.role === 'admin') redirect(`/admin/orders/${orderId}`);
-    redirect('/unauthorized');
+    return localizedRedirect('/unauthorized');
   }
 
   return { session, userId };

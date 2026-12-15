@@ -1,9 +1,12 @@
 'use client';
 
 import { RotateCw } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 
 const RetryButton = () => {
+  const t = useTranslations('pwa');
+
   return (
     <Button
       size='lg'
@@ -11,7 +14,7 @@ const RetryButton = () => {
       onClick={() => window.location.reload()}
     >
       <RotateCw />
-      Try again
+      {t('tryAgain')}
     </Button>
   );
 };

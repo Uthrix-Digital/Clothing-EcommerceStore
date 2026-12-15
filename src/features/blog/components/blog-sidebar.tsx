@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { CheckIcon, Search as SearchIcon } from 'lucide-react';
 import SidebarCard from '@/features/products/components/shop/sidebar-card';
 import PillButton from '@/features/home/components/pill-button';
