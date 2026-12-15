@@ -9,6 +9,7 @@ import faq from './faq.json';
 import footer from './footer.json';
 import header from './header.json';
 import home from './home.json';
+import legal from './legal.json';
 import meta from './meta.json';
 import orders from './orders.json';
 import product from './product.json';
@@ -32,6 +33,7 @@ const messages = {
   footer,
   header,
   home,
+  legal,
   meta,
   orders,
   product,
