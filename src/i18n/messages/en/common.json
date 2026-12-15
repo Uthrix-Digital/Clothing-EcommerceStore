@@ -62,5 +62,18 @@
   "carousel": {
     "previous": "Previous slide",
     "next": "Next slide"
+  },
+  "unauthorized": {
+    "title": "Unauthorized access",
+    "text": "You do not have permission to access this page.",
+    "home": "Return home"
+  },
+  "notFound": {
+    "oops": "Oops!",
+    "title": "<em>Oops!</em> That page can't be found",
+    "text": "It looks like nothing was found at this address. Head back home or browse our toys instead.",
+    "home": "Back to home",
+    "shop": "Shop toys",
+    "metaTitle": "Page not found"
   }
 }

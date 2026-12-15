@@ -9,5 +9,9 @@
   "iosTitle": "Add {name} to your home screen",
   "iosDescription": "It opens full screen, like an app.",
   "iosStep1": "Tap <strong>Share</strong> in Safari's toolbar.",
-  "iosStep2": "Choose <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>."
+  "iosStep2": "Choose <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.",
+  "offlinePage": {
+    "title": "You're offline",
+    "text": "We can't reach the store right now. Check your connection and try again. Your bag is saved."
+  }
 }

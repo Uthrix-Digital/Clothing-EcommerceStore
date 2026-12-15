@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import { HomeIcon, SearchIcon } from 'lucide-react';
@@ -12,6 +13,7 @@ const BLOCKS = [
 ];
 
 const NotFoundPage = () => {
+  const t = useTranslations('common');
   return (
     <main className='relative isolate flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-brand-teal-soft px-5 py-12 pt-safe text-center'>
       <div
@@ -26,12 +28,12 @@ const NotFoundPage = () => {
       <Sparkle className='right-[20%] top-[30%] size-4 text-brand-teal-bright' />
       <Ring className='bottom-[24%] left-[24%] size-5 text-brand-rose/70' />
 
-      <Link href='/' aria-label={`${siteConfig.name} home`}>
+      <Link href='/' aria-label={t('homeLabel', { name: siteConfig.name })}>
         <Image
           src='/images/brand/logo.svg'
           width={792}
           height={201}
-          alt={`${siteConfig.name} logo`}
+          alt={t('logoAlt', { name: siteConfig.name })}
           preload
           className='h-10 w-auto md:h-12'
         />
@@ -52,21 +54,21 @@ const NotFoundPage = () => {
       </div>
 
       <h1 className='mt-10 text-[28px] font-bold leading-tight text-brand-navy md:mt-14 md:text-[40px]'>
-        <span className='text-brand-teal'>Oops!</span> That page can&apos;t be
-        found
+        {t.rich('notFound.title', {
+          em: (chunks) => <span className='text-brand-teal'>{chunks}</span>,
+        })}
       </h1>
       <p className='mt-3 max-w-md text-[15px] leading-relaxed text-brand-body'>
-        It looks like nothing was found at this address. Head back home or
-        browse our toys instead.
+        {t('notFound.text')}
       </p>
       <div className='mt-8 flex flex-wrap justify-center gap-3'>
         <Link href='/' className='btn-pill h-12 px-7'>
           <HomeIcon className='size-4' aria-hidden='true' />
-          Back to home
+          {t('notFound.home')}
         </Link>
         <Link href='/search' className='btn-pill-light h-12 px-7'>
           <SearchIcon className='size-4' aria-hidden='true' />
-          Shop toys
+          {t('notFound.shop')}
         </Link>
       </div>
     </main>

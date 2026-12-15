@@ -1,3 +1,5 @@
+import type { Locale } from '@/i18n/locales';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { WifiOff } from 'lucide-react';
@@ -8,17 +10,26 @@ import RetryButton from '@/components/pwa/retry-button';
 // precached at install, so it must stay static: no DB, session or cookies.
 export const dynamic = 'force-static';
 
-export const metadata: Metadata = {
-  title: "You're offline",
-  robots: { index: false, follow: false },
-};
+type Props = { params: Promise<{ locale: Locale }> };
 
-const OfflinePage = () => {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'pwa.offlinePage' });
+  return { title: t('title'), robots: { index: false, follow: false } };
+}
+
+const OfflinePage = async ({ params }: Props) => {
+  const { locale } = await params;
+  // Static: the locale comes from the URL, never from a header or cookie
+  setRequestLocale(locale);
+  const t = await getTranslations('pwa.offlinePage');
+  const tc = await getTranslations('common');
+
   return (
     <main className='flex min-h-dvh flex-col items-center justify-center gap-8 px-6 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] text-center'>
       <Image
         src='/images/brand/logo.svg'
-        alt={`${siteConfig.name} logo`}
+        alt={tc('logoAlt', { name: siteConfig.name })}
         width={792}
         height={201}
         preload
@@ -30,11 +41,10 @@ const OfflinePage = () => {
       </div>
       <div className='flex max-w-sm flex-col gap-3'>
         <h1 className='font-heading text-3xl font-bold text-brand-ink'>
-          You&apos;re offline
+          {t('title')}
         </h1>
         <p className='leading-relaxed text-brand-body'>
-          We can&apos;t reach the store right now. Check your connection and try
-          again. Your bag is saved.
+          {t('text')}
         </p>
       </div>
       <RetryButton />

@@ -1,21 +1,26 @@
+import { getTranslations } from 'next-intl/server';
 import BagTable from '@/features/bag/components/bag-table';
 import { getMyBag } from '@/features/bag/queries';
 import PageBanner from '@/components/shared/page-banner';
 import { noIndex } from '@/lib/metadata';
 
-export const metadata = {
-  title: 'Shopping Bag',
-  robots: noIndex,
-};
+export async function generateMetadata() {
+  const t = await getTranslations('bag');
+  return { title: t('metaTitle'), robots: noIndex };
+}
 
 const BagPage = async () => {
   const bag = await getMyBag();
+  const t = await getTranslations();
 
   return (
     <>
       <PageBanner
-        title='Your bag'
-        crumbs={[{ label: 'Home', href: '/' }, { label: 'Your shopping bag' }]}
+        title={t('bag.title')}
+        crumbs={[
+          { label: t('common.home'), href: '/' },
+          { label: t('bag.crumb') },
+        ]}
       />
       <div className='wrapper flex flex-col gap-8 !pb-20 !pt-8 max-md:!pb-28 md:!pt-14'>
         <BagTable bag={bag} />

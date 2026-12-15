@@ -50,5 +50,8 @@
     "updated": "{label} updated in bag",
     "removedOne": "{name} was removed from bag",
     "removed": "{name} removed from bag"
-  }
+  },
+  "metaTitle": "Shopping bag",
+  "title": "Your bag",
+  "crumb": "Your shopping bag"
 }
