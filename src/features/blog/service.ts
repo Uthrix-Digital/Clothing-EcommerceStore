@@ -2,6 +2,14 @@ import 'server-only';
 
 import { prisma } from '@/lib/db/prisma';
 import { files, keyFromFileUrl } from '@/lib/storage';
+import { sanitizeRichText } from '@/lib/rich-text';
+import { blogContentHtml } from '@/features/blog/content';
+
+// Post content as it is stored and rendered: HTML limited to what the editor
+// makes. Plain text (older posts, or a draft sent without tags) becomes
+// paragraphs first.
+export const sanitizeBlogContent = (content: string) =>
+  sanitizeRichText(blogContentHtml(content));
 
 // Deletes stored blog cover images that no post uses any more. Cleanup
 // never fails the caller: a leftover file only costs storage. Images outside
@@ -43,7 +51,12 @@ export async function createBlogDraft(draft: {
   publishedAt: Date;
 }) {
   return prisma.blogPost.create({
-    data: { ...draft, image: '', isPublished: false },
+    data: {
+      ...draft,
+      content: sanitizeBlogContent(draft.content),
+      image: '',
+      isPublished: false,
+    },
     select: { id: true, slug: true },
   });
 }

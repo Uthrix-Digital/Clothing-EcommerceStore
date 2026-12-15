@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { parseTags } from '@/features/blog/content';
+import { contentText, parseTags } from '@/features/blog/content';
 
 // Lower-case letters, digits and single dashes: the post's address, /blog/slug
 export const BLOG_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -24,11 +24,16 @@ export const insertBlogPostSchema = z.object({
     .trim()
     .min(10, 'Summary must be at least 10 characters')
     .max(400, 'Keep the summary under 400 characters'),
+  // Rich text (HTML); plain text is still accepted and becomes paragraphs.
+  // Sanitized on save (service.ts) and again on render.
   content: z
     .string()
     .trim()
-    .min(20, 'Write at least a short paragraph')
-    .max(50_000),
+    .max(200_000, 'The post is too long')
+    .refine(
+      (content) => contentText(content).length >= 20,
+      'Write at least a short paragraph'
+    ),
   image: z.string().min(1, 'Add a cover image'),
   category: z
     .string()

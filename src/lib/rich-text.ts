@@ -1,4 +1,5 @@
 import sanitizeHtml from 'sanitize-html';
+import { siteConfig } from '@/config/site';
 
 // Server code only (sanitize-html is large): import from actions, queries
 // and server components, never from a 'use client' file.
@@ -44,6 +45,24 @@ function withValidDir(attribs: sanitizeHtml.Attributes) {
   return dir && DIRECTIONS.includes(dir) ? { ...rest, dir } : rest;
 }
 
+// Hosts of this store (with and without www): links to them are internal
+const siteHost = new URL(siteConfig.url).hostname.replace(/^www\./, '');
+const OWN_HOSTS = new Set([siteHost, `www.${siteHost}`]);
+
+// https://kokokids.lk/search?q=x → /search?q=x, so a link to the store
+// itself stays in the tab and passes rank like any other internal link
+function toInternalPath(href: string) {
+  try {
+    const url = new URL(href);
+    if (!/^https?:$/.test(url.protocol) || !OWN_HOSTS.has(url.hostname)) {
+      return href;
+    }
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return href;
+  }
+}
+
 const OPTIONS: sanitizeHtml.IOptions = {
   allowedTags: TAGS,
   allowedAttributes: Object.fromEntries(
@@ -53,9 +72,13 @@ const OPTIONS: sanitizeHtml.IOptions = {
   allowedSchemesAppliedToAttributes: ['href'],
   allowProtocolRelative: false,
   transformTags: {
-    // Web links open in a new tab and never pass rank or the opener
+    // Links to other sites open in a new tab and never pass rank or the
+    // opener; links to this store become paths
     a: (tagName, attribs) => {
-      const { href, dir } = withValidDir(attribs) as sanitizeHtml.Attributes;
+      const { href: rawHref, dir } = withValidDir(
+        attribs
+      ) as sanitizeHtml.Attributes;
+      const href = rawHref ? toInternalPath(rawHref) : rawHref;
       return {
         tagName,
         attribs: {

@@ -45,6 +45,16 @@ describe('sanitizeRichText', () => {
     );
   });
 
+  it('turns links to this store into internal paths', () => {
+    // siteConfig.url is http://localhost:3000 in tests
+    expect(
+      sanitizeRichText('<a href="http://localhost:3000/search?q=car#top">x</a>')
+    ).toBe('<a href="/search?q=car#top">x</a>');
+    expect(sanitizeRichText('<a href="https://www.localhost/blog">x</a>')).toBe(
+      '<a href="/blog">x</a>'
+    );
+  });
+
   it('drops empty paragraphs at the start and end only', () => {
     expect(
       sanitizeRichText(
