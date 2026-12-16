@@ -3,7 +3,8 @@ import { Metadata } from 'next';
 import { CircleCheck, PackageSearch } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/guards';
-import { getRecentOrderId } from '@/features/orders/recent-order';
+import { getRecentOrderIdForUser } from '@/features/orders/recent-order';
+import { localizedPath, localizedRedirect } from '@/i18n/server';
 import { getOrderById } from '@/features/orders/queries';
 import { formatOrderRef } from '@/features/orders/reference';
 import CheckoutShell from '@/features/checkout/components/checkout-shell';
@@ -25,19 +26,23 @@ const primaryButton =
 const secondaryButton =
   'flex h-12 items-center justify-center rounded-full border border-brand-line px-8 font-bold text-brand-teal transition-colors hover:border-brand-teal md:h-11';
 
-// The signed-in customer's order named by the recent-order cookie, or null
-// (no cookie, expired, not their order, or signed out).
+// The signed-in customer's just-placed order (see getRecentOrderIdForUser).
+// A signed-out visitor signs in and comes back here.
 async function getRecentOrder() {
-  const orderId = await getRecentOrderId();
-  if (!orderId) return null;
   const session = await getSession();
-  if (!session) return null;
-  const order = await getOrderById(orderId);
-  return order && order.userId === session.user.id ? order : null;
+  if (!session) {
+    const back = await localizedPath('/thank-you');
+    return localizedRedirect(
+      `/sign-in?callbackUrl=${encodeURIComponent(back)}`
+    );
+  }
+  const orderId = await getRecentOrderIdForUser(session.user.id);
+  return orderId ? getOrderById(orderId) : null;
 }
 
 // Where checkout lands after Place order, at one fixed URL (/thank-you) for
-// ad conversion tracking. The order comes from a cookie set by createOrder:
+// ad conversion tracking. The order comes from a cookie set by createOrder
+// (or, without it, the customer's newest order from the last hour):
 // thanks the customer, gives the order number and links to its details.
 // Refreshing works for an hour; a newer order replaces the cookie.
 const ThankYouPage = async () => {

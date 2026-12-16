@@ -79,7 +79,7 @@
     "viewOrder": "View order details",
     "continueShopping": "Continue shopping",
     "noRecentHeading": "No recent order to show",
-    "noRecentText": "We couldn't find an order you placed in the last hour on this device. You can see all your orders in My orders.",
+    "noRecentText": "We couldn't find an order you placed in the last hour. You can see all your orders in My orders.",
     "myOrders": "My orders"
   }
 }
