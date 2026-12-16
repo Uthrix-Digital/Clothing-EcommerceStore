@@ -7,8 +7,7 @@ import { OrderShippingAddress } from '@/features/checkout/types';
 import { requireOrderOwner } from '@/lib/auth/guards';
 import CheckoutShell from '@/features/checkout/components/checkout-shell';
 import { formatOrderRef } from '@/features/orders/reference';
-import TrackEvent from '@/features/analytics/components/track-event';
-import { PURCHASE_WINDOW_MS } from '@/features/analytics/constants';
+import PurchaseEvent from '@/features/orders/components/purchase-event';
 import { isBankTransfer } from '@/features/checkout/payment-methods';
 import { getActiveBankAccounts } from '@/features/bank-accounts/queries';
 
@@ -42,32 +41,9 @@ const OrderDetailsPage = async (props: {
       ? await getActiveBankAccounts()
       : [];
 
-  // The order page is where checkout lands, so a just-placed order counts as
-  // a purchase here, once per order (TrackEvent `once`). Cash on delivery:
-  // this is the order, not the payment.
-  const justPlaced =
-    Date.now() - new Date(order.createdAt).getTime() < PURCHASE_WINDOW_MS;
-
   return (
     <>
-      {justPlaced && (
-        <TrackEvent
-          once={order.id}
-          event={{
-            name: 'purchase',
-            transactionId: order.id,
-            value: Number(order.totalPrice),
-            shipping: Number(order.shippingPrice),
-            tax: Number(order.taxPrice),
-            items: order.orderitems.map((x) => ({
-              id: x.productId,
-              name: x.name,
-              price: Number(x.price),
-              quantity: x.qty,
-            })),
-          }}
-        />
-      )}
+      <PurchaseEvent order={order} />
       <CheckoutShell
         title={t('orders.details.title')}
         crumbs={[
