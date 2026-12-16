@@ -195,7 +195,7 @@ export async function createOrder(formData: FormData = new FormData()) {
     return {
       success: true,
       message: t('messages.created'),
-      redirectTo: `/order/${insertedOrderId}`,
+      redirectTo: `/order/${insertedOrderId}/thank-you`,
     };
   } catch (error) {
     if (isRedirectError(error)) throw error;

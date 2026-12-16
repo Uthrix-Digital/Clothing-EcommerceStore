@@ -64,5 +64,19 @@
     "orderRef": "Order {ref}",
     "title": "Order details",
     "myOrders": "My orders"
+  },
+  "thankYou": {
+    "metaTitle": "Thank you for your order",
+    "title": "Thank you!",
+    "crumb": "Order placed",
+    "heading": "Your order has been placed",
+    "intro": "Thanks for shopping with us. We've received your order and will get it ready for you.",
+    "orderNumber": "Order number",
+    "total": "Total",
+    "payment": "Payment",
+    "nextCashOnDelivery": "Please keep {total} ready to pay in cash when your order arrives. We'll contact you before delivery.",
+    "nextBankTransfer": "Please transfer {total} to complete your order. Your order details page shows our bank details and where to upload the payment slip.",
+    "viewOrder": "View order details",
+    "continueShopping": "Continue shopping"
   }
 }
