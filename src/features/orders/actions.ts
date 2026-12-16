@@ -17,6 +17,7 @@ import type {
   OrderDetailsInput,
 } from '@/features/orders/types';
 import { prisma } from '@/lib/db/prisma';
+import { setRecentOrder } from '@/features/orders/recent-order';
 import { BagItem } from '@/features/bag/types';
 import { productOptions } from '@/features/products/options';
 import { z } from 'zod';
@@ -192,10 +193,13 @@ export async function createOrder(formData: FormData = new FormData()) {
 
     if (!insertedOrderId) throw new Error('Order not created');
 
+    // The thank-you page reads the order from this cookie (fixed URL)
+    await setRecentOrder(insertedOrderId);
+
     return {
       success: true,
       message: t('messages.created'),
-      redirectTo: `/order/${insertedOrderId}/thank-you`,
+      redirectTo: '/thank-you',
     };
   } catch (error) {
     if (isRedirectError(error)) throw error;

@@ -77,6 +77,9 @@
     "nextCashOnDelivery": "Please keep {total} ready to pay in cash when your order arrives. We'll contact you before delivery.",
     "nextBankTransfer": "Please transfer {total} to complete your order. Your order details page shows our bank details and where to upload the payment slip.",
     "viewOrder": "View order details",
-    "continueShopping": "Continue shopping"
+    "continueShopping": "Continue shopping",
+    "noRecentHeading": "No recent order to show",
+    "noRecentText": "We couldn't find an order you placed in the last hour on this device. You can see all your orders in My orders.",
+    "myOrders": "My orders"
   }
 }
