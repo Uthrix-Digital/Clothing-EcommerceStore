@@ -29,11 +29,12 @@ import { getSession } from '@/lib/auth/guards';
 import { getAvailablePaymentMethods } from '@/features/checkout/queries';
 import { siteConfig } from '@/config/site';
 import { currencyConfig } from '@/config/currency';
-import { toMetaDescription } from '@/lib/metadata';
 import { localeOpenGraph, pageAlternates } from '@/i18n/metadata';
 import TrackEvent from '@/features/analytics/components/track-event';
 import JsonLd from '@/components/shared/json-ld';
-import { socialIcons, type SocialName } from '@/components/shared/social-icons';
+import ProductShare from '@/features/products/components/product-share';
+import { absoluteUrl, toMetaDescription } from '@/lib/metadata';
+import { SHARE_IMAGE_SIZE, shareImageUrl } from '@/lib/storage';
 import { productJsonLd } from '@/lib/structured-data';
 import { convertToPlainObject, formatCurrency, formatId } from '@/lib/utils';
 
@@ -45,7 +46,7 @@ export async function generateMetadata(props: {
   const t = await getTranslations('product');
   if (!product) return { title: t('notFound') };
 
-  const url = `/product/${product.slug}`;
+  const path = `/product/${product.slug}`;
   // Short product texts make thin search snippets: add what the store
   // offers so the description reaches a useful length (cut at 160).
   const description = toMetaDescription(
@@ -57,17 +58,27 @@ export async function generateMetadata(props: {
   return {
     title: product.name,
     description,
-    alternates: await pageAlternates(url),
+    alternates: await pageAlternates(path),
     openGraph: {
       ...(await localeOpenGraph()),
-      url,
+      // The page's own language, so a shared /si link stays Sinhala
+      url: localePath(await getLocale(), path),
       title: product.name,
       description,
-      // Relative /api/files/... paths resolve against metadataBase
-      images: product.images.slice(0, 4).map((src) => ({
-        url: src,
-        alt: product.name,
-      })),
+      // Relative paths resolve against metadataBase. The first photo goes
+      // out as a light 1200×630 JPEG (WhatsApp skips large images); the
+      // rest as stored, for networks that offer a choice.
+      images: product.images.slice(0, 4).map((src, i) => {
+        const share = i === 0 ? shareImageUrl(src) : src;
+        return share === src
+          ? { url: src, alt: product.name }
+          : {
+              url: share,
+              ...SHARE_IMAGE_SIZE,
+              type: 'image/jpeg',
+              alt: product.name,
+            };
+      }),
     },
   };
 }
@@ -129,24 +140,7 @@ const ProductDetailsPage = async (props: {
     qty: 1,
     image: product.images![0],
   };
-  const pageUrl = encodeURIComponent(
-    `${siteConfig.url}${localePath(locale, `/product/${product.slug}`)}`
-  );
-  const shareLinks: { name: SocialName; href: string }[] = [
-    {
-      name: 'Twitter',
-      href: `https://twitter.com/intent/tweet?url=${pageUrl}&text=${encodeURIComponent(product.name)}`,
-    },
-    {
-      name: 'Facebook',
-      href: `https://www.facebook.com/sharer/sharer.php?u=${pageUrl}`,
-    },
-    {
-      name: 'Pinterest',
-      href: `https://pinterest.com/pin/create/button/?url=${pageUrl}&description=${encodeURIComponent(product.name)}`,
-    },
-  ];
-
+  const pageUrl = absoluteUrl(localePath(locale, `/product/${product.slug}`));
   return (
     <>
       {/* Product tags the Meta Pixel reads from the page (catalog matching
@@ -230,26 +224,19 @@ const ProductDetailsPage = async (props: {
 
               <ProductOptionPicker />
 
-              <div className='flex items-center gap-3'>
-                <span className='text-sm font-bold text-brand-navy'>
-                  {t('product.shareThis')}
-                </span>
-                {shareLinks.map((s) => {
-                  const Icon = socialIcons[s.name];
-                  return (
-                    <a
-                      key={s.name}
-                      href={s.href}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      aria-label={t('product.shareOn', { network: s.name })}
-                      className='flex-center size-9 rounded-full border border-brand-line text-brand-navy transition-colors hover:border-brand-teal hover:bg-brand-teal hover:text-white'
-                    >
-                      <Icon className='size-4' aria-hidden='true' />
-                    </a>
-                  );
+              <ProductShare
+                productId={product.id}
+                url={pageUrl}
+                title={product.name}
+                text={t('product.shareText', {
+                  product: product.name,
+                  price: formatCurrency(product.price),
+                  name: siteConfig.name,
                 })}
-              </div>
+                image={
+                  product.images[0] ? absoluteUrl(product.images[0]) : undefined
+                }
+              />
 
               <div className='flex flex-col gap-2'>
                 {inStock ? (
