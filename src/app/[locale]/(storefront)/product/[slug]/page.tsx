@@ -199,6 +199,7 @@ const ProductDetailsPage = async (props: {
             {/* Gallery */}
             <ProductGallery
               images={product.images}
+              videos={product.videos}
               name={product.name}
               action={
                 <WatchlistButton
