@@ -65,7 +65,7 @@
     "accountNumber": "ගිණුම් අංකය"
   },
   "edit": "වෙනස් කරන්න",
-  "payByTransferAfter": "ඇණවුම කළ පසු Bank Transfer ෙන් ගෙවන්න.",
+  "payByTransferAfter": "ඇණවුම කළ පසු Bank Transfer ක්‍රමය හරහා ගෙවන්න.",
   "payCashOnDelivery": "ඇණවුම ලැබුණු විට මුදලින් ගෙවන්න.",
   "meta": {
     "shipping": "බෙදාහැරීමේ ලිපිනය",
