@@ -78,6 +78,11 @@ describe('dates', () => {
   it('formats without shifting the day', () => {
     expect(formatPostDate('2024-03-24')).toBe('March 24, 2024');
   });
+
+  it('formats Sinhala posts in Sinhala', () => {
+    expect(formatPostDate('2024-03-24', 'si')).toContain('2024');
+    expect(formatPostDate('2024-03-24', 'si')).not.toContain('March');
+  });
 });
 
 describe('insertBlogPostSchema', () => {
@@ -115,6 +120,27 @@ describe('insertBlogPostSchema', () => {
     ).toBe(false);
   });
 
+  it('saves empty Sinhala fields as null', () => {
+    const parsed = insertBlogPostSchema.parse({
+      ...valid,
+      titleSi: '  ',
+      excerptSi: '',
+    });
+    expect(parsed.titleSi).toBeNull();
+    expect(parsed.excerptSi).toBeNull();
+    expect(parsed.contentSi).toBeNull();
+  });
+
+  it('keeps a Sinhala version', () => {
+    const parsed = insertBlogPostSchema.parse({
+      ...valid,
+      titleSi: 'මෙම සමයේ සෙල්ලම් බඩු',
+      contentSi: '<p>ලී සෙල්ලම් බඩු ඉදිරියෙන්.</p>',
+    });
+    expect(parsed.titleSi).toBe('මෙම සමයේ සෙල්ලම් බඩු');
+    expect(parsed.contentSi).toBe('<p>ලී සෙල්ලම් බඩු ඉදිරියෙන්.</p>');
+  });
+
   it('rejects more than 10 tags', () => {
     const tags = Array.from({ length: 11 }, (_, i) => `tag ${i}`).join(',');
     expect(insertBlogPostSchema.safeParse({ ...valid, tags }).success).toBe(
@@ -132,6 +158,16 @@ describe('blogDraftSchema', () => {
     category: 'Events and Promotions',
     tags: 'christmas gifts, kids toys',
   };
+
+  it('accepts a Sinhala version with the draft', () => {
+    const parsed = blogDraftSchema.parse({
+      ...draft,
+      titleSi: 'ශ්‍රී ලංකාවේ දරුවන් සඳහා නත්තල් තෑගි අදහස්',
+      contentSi: '<p>නත්තලට තව දින කිහිපයයි.</p>',
+    });
+    expect(parsed.titleSi).toContain('නත්තල්');
+    expect(parsed.excerptSi).toBeNull();
+  });
 
   it('accepts a draft without image, status or date', () => {
     const parsed = blogDraftSchema.parse(draft);
@@ -177,6 +213,25 @@ describe('blogPostPatchSchema', () => {
       isPublished: false,
     });
     expect(Object.keys(parsed)).toEqual(['title']);
+  });
+
+  it('takes a Sinhala version on its own, leaving the English alone', () => {
+    const parsed = blogPostPatchSchema.parse({
+      titleSi: 'සෙල්ලම වැදගත් ඇයි',
+      excerptSi: 'දරුවන් සෙල්ලමෙන් ඉගෙන ගන්නා හැටි.',
+      contentSi: '<h2>සෙල්ලම</h2><p>දරුවන් සෙල්ලම් කරමින් ඉගෙන ගනී.</p>',
+    });
+    expect(Object.keys(parsed).sort()).toEqual([
+      'contentSi',
+      'excerptSi',
+      'titleSi',
+    ]);
+  });
+
+  it('clears a Sinhala field sent empty', () => {
+    expect(blogPostPatchSchema.parse({ excerptSi: '' })).toEqual({
+      excerptSi: null,
+    });
   });
 
   it('rejects an empty patch', () => {

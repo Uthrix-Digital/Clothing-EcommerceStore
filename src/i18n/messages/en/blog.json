@@ -21,6 +21,7 @@
   "shopNow": "Shop now",
   "latestTitle": "Our latest news & articles",
   "latestSubtitle": "Play ideas, toy safety tips and stories from the {name} family.",
-  "englishOnly": "Our articles are written in English.",
-  "by": "By {name}"
+  "englishOnly": "This article is in English only for now.",
+  "by": "By {name}",
+  "allPosts": "All posts"
 }

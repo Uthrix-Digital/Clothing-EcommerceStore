@@ -36,8 +36,8 @@
   "searchDescription": "භාණ්ඩයේ නමින් වෙළඳසැලේ සොයන්න",
   "shopByCategory": "කාණ්ඩය අනුව තෝරන්න",
   "items": "{count, plural, one {භාණ්ඩ #} other {භාණ්ඩ #}}",
-  "cashOnDelivery": "ලැබුණු විට මුදල් ගෙවීම",
-  "bankTransfer": "බැංකු මාරුව",
+  "cashOnDelivery": "Cash On Delivery",
+  "bankTransfer": "Bank Transfer ",
   "tabs": {
     "app": "යෙදුම",
     "home": "මුල",

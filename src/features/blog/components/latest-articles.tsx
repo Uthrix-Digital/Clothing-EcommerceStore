@@ -7,6 +7,7 @@ import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import SectionHeading from '@/features/home/components/section-heading';
 import { formatPostDate } from '@/features/blog/content';
 import { BlogPostSummary } from '@/features/blog/types';
+import { LOCALE_TAGS } from '@/i18n/locales';
 
 // Home page: the newest blog posts as cards. Hidden when none are published.
 const LatestArticles = ({ posts }: { posts: BlogPostSummary[] }) => {
@@ -62,14 +63,17 @@ const ArticleCard = ({ post }: { post: BlogPostSummary }) => {
               className='size-4 text-brand-teal'
               aria-hidden='true'
             />
-            {formatPostDate(post.date)}
+            {formatPostDate(post.date, post.lang)}
           </time>
           <span className='flex items-center gap-1.5'>
             <UserRound className='size-4 text-brand-teal' aria-hidden='true' />
             {t('by', { name: siteConfig.name })}
           </span>
         </div>
-        <h3 className='line-clamp-2 text-lg font-bold leading-snug text-brand-navy transition-colors group-hover:text-brand-teal'>
+        <h3
+          lang={LOCALE_TAGS[post.lang]}
+          className='line-clamp-2 text-lg font-bold leading-snug text-brand-navy transition-colors group-hover:text-brand-teal'
+        >
           <Link href={href} prefetch={false}>
             {post.title}
           </Link>

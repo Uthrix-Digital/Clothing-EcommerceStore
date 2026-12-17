@@ -64,7 +64,7 @@ export function languageAlternates(path: string) {
 }
 
 // A page's canonical URL (its own language version) plus hreflang links.
-// `englishOnly` pages (blog posts are written in English) point every
+// `englishOnly` pages (blog posts without a Sinhala version) point every
 // version's canonical at the English URL and list only that. Pages call it
 // through pageAlternates() in src/i18n/metadata.ts, which knows the locale.
 export function alternatesFor(

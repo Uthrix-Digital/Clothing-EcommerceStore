@@ -1,4 +1,4 @@
-import { localePath } from '@/i18n/locales';
+import { LOCALE_TAGS, localePath } from '@/i18n/locales';
 import { getLocale, getTranslations } from 'next-intl/server';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
@@ -105,7 +105,10 @@ const BlogSidebar = async ({
                       className='object-cover'
                     />
                   </div>
-                  <span className='line-clamp-3 text-[15px] font-bold leading-snug text-brand-navy transition-colors group-hover:text-brand-teal'>
+                  <span
+                    lang={LOCALE_TAGS[p.lang]}
+                    className='line-clamp-3 text-[15px] font-bold leading-snug text-brand-navy transition-colors group-hover:text-brand-teal'
+                  >
                     {p.title}
                   </span>
                 </Link>

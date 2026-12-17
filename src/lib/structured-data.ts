@@ -175,6 +175,8 @@ export function breadcrumbJsonLd(
   };
 }
 
+// `lang` is the language the post is shown in: its Sinhala version lives at
+// /si/blog/slug, an English post at /blog/slug
 export function blogPostingJsonLd(post: {
   slug: string;
   title: string;
@@ -183,12 +185,14 @@ export function blogPostingJsonLd(post: {
   image: string;
   category: string;
   tags: string[];
+  lang: Locale;
 }): Json {
-  const url = absoluteUrl(`/blog/${post.slug}`);
+  const url = absoluteUrl(localePath(post.lang, `/blog/${post.slug}`));
   return {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     '@id': `${url}#post`,
+    inLanguage: LOCALE_TAGS[post.lang],
     headline: post.title,
     description: post.excerpt,
     url,

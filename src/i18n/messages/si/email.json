@@ -41,7 +41,7 @@
     "country": "ශ්‍රී ලංකාව"
   },
   "methods": {
-    "CashOnDelivery": "ලැබුණු විට මුදල් ගෙවීම",
-    "BankTransfer": "බැංකු මාරුව"
+    "CashOnDelivery": "Cash On Delivery",
+    "BankTransfer": "Bank Transfer "
   }
 }

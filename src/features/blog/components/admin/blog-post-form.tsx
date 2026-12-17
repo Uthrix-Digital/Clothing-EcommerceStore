@@ -20,6 +20,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import RichTextEditor from '@/components/shared/rich-text-editor';
+import { SinhalaCard } from '@/components/admin/sinhala-card';
+import { missingSinhala } from '@/i18n/localized';
+import { contentText } from '@/features/blog/content';
 import ImageUpload from '@/features/products/components/image-upload';
 import ImagePreview, {
   px,
@@ -62,6 +65,22 @@ const BlogPostForm = ({
   });
 
   const image = form.watch('image');
+
+  // Fields with English text but no Sinhala yet (badge on the Sinhala card)
+  const [title, titleSi, excerpt, excerptSi, content, contentSi] = form.watch([
+    'title',
+    'titleSi',
+    'excerpt',
+    'excerptSi',
+    'content',
+    'contentSi',
+  ]);
+  const missing = missingSinhala({
+    title: [title, titleSi],
+    excerpt: [excerpt, excerptSi],
+    // The editor holds HTML; only its words count
+    content: [contentText(content ?? ''), contentText(contentSi ?? '')],
+  }).length;
 
   const onSubmit = (values: BlogPostInput) => {
     startTransition(async () => {
@@ -179,6 +198,74 @@ const BlogPostForm = ({
             </FormItem>
           )}
         />
+
+        <SinhalaCard missing={missing}>
+          <p className='-mt-2 text-sm text-muted-foreground'>
+            The Sinhala page (/si/blog/{form.watch('slug') || 'slug'}) goes live
+            once the title and content are both filled in. Until then the
+            Sinhala store shows the English post. Write it naturally for Sri
+            Lankan parents rather than word for word.
+          </p>
+          <FormField
+            control={form.control}
+            name='titleSi'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Title in Sinhala</FormLabel>
+                <FormControl>
+                  <Input
+                    lang='si'
+                    placeholder='ලිපියේ මාතෘකාව'
+                    {...field}
+                    value={field.value ?? ''}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name='excerptSi'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Summary in Sinhala</FormLabel>
+                <FormControl>
+                  <Textarea
+                    lang='si'
+                    rows={3}
+                    placeholder='බ්ලොග් ලැයිස්තුවේ පෙන්වන කෙටි සාරාංශය'
+                    {...field}
+                    value={field.value ?? ''}
+                  />
+                </FormControl>
+                <FormDescription>
+                  Left empty, the Sinhala page shows the English summary.
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name='contentSi'
+            render={({ field, fieldState }) => (
+              <FormItem>
+                <FormLabel>Content in Sinhala</FormLabel>
+                <FormControl>
+                  <RichTextEditor
+                    value={field.value ?? ''}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    placeholder='ලිපිය සිංහලෙන් ලියන්න. එක් එක් කොටසට මාතෘකා යොදන්න.'
+                    aria-invalid={!!fieldState.error}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </SinhalaCard>
 
         <FormField
           control={form.control}
