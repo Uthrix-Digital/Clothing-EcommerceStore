@@ -14,10 +14,12 @@ import {
 import { fromDbDate } from '@/features/blog/content';
 import { BLOG_CACHE_TAG } from '@/features/blog/constants';
 import { notifyIndexNow } from '@/lib/indexnow';
+import { hasSinhalaVersion } from '@/features/blog/translation';
+import { allLocalePaths, localePath } from '@/i18n/locales';
 
 // One post for the writing task. GET returns it whole (to keep a backup
 // before a rewrite); PATCH rewrites its words: title, summary, content,
-// category, tags. The slug, cover image, date and published state never
+// their Sinhala versions (titleSi, excerptSi, contentSi), category, tags. The slug, cover image, date and published state never
 // change here, so a published post stays live at the same address.
 // Auth: see features/blog/api.ts.
 
@@ -33,6 +35,7 @@ export async function GET(request: Request, { params }: Params) {
   return json(
     {
       ...post,
+      hasSinhala: hasSinhalaVersion(post),
       publishedAt: fromDbDate(post.publishedAt),
       updatedAt: post.updatedAt.toISOString(),
     },
@@ -62,13 +65,23 @@ export async function PATCH(request: Request, { params }: Params) {
     // Same pages the admin actions refresh (features/blog/actions.ts)
     revalidateTag(BLOG_CACHE_TAG, { expire: 0 });
     revalidatePath('/admin/blog');
-    revalidatePath('/blog', 'layout');
+    for (const path of allLocalePaths('/blog')) revalidatePath(path, 'layout');
     revalidatePath('/sitemap.xml');
+    const hasSinhala = hasSinhalaVersion(post);
     if (post.isPublished) {
-      after(() => notifyIndexNow(['/blog', `/blog/${post.slug}`]));
+      const postPath = `/blog/${post.slug}`;
+      const paths = [
+        ...allLocalePaths('/blog'),
+        postPath,
+        ...(hasSinhala ? [localePath('si', postPath)] : []),
+      ];
+      after(() => notifyIndexNow(paths));
     }
 
-    return json({ slug: post.slug, isPublished: post.isPublished }, 200);
+    return json(
+      { slug: post.slug, isPublished: post.isPublished, hasSinhala },
+      200
+    );
   } catch (error) {
     console.error('Failed to update blog post', error);
     return json({ error: 'Could not save the post' }, 500);

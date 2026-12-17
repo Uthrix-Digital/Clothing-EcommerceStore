@@ -21,6 +21,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       images: p.images,
       updatedAt: new Date(p.updatedAt),
     })),
-    posts: posts.map((post) => ({ slug: post.slug, date: post.date })),
+    posts: posts.map((post) => ({
+      slug: post.slug,
+      date: post.date,
+      hasSinhala: post.hasSinhala,
+    })),
   });
 }

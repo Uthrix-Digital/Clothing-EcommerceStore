@@ -4,6 +4,7 @@ import { Link } from '@/i18n/navigation';
 import { ArrowRightIcon, CalendarDays } from 'lucide-react';
 import { formatPostDate } from '@/features/blog/content';
 import { BlogPostSummary } from '@/features/blog/types';
+import { LOCALE_TAGS } from '@/i18n/locales';
 
 const BlogCard = ({
   post,
@@ -41,14 +42,22 @@ const BlogCard = ({
           className='flex w-fit items-center gap-1.5 text-xs font-semibold text-brand-gray'
         >
           <CalendarDays className='size-4 text-brand-teal' />
-          {formatPostDate(post.date)}
+          {formatPostDate(post.date, post.lang)}
         </time>
         <Link href={href}>
-          <h2 className='text-xl font-bold leading-snug text-brand-navy transition-colors group-hover:text-brand-teal md:text-2xl'>
+          {/* On the Sinhala store, posts without a Sinhala version stay
+              English */}
+          <h2
+            lang={LOCALE_TAGS[post.lang]}
+            className='text-xl font-bold leading-snug text-brand-navy transition-colors group-hover:text-brand-teal md:text-2xl'
+          >
             {post.title}
           </h2>
         </Link>
-        <p className='text-[15px] leading-relaxed text-brand-body'>
+        <p
+          lang={LOCALE_TAGS[post.lang]}
+          className='text-[15px] leading-relaxed text-brand-body'
+        >
           {post.excerpt}
         </p>
         <Link

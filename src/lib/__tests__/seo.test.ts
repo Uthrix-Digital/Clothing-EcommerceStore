@@ -8,6 +8,7 @@ import { absoluteUrl } from '@/lib/metadata';
 import { alternatesFor } from '@/lib/metadata';
 import { buildSitemap, categoryPath } from '@/lib/sitemap';
 import {
+  blogPostingJsonLd,
   breadcrumbJsonLd,
   faqJsonLd,
   organizationJsonLd,
@@ -39,7 +40,10 @@ describe('buildSitemap', () => {
         updatedAt: new Date('2026-11-25T00:00:00Z'),
       },
     ],
-    posts: [{ slug: 'play', date: '2026-10-05' }],
+    posts: [
+      { slug: 'play', date: '2026-10-05' },
+      { slug: 'felt', date: '2026-12-01', hasSinhala: true },
+    ],
   });
   const byUrl = new Map(sitemap.map((entry) => [entry.url, entry]));
 
@@ -105,9 +109,23 @@ describe('buildSitemap', () => {
     ).toBeDefined();
   });
 
-  it('lists blog posts once (they are English only)', () => {
+  it('lists a post without a Sinhala version once, in English', () => {
     expect(byUrl.has(`${base}/blog/play`)).toBe(true);
     expect(byUrl.has(`${base}/si/blog/play`)).toBe(false);
+  });
+
+  it('lists a post with a Sinhala version in both languages', () => {
+    const languages = {
+      'en-LK': `${base}/blog/felt`,
+      'si-LK': `${base}/si/blog/felt`,
+      'x-default': `${base}/blog/felt`,
+    };
+    expect(byUrl.get(`${base}/blog/felt`)?.alternates?.languages).toEqual(
+      languages
+    );
+    expect(byUrl.get(`${base}/si/blog/felt`)?.alternates?.languages).toEqual(
+      languages
+    );
   });
 
   it('gives product images as absolute URLs', () => {
@@ -179,6 +197,32 @@ describe('productJsonLd', () => {
     expect(data.offers.shippingDetails.shippingRate.value).toBe('0.00');
     expect(data.offers.availability).toBe('https://schema.org/OutOfStock');
     expect(data.aggregateRating).toBeUndefined();
+  });
+});
+
+describe('blogPostingJsonLd', () => {
+  const post = {
+    slug: 'felt',
+    title: 'Felt toys',
+    excerpt: 'Why felt toys help.',
+    date: '2026-12-01',
+    image: '/api/files/blog/a.jpg',
+    category: 'Education and Development',
+    tags: ['felt'],
+  };
+
+  it('points at the English URL for an English post', () => {
+    expect(blogPostingJsonLd({ ...post, lang: 'en' })).toMatchObject({
+      url: `${base}/blog/felt`,
+      inLanguage: 'en-LK',
+    });
+  });
+
+  it('points at the Sinhala URL for a Sinhala post', () => {
+    expect(blogPostingJsonLd({ ...post, lang: 'si' })).toMatchObject({
+      url: `${base}/si/blog/felt`,
+      inLanguage: 'si-LK',
+    });
   });
 });
 

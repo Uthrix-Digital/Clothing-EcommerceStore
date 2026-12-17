@@ -597,6 +597,12 @@ model BlogPost {
   title       String
   excerpt     String
   content     String
+  // Sinhala version (/si/blog/slug): null until translated. The Sinhala page
+  // goes live once titleSi and contentSi are set; excerptSi falls back to
+  // the English summary.
+  titleSi     String?
+  excerptSi   String?
+  contentSi   String?
   image       String
   category    String
   tags        String[] @default([])

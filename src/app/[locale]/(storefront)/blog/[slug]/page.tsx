@@ -1,4 +1,4 @@
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { localeOpenGraph, pageAlternates } from '@/i18n/metadata';
@@ -12,6 +12,7 @@ import BlogSidebar from '@/features/blog/components/blog-sidebar';
 import { formatPostDate } from '@/features/blog/content';
 import { sanitizeBlogContent } from '@/features/blog/service';
 import { getPublishedPost } from '@/features/blog/queries';
+import { LOCALE_TAGS, localePath } from '@/i18n/locales';
 
 // The storefront layout reads cookies (session, bag), so this page renders per
 // request; the post itself comes from the cross-request blog cache
@@ -27,16 +28,18 @@ export async function generateMetadata(props: {
     return { title: t('postNotFound') };
   }
 
-  const url = `/blog/${post.slug}`;
+  const path = `/blog/${post.slug}`;
   return {
     title: post.title,
     description: post.excerpt,
-    // Posts are written in English: one canonical URL for every version
-    alternates: await pageAlternates(url, { englishOnly: true }),
+    // A post with a Sinhala version has a page in each language, linked by
+    // hreflang. One without has one canonical URL, the English, which the
+    // Sinhala store shows too.
+    alternates: await pageAlternates(path, { englishOnly: !post.hasSinhala }),
     openGraph: {
       ...(await localeOpenGraph()),
       type: 'article',
-      url,
+      url: localePath(post.lang, path),
       title: post.title,
       description: post.excerpt,
       publishedTime: post.date,
@@ -52,7 +55,7 @@ const BlogPostPage = async (props: { params: Promise<{ slug: string }> }) => {
   const { slug } = await props.params;
   const post = await getPublishedPost(slug);
   if (!post) notFound();
-  const t = await getTranslations();
+  const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
 
   return (
     <>
@@ -72,13 +75,27 @@ const BlogPostPage = async (props: { params: Promise<{ slug: string }> }) => {
           <BlogSidebar />
         </div>
 
-        <article className='flex min-w-0 flex-1 flex-col gap-6'>
+        {/* On the Sinhala store a post without a Sinhala version shows in
+            English: lang tells screen readers and search engines */}
+        <article
+          lang={LOCALE_TAGS[post.lang]}
+          className='flex min-w-0 flex-1 flex-col gap-6'
+        >
           <Link
             href='/blog'
             className='flex w-fit items-center gap-1.5 text-sm font-semibold text-brand-teal hover:underline'
           >
-            <ArrowLeft className='size-4' /> All posts
+            <ArrowLeft className='size-4' aria-hidden='true' />
+            {t('blog.allPosts')}
           </Link>
+          {post.lang !== locale && (
+            <p
+              lang={LOCALE_TAGS[locale]}
+              className='w-fit rounded-xl bg-brand-teal-soft px-4 py-2.5 text-sm font-semibold text-brand-navy'
+            >
+              {t('blog.englishOnly')}
+            </p>
+          )}
           <h1 className='text-[28px] font-bold leading-tight tracking-tight text-brand-navy md:text-[38px]'>
             {post.title}
           </h1>
@@ -88,7 +105,7 @@ const BlogPostPage = async (props: { params: Promise<{ slug: string }> }) => {
               className='flex items-center gap-1.5 text-xs font-semibold text-brand-gray'
             >
               <CalendarDays className='size-4 text-brand-teal' />
-              {formatPostDate(post.date)}
+              {formatPostDate(post.date, post.lang)}
             </time>
             <Link
               href={`/blog?category=${encodeURIComponent(post.category)}`}

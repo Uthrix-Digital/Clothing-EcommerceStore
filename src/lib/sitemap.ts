@@ -45,7 +45,8 @@ export function buildSitemap({
   posts,
 }: {
   products: SitemapProduct[];
-  posts: { slug: string; date: string }[];
+  // hasSinhala: the post has its own Sinhala page (/si/blog/slug)
+  posts: { slug: string; date: string; hasSinhala?: boolean }[];
 }): MetadataRoute.Sitemap {
   const newest = latest(products.map((p) => p.updatedAt));
 
@@ -74,11 +75,15 @@ export function buildSitemap({
         images: p.images.map((src) => absoluteUrl(src)),
       })
     ),
-    // Posts are written in English only: one URL each
-    ...posts.map((post) => ({
-      url: absoluteUrl(`/blog/${post.slug}`),
-      lastModified: new Date(`${post.date}T00:00:00Z`),
-    })),
+    // A post with a Sinhala version is listed in both languages; one
+    // without has only its English URL
+    ...posts.flatMap((post) => {
+      const path = `/blog/${post.slug}`;
+      const lastModified = new Date(`${post.date}T00:00:00Z`);
+      return post.hasSinhala
+        ? translated(path, { lastModified })
+        : [{ url: absoluteUrl(path), lastModified }];
+    }),
     ...FIXED_PAGES.flatMap((path) => translated(path)),
   ];
 }
