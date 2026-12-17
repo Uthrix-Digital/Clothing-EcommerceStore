@@ -44,6 +44,7 @@ import Image from 'next/image';
 import { Checkbox } from '@/components/ui/checkbox';
 import { X } from 'lucide-react';
 import ProductOptionsFields from '@/features/products/components/admin/product-options-fields';
+import ProductVideosField from '@/features/products/components/admin/product-videos-field';
 import RichTextEditor from '@/components/shared/rich-text-editor';
 
 // Removes an image from the form only. The stored file is deleted when the
@@ -585,6 +586,7 @@ const ProductForm = ({
             )}
           />
         </div>
+        <ProductVideosField form={form} />
         <ProductOptionsFields form={form} />
         <div>
           {/* isFeatured */}

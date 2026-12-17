@@ -1,0 +1,25 @@
+import { describe, expect, it } from '@jest/globals';
+import { parseByteRange } from '@/lib/http-range';
+
+describe('parseByteRange', () => {
+  it('sends the whole file without a usable header', () => {
+    expect(parseByteRange(null, 100)).toBeNull();
+    expect(parseByteRange('bytes=-', 100)).toBeNull();
+    expect(parseByteRange('bytes=0-1,5-9', 100)).toBeNull();
+    expect(parseByteRange('items=0-1', 100)).toBeNull();
+    expect(parseByteRange('bytes=9-2', 100)).toBeNull();
+  });
+
+  it('reads open, closed and suffix ranges', () => {
+    expect(parseByteRange('bytes=0-', 100)).toEqual({ start: 0, end: 99 });
+    expect(parseByteRange('bytes=10-19', 100)).toEqual({ start: 10, end: 19 });
+    expect(parseByteRange('bytes=90-500', 100)).toEqual({ start: 90, end: 99 });
+    expect(parseByteRange('bytes=-10', 100)).toEqual({ start: 90, end: 99 });
+    expect(parseByteRange('bytes=-500', 100)).toEqual({ start: 0, end: 99 });
+  });
+
+  it('refuses ranges past the end', () => {
+    expect(parseByteRange('bytes=100-', 100)).toBe('unsatisfiable');
+    expect(parseByteRange('bytes=-0', 100)).toBe('unsatisfiable');
+  });
+});

@@ -22,11 +22,11 @@ import AddToBag from '@/features/bag/components/add-to-bag';
 import { Bag, BagItem } from '@/features/bag/types';
 import {
   colorForImage,
-  galleryImages,
   imagesForColor,
   ProductColor,
   ProductOptions,
 } from '@/features/products/options';
+import { gallerySlides, ProductVideo } from '@/features/products/videos';
 import { cn } from '@/lib/utils';
 
 // The product page's colour / size choice, shared by the gallery (a colour
@@ -108,25 +108,35 @@ export function ProductSelection({
   );
 }
 
-// The gallery: every photo (main ones, then each colour's), with thumbnails
-// under the main image. Picking a colour shows its first photo; picking a
-// colour's photo picks that colour.
+// The gallery: every photo (main ones, then each colour's), then any video
+// clips, with thumbnails under the main view. Picking
+// a colour shows its first photo; picking a colour's photo picks that
+// colour. A clip leaves the colour pick as it is.
 export function ProductGallery({
   images,
+  videos = [],
   name,
   action,
 }: {
   images: string[];
+  videos?: ProductVideo[];
   name: string;
   action?: React.ReactNode;
 }) {
   const { options, color, setColor } = useSelection();
-  const all = useMemo(
-    () => galleryImages(images, options.colors),
-    [images, options.colors]
+  const slides = useMemo(
+    () => gallerySlides(images, options.colors, videos),
+    [images, options.colors, videos]
   );
+  const photoAt = (i: number) =>
+    slides[i]?.type === 'image' ? slides[i].src : undefined;
   const firstOf = (c: ProductColor | null) =>
-    c && c.images.length > 0 ? Math.max(all.indexOf(c.images[0]), 0) : 0;
+    c && c.images.length > 0
+      ? Math.max(
+          slides.findIndex((s) => s.type === 'image' && s.src === c.images[0]),
+          0
+        )
+      : 0;
 
   const [index, setIndex] = useState(() => firstOf(color));
   const [shownFor, setShownFor] = useState(color);
@@ -135,13 +145,20 @@ export function ProductGallery({
   // already showing (it was picked by clicking that photo)
   if (color !== shownFor) {
     setShownFor(color);
-    if (color && color.images.length > 0 && !color.images.includes(all[index]))
+    const shown = photoAt(index);
+    if (
+      color &&
+      color.images.length > 0 &&
+      !(shown && color.images.includes(shown))
+    )
       setIndex(firstOf(color));
   }
 
   const select = (next: number) => {
     setIndex(next);
-    const owner = colorForImage(options.colors, all[next]);
+    const photo = photoAt(next);
+    if (!photo) return;
+    const owner = colorForImage(options.colors, photo);
     if (owner) {
       if (owner !== color) setColor(owner);
     } else if (color && options.colors.length > 1) {
@@ -153,12 +170,14 @@ export function ProductGallery({
 
   return (
     <ProductImages
-      images={all}
+      slides={slides}
       name={name}
       action={action}
       index={index}
       onIndexChange={select}
-      swatches={all.map((image) => colorForImage(options.colors, image))}
+      swatches={slides.map((s) =>
+        s.type === 'image' ? colorForImage(options.colors, s.src) : undefined
+      )}
     />
   );
 }

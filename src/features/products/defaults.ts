@@ -22,6 +22,7 @@ export const productDefaultValues = {
   sizes: [],
   hasSizeChart: false,
   sizeChart: null,
+  videos: [],
   nameSi: null,
   descriptionSi: null,
   fullDescriptionSi: null,

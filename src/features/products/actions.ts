@@ -14,12 +14,18 @@ import {
 } from '@/features/products/schemas';
 import { z } from 'zod';
 import { requireAdmin } from '@/lib/auth/guards';
-import { uploadPublicImage } from '@/lib/storage';
+import { fileUrl, files, uploadPublicImage } from '@/lib/storage';
 import { isRichTextEmpty, sanitizeRichText } from '@/lib/rich-text';
 import {
+  checkUploadedVideo,
   deleteUnusedProductImages,
   productImageUrls,
 } from '@/features/products/service';
+import {
+  VIDEO_MAX_BYTES,
+  VIDEO_TYPES,
+  videoExtension,
+} from '@/features/products/videos';
 import { recordStockSet } from '@/features/products/stock';
 
 // Upload a product image or banner to Neon Object Storage. Returns the
@@ -30,6 +36,62 @@ export async function uploadProductImage(formData: FormData) {
   try {
     const url = await uploadPublicImage(formData.get('file'), 'products/');
     return { success: true, message: 'Image uploaded', url };
+  } catch (error) {
+    return { success: false, message: formatError(error) };
+  }
+}
+
+const videoUploadSchema = z.object({
+  contentType: z
+    .string()
+    .refine((type) => type in VIDEO_TYPES, 'Videos must be MP4 or WebM'),
+  size: z
+    .number()
+    .int()
+    .positive('Choose a video to upload')
+    .max(
+      VIDEO_MAX_BYTES,
+      `Videos must be ${VIDEO_MAX_BYTES / 1024 / 1024} MB or smaller`
+    ),
+});
+
+// Product videos are too big for a server action, so the browser sends them
+// straight to object storage. Step 1: a short-lived signed upload form for a
+// new products/<uuid>.<ext> key; storage itself enforces the type and size.
+export async function createProductVideoUpload(input: {
+  contentType: string;
+  size: number;
+}) {
+  await requireAdmin();
+
+  try {
+    const { contentType } = videoUploadSchema.parse(input);
+    const key = `products/${crypto.randomUUID()}.${videoExtension(contentType)}`;
+    const upload = await files.signedUploadUrl(key, {
+      expiresIn: 15 * 60,
+      contentType,
+      maxSize: VIDEO_MAX_BYTES,
+    });
+    return {
+      success: true,
+      message: 'Ready to upload',
+      url: fileUrl(key),
+      upload,
+    };
+  } catch (error) {
+    return { success: false, message: formatError(error) };
+  }
+}
+
+// Step 2: once the browser has uploaded it, check the stored file really is
+// a video of an allowed type and size (it is deleted otherwise). The clip is
+// saved on the product with the rest of the form.
+export async function confirmProductVideoUpload(url: string) {
+  await requireAdmin();
+
+  try {
+    await checkUploadedVideo(z.string().parse(url));
+    return { success: true, message: 'Video uploaded' };
   } catch (error) {
     return { success: false, message: formatError(error) };
   }
