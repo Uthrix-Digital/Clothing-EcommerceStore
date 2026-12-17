@@ -28,10 +28,10 @@ describe('robots.txt', () => {
     expect(robotsFor(undefined).sitemap).toBeUndefined();
   });
 
-  it('opens the store in production, but not the admin or API', () => {
+  it('opens the store and its images in production, but not the admin or API', () => {
     const robots = robotsFor('production');
     expect(rulesFor(robots, '*')).toMatchObject({
-      allow: ['/', '/api/files/'],
+      allow: ['/', '/api/files/', '/api/share-image/'],
       disallow: ['/admin', '/api/'],
     });
     expect(robots.sitemap).toMatch(/\/sitemap\.xml$/);
