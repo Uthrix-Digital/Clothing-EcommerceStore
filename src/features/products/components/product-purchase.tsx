@@ -108,8 +108,8 @@ export function ProductSelection({
   );
 }
 
-// The gallery: every photo (main ones, then each colour's) plus any video
-// clips after the first photo, with thumbnails under the main view. Picking
+// The gallery: every photo (main ones, then each colour's), then any video
+// clips, with thumbnails under the main view. Picking
 // a colour shows its first photo; picking a colour's photo picks that
 // colour. A clip leaves the colour pick as it is.
 export function ProductGallery({

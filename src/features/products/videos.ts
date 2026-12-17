@@ -3,7 +3,7 @@ import type { ProductColor } from '@/features/products/options';
 import { galleryImages } from '@/features/products/options';
 
 // Short product video clips, shown as extra slides in the product gallery
-// (after the first photo). Each clip is uploaded from the admin product form
+// (after every photo). Each clip is uploaded from the admin product form
 // straight to object storage (it is too big for a server action), with a
 // cover frame the browser grabs from the clip. Client-safe.
 
@@ -105,8 +105,8 @@ export type GallerySlide =
   | { type: 'image'; src: string }
   | ({ type: 'video'; src: string } & ProductVideo);
 
-// The product page gallery: the first photo (also the share and search
-// image), then the videos, then the other photos and each colour's.
+// The product page gallery: every photo (main ones, then each colour's),
+// then the videos last.
 export function gallerySlides(
   images: string[],
   colors: ProductColor[],
@@ -121,5 +121,5 @@ export function gallerySlides(
     type: 'video',
     src: video.url,
   }));
-  return [...photos.slice(0, 1), ...clips, ...photos.slice(1)];
+  return [...photos, ...clips];
 }

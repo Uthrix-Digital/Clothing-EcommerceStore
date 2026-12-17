@@ -84,7 +84,7 @@ async function uploadVideo(
 }
 
 // The Videos card on the product form: short clips shown in the store
-// gallery after the first photo. Optional. Removing a clip changes the form
+// gallery after all the photos. Optional. Removing a clip changes the form
 // only; its files are deleted when the product is saved.
 const ProductVideosField = ({ form }: { form: Form }) => {
   const videos = useWatch({ control: form.control, name: 'videos' }) ?? [];
@@ -128,7 +128,7 @@ const ProductVideosField = ({ form }: { form: Form }) => {
       <Card>
         <CardContent className='mt-2 space-y-3'>
           <p className='text-xs text-muted-foreground'>
-            Short clips show in the store gallery after the first photo, playing
+            Short clips show in the store gallery after all the photos, playing
             muted on a loop. Up to {MAX_VIDEOS} clips, each MP4 (or WebM), under{' '}
             {VIDEO_MAX_SECONDS} seconds and {MAX_MB} MB. 10 to 20 seconds at
             720p loads fastest on phones. The cover is taken from the start of

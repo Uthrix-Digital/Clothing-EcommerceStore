@@ -80,10 +80,10 @@ describe('looksLikeVideo', () => {
 
 describe('gallerySlides', () => {
   const pink = { name: 'Pink', hex: '#ff00aa', images: ['/p.jpg'] };
-  it('puts clips after the first photo', () => {
+  it('puts clips after every photo, colour photos included', () => {
     expect(
       gallerySlides(['/a.jpg', '/b.jpg'], [pink], [video]).map((s) => s.src)
-    ).toEqual(['/a.jpg', video.url, '/b.jpg', '/p.jpg']);
+    ).toEqual(['/a.jpg', '/b.jpg', '/p.jpg', video.url]);
   });
   it('is just the photos without clips', () => {
     expect(gallerySlides(['/a.jpg'], [], [])).toEqual([
