@@ -21,6 +21,9 @@ export type StoreEvent =
   | { name: 'add_to_cart'; items: StoreItem[]; value: number }
   | { name: 'begin_checkout'; items: StoreItem[]; value: number }
   | { name: 'add_payment_info'; paymentType: string }
+  // A product link shared; method is the network (whatsapp, facebook…),
+  // copy_link or native (the phone's share sheet)
+  | { name: 'share'; method: string; itemId: string }
   | {
       name: 'purchase';
       transactionId: string;
@@ -45,12 +48,15 @@ function pixelProducts(items: StoreItem[]): PixelParams {
 }
 
 // Meta's standard events. Currency is added by trackPixel when there's a value.
+// null for events Meta has no standard event for (share).
 export function toPixel(event: StoreEvent): {
   event: PixelEvent;
   params?: PixelParams;
   eventID?: string;
-} {
+} | null {
   switch (event.name) {
+    case 'share':
+      return null;
     case 'page_view':
       return { event: 'PageView' };
     case 'view_item':
@@ -112,6 +118,15 @@ export function toGa(
       return null;
     case 'search':
       return { name: 'search', params: { search_term: event.term } };
+    case 'share':
+      return {
+        name: 'share',
+        params: {
+          method: event.method,
+          content_type: 'product',
+          item_id: event.itemId,
+        },
+      };
     case 'add_payment_info':
       return {
         name: 'add_payment_info',
@@ -142,8 +157,8 @@ export function toGa(
 }
 
 // Google Tag Manager's dataLayer, in the GA4 ecommerce format: the GA4 event
-// name as `event`, its parameters under `ecommerce` (search_term stays at
-// the top level). null for page_view: GTM sees App Router page changes with a
+// name as `event`, its parameters under `ecommerce` (search and share
+// parameters stay at the top level). null for page_view: GTM sees App Router page changes with a
 // History Change trigger (see gtm.ts).
 export function toDataLayer(
   event: StoreEvent,
@@ -151,7 +166,7 @@ export function toDataLayer(
 ): Record<string, unknown> | null {
   const ga = toGa(event, currency);
   if (!ga) return null;
-  return ga.name === 'search'
+  return ga.name === 'search' || ga.name === 'share'
     ? { event: ga.name, ...ga.params }
     : { event: ga.name, ecommerce: ga.params };
 }

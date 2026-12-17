@@ -7,6 +7,7 @@ import { siteConfig } from '@/config/site';
 import { currencyConfig } from '@/config/currency';
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from '@/features/bag/pricing';
 import { absoluteUrl } from '@/lib/metadata';
+import { isoDuration, type ProductVideo } from '@/features/products/videos';
 
 type Json = Record<string, unknown>;
 
@@ -95,6 +96,7 @@ export type JsonLdProduct = {
   stock: number;
   rating: string | number;
   numReviews: number;
+  videos?: ProductVideo[];
 };
 
 // `locale`: the page's language (its URL, name and description)
@@ -143,6 +145,12 @@ export function productJsonLd(
       },
       hasMerchantReturnPolicy: returnPolicy,
     },
+    // Gallery clips, so search can show them as product videos
+    ...(!!product.videos?.length && {
+      subjectOf: product.videos.map((video, i) =>
+        productVideoJsonLd(product, video, i)
+      ),
+    }),
     ...(product.numReviews > 0 && {
       aggregateRating: {
         '@type': 'AggregateRating',
@@ -152,6 +160,25 @@ export function productJsonLd(
         worstRating: 1,
       },
     }),
+  };
+}
+
+function productVideoJsonLd(
+  product: JsonLdProduct,
+  video: ProductVideo,
+  i: number
+): Json {
+  return {
+    '@type': 'VideoObject',
+    name:
+      product.videos!.length > 1 ? `${product.name} (${i + 1})` : product.name,
+    description: product.description,
+    thumbnailUrl: [absoluteUrl(video.poster)],
+    contentUrl: absoluteUrl(video.url),
+    uploadDate: video.uploadedAt,
+    ...(video.duration > 0 && { duration: isoDuration(video.duration) }),
+    ...(video.width &&
+      video.height && { width: video.width, height: video.height }),
   };
 }
 

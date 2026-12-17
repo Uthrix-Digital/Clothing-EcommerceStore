@@ -37,9 +37,9 @@ describe('toPixel', () => {
       items: [teddy, ball],
       value: 3500,
     });
-    expect(out.event).toBe('InitiateCheckout');
-    expect(out.params?.num_items).toBe(3);
-    expect(out.params?.content_name).toBeUndefined();
+    expect(out?.event).toBe('InitiateCheckout');
+    expect(out?.params?.num_items).toBe(3);
+    expect(out?.params?.content_name).toBeUndefined();
   });
 
   it('gives a purchase the order id as its eventID', () => {
@@ -61,6 +61,12 @@ describe('toPixel', () => {
     expect(
       toPixel({ name: 'add_payment_info', paymentType: 'CashOnDelivery' })
     ).toEqual({ event: 'AddPaymentInfo' });
+  });
+
+  it('sends no pixel event for a share', () => {
+    expect(
+      toPixel({ name: 'share', method: 'whatsapp', itemId: 'p1' })
+    ).toBeNull();
   });
 });
 
@@ -146,5 +152,16 @@ describe('toDataLayer', () => {
       search_term: 'bear',
     });
     expect(toDataLayer({ name: 'page_view' }, 'LKR')).toBeNull();
+  });
+
+  it('keeps share parameters at the top level', () => {
+    expect(
+      toDataLayer({ name: 'share', method: 'whatsapp', itemId: 'p1' }, 'LKR')
+    ).toEqual({
+      event: 'share',
+      method: 'whatsapp',
+      content_type: 'product',
+      item_id: 'p1',
+    });
   });
 });

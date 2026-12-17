@@ -18,6 +18,7 @@ import {
   parseProductColors,
   productOptions,
 } from '@/features/products/options';
+import { parseProductVideos } from '@/features/products/videos';
 
 // Get latest products
 export async function getLatestProducts() {
@@ -31,7 +32,7 @@ export async function getLatestProducts() {
 
 // Get single product by it's slug. Cached per request: the product page's
 // generateMetadata and the page itself both ask for it.
-// `colors` comes back parsed (the JSON column is checked here).
+// `colors` and `videos` come back parsed (the JSON column is checked here).
 // Names and descriptions come in the shopper's language (localizeProduct).
 export const getProductBySlug = cache(async (slug: string) => {
   const [product, locale] = await Promise.all([
@@ -63,6 +64,7 @@ export const getProductBySlug = cache(async (slug: string) => {
     {
       ...rest,
       colors: parseProductColors(product.colors),
+      videos: parseProductVideos(product.videos),
       subcategory: subcategory?.isActive ? subcategory : null,
       ageRanges: ageRanges.map((a) => localizeAgeRange(a.ageRange, locale)),
     },
@@ -115,6 +117,7 @@ export async function getProductById(productId: string) {
   return convertToPlainObject({
     ...product,
     colors: parseProductColors(product.colors),
+    videos: parseProductVideos(product.videos),
     ageRangeIds: ageRanges.map((a) => a.ageRangeId),
   });
 }

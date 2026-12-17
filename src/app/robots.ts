@@ -4,7 +4,8 @@ import { AI_SEARCH_BOTS, AI_TRAINING_BOTS } from '@/config/crawlers';
 import { isIndexableDeploy } from '@/lib/metadata';
 
 // /robots.txt. Production: everything is crawlable except the admin and the
-// API; product images under /api/files stay open for image search.
+// API; product images under /api/files stay open for image search, and
+// link-preview images under /api/share-image for social crawlers.
 // Checkout, account and bag pages are crawlable on purpose: they carry
 // noindex, which a crawler can only see if it may fetch the page.
 // Previews and local runs: nothing is crawlable.
@@ -14,7 +15,7 @@ export default function robots(): MetadataRoute.Robots {
   }
 
   const site = {
-    allow: ['/', '/api/files/'],
+    allow: ['/', '/api/files/', '/api/share-image/'],
     disallow: ['/admin', '/api/'],
   };
 

@@ -54,6 +54,10 @@ model Product {
   // Size chart image (/api/files/products/<key>), shown in a dialog
   hasSizeChart      Boolean           @default(false)
   sizeChart         String?
+  // Short video clips for the gallery: [{ url, poster, duration, width,
+  // height, uploadedAt }] (features/products/videos.ts). Files live under
+  // products/ like the photos.
+  videos            Json              @default("[]")
   createdAt         DateTime          @default(now()) @db.Timestamp(6)
   // Last edit (sitemap lastmod, IndexNow). Existing rows start at createdAt.
   updatedAt         DateTime          @default(now()) @updatedAt @db.Timestamp(6)

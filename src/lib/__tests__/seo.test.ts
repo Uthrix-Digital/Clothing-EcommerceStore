@@ -198,6 +198,33 @@ describe('productJsonLd', () => {
     expect(data.offers.availability).toBe('https://schema.org/OutOfStock');
     expect(data.aggregateRating).toBeUndefined();
   });
+
+  it('lists gallery clips as VideoObjects, and none without clips', () => {
+    expect(productJsonLd(product)).not.toHaveProperty('subjectOf');
+    const data = productJsonLd({
+      ...product,
+      videos: [
+        {
+          url: '/api/files/products/v.mp4',
+          poster: '/api/files/products/v.jpg',
+          duration: 75,
+          width: 720,
+          height: 1280,
+          uploadedAt: '2026-12-17T10:00:00.000Z',
+        },
+      ],
+    });
+    expect(data.subjectOf).toEqual([
+      expect.objectContaining({
+        '@type': 'VideoObject',
+        name: product.name,
+        contentUrl: `${base}/api/files/products/v.mp4`,
+        thumbnailUrl: [`${base}/api/files/products/v.jpg`],
+        uploadDate: '2026-12-17T10:00:00.000Z',
+        duration: 'PT1M15S',
+      }),
+    ]);
+  });
 });
 
 describe('blogPostingJsonLd', () => {

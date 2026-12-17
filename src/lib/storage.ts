@@ -44,6 +44,18 @@ export function keyFromFileUrl(url: string) {
   return isPublicKey(key) ? key : null;
 }
 
+// Link previews (WhatsApp, Facebook, X) use a light 1200×630 JPEG made from a
+// stored image by app/api/share-image/[...key]: product photos are often
+// large PNGs, and WhatsApp shows no picture for an image over ~600 KB.
+// Images that aren't in the bucket are returned unchanged.
+export const SHARE_IMAGE_ROUTE = '/api/share-image';
+export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 } as const;
+
+export function shareImageUrl(src: string) {
+  const key = keyFromFileUrl(src);
+  return key ? `${SHARE_IMAGE_ROUTE}/${key}` : src;
+}
+
 export function isPublicKey(key: string) {
   return (
     PUBLIC_PREFIXES.some((prefix) => key.startsWith(prefix)) &&

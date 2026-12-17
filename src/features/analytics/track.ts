@@ -18,11 +18,13 @@ export type { StoreEvent, StoreItem } from '@/features/analytics/events';
 
 export function track(event: StoreEvent) {
   const pixel = toPixel(event);
-  trackPixel(
-    pixel.event,
-    pixel.params,
-    pixel.eventID ? { eventID: pixel.eventID } : undefined
-  );
+  if (pixel) {
+    trackPixel(
+      pixel.event,
+      pixel.params,
+      pixel.eventID ? { eventID: pixel.eventID } : undefined
+    );
+  }
 
   const ga = toGa(event, currencyConfig.code);
   if (ga) gaEvent(ga.name, ga.params);

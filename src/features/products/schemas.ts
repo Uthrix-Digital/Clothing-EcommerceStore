@@ -4,6 +4,7 @@ import {
   productColorsSchema,
   productSizesSchema,
 } from '@/features/products/options';
+import { productVideosSchema } from '@/features/products/videos';
 
 // Schema for inserting products. The colour, size and size chart lists are
 // kept while their switch is off (so it can go back on); a switch that is on
@@ -46,6 +47,8 @@ const productFields = z.object({
   sizes: productSizesSchema.default([]),
   hasSizeChart: z.boolean().default(false),
   sizeChart: z.string().min(1).nullable().default(null),
+  // Short clips shown in the gallery (optional)
+  videos: productVideosSchema.default([]),
   // Sinhala twins for the /si store; empty = show the English
   nameSi: optionalTranslation(200),
   descriptionSi: optionalTranslation(1000),
