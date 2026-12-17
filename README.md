@@ -341,3 +341,9 @@ If you use the migration tool, you don't need to manually:
 
 If you run into issues, please post over on **Discord** or in the **Udemy Q&A**
 for the course.
+
+
+# database
+npx prisma generate
+npm run db:deploy
+npm run dev
