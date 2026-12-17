@@ -30,11 +30,11 @@
   "continueToReview": "සමාලෝචනයට ඉදිරියට",
   "methods": {
     "CashOnDelivery": {
-      "label": "ලැබුණු විට මුදල් ගෙවීම",
+      "label": "Cash On Delivery",
       "hint": "ඇණවුම ලැබුණු විට ගෙවන්න"
     },
     "BankTransfer": {
-      "label": "බැංකු මාරුව",
+      "label": "Bank Transfer ",
       "hint": "අපේ බැංකු ගිණුමට මුදල් මාරු කර රිසිට්පත අපට එවන්න"
     }
   },
@@ -65,7 +65,7 @@
     "accountNumber": "ගිණුම් අංකය"
   },
   "edit": "වෙනස් කරන්න",
-  "payByTransferAfter": "ඇණවුම කළ පසු බැංකු මාරුවෙන් ගෙවන්න.",
+  "payByTransferAfter": "ඇණවුම කළ පසු Bank Transfer ෙන් ගෙවන්න.",
   "payCashOnDelivery": "ඇණවුම ලැබුණු විට මුදලින් ගෙවන්න.",
   "meta": {
     "shipping": "බෙදාහැරීමේ ලිපිනය",
