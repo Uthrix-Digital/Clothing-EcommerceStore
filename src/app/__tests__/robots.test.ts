@@ -16,9 +16,7 @@ function robotsFor(vercelEnv: string | undefined) {
 }
 
 const rulesFor = (robots: MetadataRoute.Robots, agent: string) =>
-  [robots.rules]
-    .flat()
-    .find((rule) => [rule.userAgent].flat().includes(agent));
+  [robots.rules].flat().find((rule) => [rule.userAgent].flat().includes(agent));
 
 describe('robots.txt', () => {
   it('blocks everything outside production', () => {
