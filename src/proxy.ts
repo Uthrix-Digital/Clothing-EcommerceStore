@@ -6,10 +6,10 @@ import {
   DEFAULT_LOCALE,
   LOCALE_COOKIE,
   LOCALE_COOKIE_MAX_AGE,
-  isLocale,
   localePath,
   splitLocalePath,
 } from '@/i18n/locales';
+import { localePreferenceStep } from '@/i18n/preference';
 
 // Optimistic checks only. This sees whether a session cookie exists, not
 // whether it is valid; the real checks are the guards in lib/auth/guards.ts.
@@ -43,27 +43,30 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(signIn);
   }
 
-  // A shopper who picked Sinhala gets Sinhala pages when they follow an
-  // English link. Only page loads: never server actions or other POSTs.
-  const preferred = request.cookies.get(LOCALE_COOKIE)?.value;
-  const isPrefixed = pathname !== path;
-  if (
-    !isAdmin &&
-    !isPrefixed &&
-    request.method === 'GET' &&
-    isLocale(preferred) &&
-    preferred !== DEFAULT_LOCALE
-  ) {
+  // The remembered language applies to page loads only, never to client
+  // navigations or prefetches (see i18n/preference.ts)
+  const step = isAdmin
+    ? null
+    : localePreferenceStep({
+        method: request.method,
+        headers: request.headers,
+        pathname,
+        cookie: request.cookies.get(LOCALE_COOKIE)?.value,
+      });
+
+  // A shopper who picked Sinhala gets Sinhala pages when they open an
+  // English link
+  if (step && 'redirectTo' in step) {
     const url = request.nextUrl.clone();
-    url.pathname = localePath(preferred, pathname);
+    url.pathname = step.redirectTo;
     return NextResponse.redirect(url);
   }
 
   const response = isAdmin ? NextResponse.next() : handleI18n(request);
 
-  // Visiting a Sinhala page remembers Sinhala (the switcher sets English)
-  if (isPrefixed && preferred !== locale) {
-    response.cookies.set(LOCALE_COOKIE, locale, {
+  // Opening a Sinhala page remembers Sinhala (the switcher sets English)
+  if (step && 'remember' in step) {
+    response.cookies.set(LOCALE_COOKIE, step.remember, {
       maxAge: LOCALE_COOKIE_MAX_AGE,
       sameSite: 'lax',
       path: '/',
