@@ -6,7 +6,7 @@ import GoogleSignInButton from '@/features/auth/components/google-sign-in-button
 import AuthCard from '@/features/auth/components/auth-card';
 import { getSession } from '@/lib/auth/guards';
 import { isGoogleEnabled } from '@/lib/auth';
-import { safeRedirectPath } from '@/lib/utils';
+import { localizedCallbackPath } from '@/i18n/server';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('auth.pages');
@@ -19,7 +19,7 @@ const SignUpPage = async (props: {
   }>;
 }) => {
   const { callbackUrl } = await props.searchParams;
-  const target = safeRedirectPath(callbackUrl);
+  const target = await localizedCallbackPath(callbackUrl);
 
   const [session, t] = await Promise.all([
     getSession(),

@@ -16,9 +16,12 @@ import { auth, isGoogleEnabled } from '@/lib/auth';
 import { requireUser } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db/prisma';
 import { getTranslations } from 'next-intl/server';
-import { safeRedirectPath } from '@/lib/utils';
 import { localizedError } from '@/i18n/errors';
-import { localizedPath, localizedRedirect } from '@/i18n/server';
+import {
+  localizedCallbackPath,
+  localizedPath,
+  localizedRedirect,
+} from '@/i18n/server';
 
 type FormState = { success: boolean; message: string };
 type SignUpState = FormState & { emailTaken?: boolean };
@@ -61,7 +64,7 @@ function verifyEmailCallback(callbackUrl: string) {
 }
 
 function formCallbackUrl(formData: FormData) {
-  return safeRedirectPath(formData.get('callbackUrl') as string | null);
+  return localizedCallbackPath(formData.get('callbackUrl') as string | null);
 }
 
 // Sign in with email and password
@@ -69,7 +72,7 @@ export async function signInWithCredentials(
   prevState: unknown,
   formData: FormData
 ): Promise<FormState> {
-  const callbackUrl = formCallbackUrl(formData);
+  const callbackUrl = await formCallbackUrl(formData);
 
   try {
     const { email, password } = signInFormSchema.parse({
@@ -128,7 +131,7 @@ export async function signUpUser(
         name,
         email,
         password,
-        callbackURL: await verifyEmailCallback(formCallbackUrl(formData)),
+        callbackURL: await verifyEmailCallback(await formCallbackUrl(formData)),
       },
       headers: await headers(),
     });
@@ -151,7 +154,7 @@ export async function signInWithGoogle(formData: FormData) {
   const { url } = await auth.api.signInSocial({
     body: {
       provider: 'google',
-      callbackURL: formCallbackUrl(formData),
+      callbackURL: await formCallbackUrl(formData),
       errorCallbackURL: await localizedPath('/sign-in?error=google'),
       disableRedirect: true,
     },

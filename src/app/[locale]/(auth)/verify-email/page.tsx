@@ -5,7 +5,7 @@ import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import AuthCard, { AuthNotice } from '@/features/auth/components/auth-card';
 import { getSession } from '@/lib/auth/guards';
-import { safeRedirectPath } from '@/lib/utils';
+import { localizedCallbackPath } from '@/i18n/server';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('auth.pages');
@@ -18,7 +18,7 @@ const VerifyEmailPage = async (props: {
   searchParams: Promise<{ callbackUrl?: string; error?: string }>;
 }) => {
   const { callbackUrl, error } = await props.searchParams;
-  const target = safeRedirectPath(callbackUrl);
+  const target = await localizedCallbackPath(callbackUrl);
   const t = await getTranslations('auth.pages.verify');
 
   if (error) {

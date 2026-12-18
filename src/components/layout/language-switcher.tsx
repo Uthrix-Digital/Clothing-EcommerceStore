@@ -63,6 +63,9 @@ const LanguageSwitcher = ({ className }: { className?: string }) => {
             // A full page load is not needed: the layout re-renders in the
             // new language on client navigation
             onClick={() => rememberLocale(locale)}
+            // Never prefetch the other language: the shopper hasn't chosen it,
+            // and a cached prefetch could answer a later click
+            prefetch={false}
             scroll={false}
             className={cn(
               'flex h-full min-w-10 items-center justify-center rounded-full px-3 text-xs font-bold transition-colors',

@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { getLocale } from 'next-intl/server';
+import { safeRedirectPath } from '@/lib/utils';
 import { getPathname, redirect } from './navigation';
 
 // Server-side redirect that keeps the shopper's language:
@@ -15,4 +16,12 @@ export async function localizedRedirect(href: string): Promise<never> {
 export async function localizedPath(href: string) {
   const locale = await getLocale();
   return getPathname({ href, locale });
+}
+
+// A callbackUrl made safe to redirect to (same site), or the home page in the
+// current request's language when there is none. A bare '/' would be the
+// English home page, and a server redirect is not sent to the shopper's
+// language by proxy.ts.
+export async function localizedCallbackPath(url: string | null | undefined) {
+  return safeRedirectPath(url, await localizedPath('/'));
 }
