@@ -23,6 +23,15 @@ import AccountCard, {
   outlineButtonClass,
   primaryButtonClass,
 } from '@/features/users/components/account/account-card';
+import {
+  FacebookIcon,
+  GoogleIcon,
+} from '@/features/auth/components/social-icons';
+import {
+  SOCIAL_PROVIDER_NAMES,
+  SOCIAL_PROVIDERS,
+  type SocialProvider,
+} from '@/features/auth/social';
 
 const SubmitButton = ({ label }: { label: string }) => {
   const { pending } = useFormStatus();
@@ -34,7 +43,8 @@ const SubmitButton = ({ label }: { label: string }) => {
   );
 };
 
-// Change the password, or add one when the account only uses Google
+// Change the password, or add one when the account only uses Google or
+// Facebook
 const PasswordForm = ({ hasPassword }: { hasPassword: boolean }) => {
   const t = useTranslations('account.security');
   const tAuth = useTranslations('auth');
@@ -148,17 +158,29 @@ const SignInMethod = ({
   );
 };
 
+const SOCIAL_ICONS: Record<SocialProvider, React.ReactNode> = {
+  google: <GoogleIcon className='size-5' />,
+  facebook: <FacebookIcon className='size-5' />,
+};
+
 const SecuritySection = ({
   hasPassword,
-  hasGoogle,
-  googleAvailable,
+  connected,
+  available,
 }: {
   hasPassword: boolean;
-  hasGoogle: boolean;
-  googleAvailable: boolean;
+  // Social sign-ins linked to this account
+  connected: SocialProvider[];
+  // Social sign-ins the store offers
+  available: SocialProvider[];
 }) => {
   const t = useTranslations('account.security');
   const { toast } = useToast();
+  // Offered or already linked (a linked one stays listed if it is switched off)
+  const shown = SOCIAL_PROVIDERS.filter(
+    (p) => available.includes(p) || connected.includes(p)
+  );
+  const notConnected = available.filter((p) => !connected.includes(p));
   const [isSigningOut, startSignOut] = useTransition();
 
   const signOutOthers = () =>
@@ -176,7 +198,11 @@ const SecuritySection = ({
       icon={KeyRoundIcon}
       title={t('title')}
       description={
-        hasPassword ? t('descriptionPassword') : t('descriptionGoogle')
+        hasPassword || connected.length === 0
+          ? t('descriptionPassword')
+          : t('descriptionSocial', {
+              provider: SOCIAL_PROVIDER_NAMES[connected[0]],
+            })
       }
     >
       <div className='flex flex-col gap-8'>
@@ -190,21 +216,22 @@ const SecuritySection = ({
               label={t('emailPassword')}
               connected={hasPassword}
             />
-            {(googleAvailable || hasGoogle) && (
+            {shown.map((provider) => (
               <SignInMethod
-                icon={
-                  <span className='flex size-5 items-center justify-center rounded-full border border-brand-line text-[11px] font-bold text-[#4285F4]'>
-                    G
-                  </span>
-                }
-                label='Google'
-                connected={hasGoogle}
+                key={provider}
+                icon={SOCIAL_ICONS[provider]}
+                label={SOCIAL_PROVIDER_NAMES[provider]}
+                connected={connected.includes(provider)}
               />
-            )}
+            ))}
           </ul>
-          {googleAvailable && !hasGoogle && (
-            <p className='text-sm text-brand-body'>{t('connectGoogle')}</p>
-          )}
+          {notConnected.map((provider) => (
+            <p key={provider} className='text-sm text-brand-body'>
+              {t('connectSocial', {
+                provider: SOCIAL_PROVIDER_NAMES[provider],
+              })}
+            </p>
+          ))}
         </div>
 
         <div className='flex flex-wrap items-center justify-between gap-4 border-t border-brand-line pt-6'>

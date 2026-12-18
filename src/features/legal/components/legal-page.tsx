@@ -58,7 +58,7 @@ const LegalPage = ({
               <section
                 key={s.id}
                 id={s.id}
-                className='flex scroll-mt-6 flex-col gap-3 [&_a]:font-semibold [&_a]:text-brand-teal hover:[&_a]:underline [&_li]:pl-1 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5'
+                className='flex scroll-mt-6 flex-col gap-3 [&_a]:font-semibold [&_a]:text-brand-teal hover:[&_a]:underline [&_li]:pl-1 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-5'
               >
                 <h2 className='text-xl font-bold text-brand-ink'>
                   {i + 1}. {s.title}

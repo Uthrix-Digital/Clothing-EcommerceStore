@@ -52,10 +52,10 @@
     "notSetUp": "Not set up",
     "title": "Password & security",
     "descriptionPassword": "Changing your password signs you out on every other device.",
-    "descriptionGoogle": "You sign in with Google. Add a password to also sign in with your email.",
+    "descriptionSocial": "You sign in with {provider}. Add a password to also sign in with your email.",
     "methods": "Sign-in methods",
     "emailPassword": "Email & password",
-    "connectGoogle": "To connect Google, sign out and choose “Continue with Google” using this email address.",
+    "connectSocial": "To connect {provider}, sign out and choose “Continue with {provider}” with an account that uses this email address.",
     "otherDevices": "Other devices",
     "otherDevicesHint": "Signed in somewhere you don't recognize? Sign out everywhere except here.",
     "signOutOthers": "Sign out other devices"

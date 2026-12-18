@@ -2,10 +2,10 @@ import { getTranslations } from 'next-intl/server';
 import { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import SignUpForm from '@/features/auth/components/sign-up-form';
-import GoogleSignInButton from '@/features/auth/components/google-sign-in-button';
+import SocialSignIn from '@/features/auth/components/social-sign-in';
 import AuthCard from '@/features/auth/components/auth-card';
 import { getSession } from '@/lib/auth/guards';
-import { isGoogleEnabled } from '@/lib/auth';
+import { enabledSocialProviders } from '@/lib/auth';
 import { localizedCallbackPath } from '@/i18n/server';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,7 +32,7 @@ const SignUpPage = async (props: {
 
   return (
     <AuthCard title={t('title')} description={t('description')}>
-      {isGoogleEnabled && <GoogleSignInButton callbackUrl={target} />}
+      <SocialSignIn providers={enabledSocialProviders} callbackUrl={target} />
       <SignUpForm />
     </AuthCard>
   );

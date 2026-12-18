@@ -2,11 +2,16 @@ import { getTranslations } from 'next-intl/server';
 import { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import CredentialsSignInForm from '@/features/auth/components/credentials-signin-form';
-import GoogleSignInButton from '@/features/auth/components/google-sign-in-button';
+import SocialSignIn from '@/features/auth/components/social-sign-in';
 import AuthCard, { AuthNotice } from '@/features/auth/components/auth-card';
 import { getSession } from '@/lib/auth/guards';
-import { isGoogleEnabled } from '@/lib/auth';
+import { enabledSocialProviders } from '@/lib/auth';
 import { localizedCallbackPath } from '@/i18n/server';
+import {
+  isSocialProvider,
+  SOCIAL_PROVIDER_NAMES,
+  socialErrorKey,
+} from '@/features/auth/social';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('auth.pages');
@@ -17,10 +22,13 @@ const SignInPage = async (props: {
   searchParams: Promise<{
     callbackUrl?: string;
     reset?: string;
-    error?: string;
+    error?: string | string[];
+    provider?: string;
   }>;
 }) => {
-  const { callbackUrl, reset, error } = await props.searchParams;
+  const { callbackUrl, reset, provider, ...params } = await props.searchParams;
+  // Better Auth appends its own `error`, so there can be more than one
+  const error = [params.error].flat().at(-1);
   const target = await localizedCallbackPath(callbackUrl);
 
   const [session, t] = await Promise.all([
@@ -39,10 +47,14 @@ const SignInPage = async (props: {
       )}
       {error && (
         <AuthNotice variant='error'>
-          {error === 'google' ? t('googleFailed') : t('failed')}
+          {isSocialProvider(provider)
+            ? t(socialErrorKey(error), {
+                provider: SOCIAL_PROVIDER_NAMES[provider],
+              })
+            : t('failed')}
         </AuthNotice>
       )}
-      {isGoogleEnabled && <GoogleSignInButton callbackUrl={target} />}
+      <SocialSignIn providers={enabledSocialProviders} callbackUrl={target} />
       <CredentialsSignInForm />
     </AuthCard>
   );
