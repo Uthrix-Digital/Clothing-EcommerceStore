@@ -1,7 +1,9 @@
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
+import { canShowAvatar } from '@/lib/auth/avatar-url';
 
-// Round profile picture (User.image, from Google) or the name's initial
+// Round profile picture (User.image: a Google photo or our copy of a Facebook
+// one) or the name's initial
 const Avatar = ({
   name,
   image,
@@ -13,7 +15,7 @@ const Avatar = ({
 }) => {
   const sizeClass = size === 32 ? 'size-8 text-sm' : 'size-10 text-base';
 
-  if (image) {
+  if (canShowAvatar(image)) {
     return (
       <Image
         src={image}

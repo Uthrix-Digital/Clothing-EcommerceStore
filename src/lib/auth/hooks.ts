@@ -3,11 +3,13 @@ import 'server-only';
 import { createAuthMiddleware } from 'better-auth/api';
 import { prisma } from '@/lib/db/prisma';
 import { hashPassword, isLegacyHash } from './password';
+import { copyFacebookAvatar } from './avatar';
 
 // Runs after every Better Auth endpoint. When the endpoint created a session
 // (email sign-in, Google callback, auto sign-in after email verification):
 //  1. merge the guest cart into the user's cart;
-//  2. on email sign-in, re-hash a legacy Auth.js password with scrypt.
+//  2. on email sign-in, re-hash a legacy Auth.js password with scrypt;
+//  3. after a Facebook sign-in, keep a copy of the profile photo (avatar.ts).
 export const afterAuth = createAuthMiddleware(async (ctx) => {
   const newSession = ctx.context.newSession;
   if (!newSession) return;
@@ -20,6 +22,11 @@ export const afterAuth = createAuthMiddleware(async (ctx) => {
   const password = (ctx.body as { password?: unknown } | undefined)?.password;
   if (ctx.path === '/sign-in/email' && typeof password === 'string') {
     await upgradeLegacyHash(userId, password);
+  }
+
+  // Any social callback: copyFacebookAvatar acts only for Facebook users
+  if (ctx.path.startsWith('/callback/')) {
+    await copyFacebookAvatar(userId);
   }
 });
 
