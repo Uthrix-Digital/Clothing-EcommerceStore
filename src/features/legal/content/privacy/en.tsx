@@ -10,7 +10,7 @@ const PRIVACY: LegalDocument = {
   metaTitle: 'Privacy policy: how we protect your information',
   metaDescription: `How ${siteConfig.name} collects, uses and protects your personal information when you shop for toys and gifts online, including cookies and your choices.`,
   title: 'Privacy Policy',
-  updated: '2026-12-15',
+  updated: '2026-12-18',
   intro: (
     <p>
       This policy explains what personal information {siteConfig.name}{' '}
@@ -30,6 +30,14 @@ const PRIVACY: LegalDocument = {
               <strong>Account details:</strong> your name, email address and
               password when you register. Passwords are stored as a secure hash,
               never in plain text.
+            </li>
+            <li>
+              <strong>Google or Facebook sign-in:</strong> if you choose
+              &quot;Continue with Google&quot; or &quot;Continue with
+              Facebook&quot;, that service shares your name, email address and
+              profile photo with us, and an ID that links your account to it. We
+              never see your Google or Facebook password, and we never post
+              anything on your behalf.
             </li>
             <li>
               <strong>Delivery details:</strong> the full name and address you
@@ -242,10 +250,49 @@ const PRIVACY: LegalDocument = {
             <Link href='/user/orders'>My orders</Link>.
           </p>
           <p>
-            To request a copy of your data, ask us to correct it, or ask us to
-            delete your account, email{' '}
-            <a href={emailHref}>{siteConfig.contact.email}</a>. We may need to
-            keep some order records where the law requires it.
+            To request a copy of your data or ask us to correct it, email{' '}
+            <a href={emailHref}>{siteConfig.contact.email}</a>. To delete your
+            account, see <a href='#delete-account'>Deleting your account</a>.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: 'delete-account',
+      title: 'Deleting your account and data',
+      content: (
+        <>
+          <p>
+            You can delete your account yourself, including an account you
+            created with Google or Facebook:
+          </p>
+          <ol>
+            <li>
+              Sign in and open{' '}
+              <Link href='/user/profile?tab=delete'>
+                My account › Delete account
+              </Link>
+              .
+            </li>
+            <li>Type your email address to confirm, and delete the account.</li>
+          </ol>
+          <p>
+            This removes your profile, saved address, bag, reviews and every
+            sign-in method linked to the account (password, Google and
+            Facebook). Orders that are still on their way must be delivered or
+            cancelled first. We keep the records of past orders where tax and
+            accounting law requires it, without a link to an account.
+          </p>
+          <p>
+            If you can no longer sign in, email{' '}
+            <a href={emailHref}>{siteConfig.contact.email}</a> from the address
+            on your account and ask us to delete it; we do so within 30 days.
+          </p>
+          <p>
+            You can also remove our access in Facebook under Settings &amp;
+            privacy › Settings › Apps and websites, or in your Google Account
+            under Security › Third-party apps. That stops the sign-in but does
+            not delete your account with us.
           </p>
         </>
       ),

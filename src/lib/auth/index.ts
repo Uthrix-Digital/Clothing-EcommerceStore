@@ -10,11 +10,24 @@ import { sendResetPasswordEmail, sendVerifyEmail } from '@/lib/email';
 import { hashPassword, verifyPassword } from './password';
 import { afterAuth } from './hooks';
 
+import type { SocialProvider } from '@/features/auth/social';
+
 const googleClientId = process.env.GOOGLE_CLIENT_ID;
 const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
+const facebookClientId = process.env.FACEBOOK_CLIENT_ID;
+const facebookClientSecret = process.env.FACEBOOK_CLIENT_SECRET;
 
-// Google sign-in is offered only where its OAuth client is configured
+// Each social sign-in is offered only where its OAuth app is configured
 export const isGoogleEnabled = Boolean(googleClientId && googleClientSecret);
+export const isFacebookEnabled = Boolean(
+  facebookClientId && facebookClientSecret
+);
+
+// The social sign-in buttons to show, in display order
+export const enabledSocialProviders: SocialProvider[] = [
+  ...(isGoogleEnabled ? (['google'] as const) : []),
+  ...(isFacebookEnabled ? (['facebook'] as const) : []),
+];
 
 // Public origin of the app, used in email links and OAuth callbacks. Without
 // it Better Auth guesses from request headers, which a server action does not
@@ -59,18 +72,32 @@ export const auth = betterAuth({
     autoSignInAfterVerification: true,
   },
 
-  socialProviders: isGoogleEnabled
-    ? {
-        google: {
-          clientId: googleClientId!,
-          clientSecret: googleClientSecret!,
-        },
-      }
-    : {},
+  socialProviders: {
+    ...(isGoogleEnabled && {
+      google: {
+        clientId: googleClientId!,
+        clientSecret: googleClientSecret!,
+      },
+    }),
+    ...(isFacebookEnabled && {
+      facebook: {
+        clientId: facebookClientId!,
+        clientSecret: facebookClientSecret!,
+        // Facebook shares only an address the person has confirmed with Meta,
+        // but doesn't say so in the profile. Without an email (phone-only
+        // accounts, or the person declined it) Better Auth refuses the
+        // sign-in with `email_not_found`, which /sign-in explains.
+        mapProfileToUser: (profile) =>
+          profile.email ? { emailVerified: true } : {},
+      },
+    }),
+  },
   account: {
-    // Google verifies emails, so a Google sign-in may join an existing
-    // email/password account with the same address.
-    accountLinking: { enabled: true, trustedProviders: ['google'] },
+    // Google and Facebook only share confirmed emails, so their sign-in may
+    // join an existing account with the same address. Better Auth joins only
+    // accounts whose own email is verified (requireLocalEmailVerified), so an
+    // unconfirmed sign-up can't capture someone's social sign-in.
+    accountLinking: { enabled: true, trustedProviders: ['google', 'facebook'] },
   },
 
   // Database sessions without a cookie cache: every request reads the

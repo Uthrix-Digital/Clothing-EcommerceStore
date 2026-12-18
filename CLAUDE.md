@@ -95,7 +95,7 @@ prisma/                   schema.prisma, migrations/
 - Sessions are database rows, 30 days, **no cookie cache**: every request reads the session, so sign-outs, bans and role changes apply at once. `getSession()` in `guards.ts` caches it per request.
 - Email/password requires a verified email (`requireEmailVerification`). Sign-up doesn't sign in: the emailed link does (`autoSignInAfterVerification`) and lands on `/verify-email`. Signing in unverified resends the link.
 - Password reset: `/forgot-password` → email → `/api/auth/reset-password/<token>` → `/reset-password?token=`. A reset signs out every session.
-- Google sign-in is on only when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set (`isGoogleEnabled`). Accounts with the same email link automatically.
+- Social sign-in (Google, Facebook; `features/auth/social.ts`): each is on only when its keys are set (`GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`, `FACEBOOK_CLIENT_ID`/`FACEBOOK_CLIENT_SECRET`); `enabledSocialProviders` (`lib/auth`) drives the buttons (`SocialSignIn`, sign-in and sign-up) and the profile Security section. One button signs up or signs in (`signInWithSocial`). A sign-in with the same email joins an existing account only if that account's email is verified (Better Auth's `requireLocalEmailVerified`). Failures return to `/sign-in?provider=<id>&error=<code>` and `socialErrorKey` picks the message; Facebook without an email (phone-only accounts, or email declined) is `email_not_found`. Meta app setup and the data deletion URL (`/privacy-policy#delete-account`): `docs/DEPLOYMENT.md`.
 - Passwords: scrypt (`password.ts`). Accounts from the Auth.js era still hold a hex HMAC hash keyed with `ENCRYPTION_KEY`; they verify, and `hooks.ts` re-hashes them on sign-in. Hashes live on `Account.password` (`providerId = 'credential'`), not on User.
 - `hooks.ts` runs after any endpoint that creates a session: merges the guest cart (`sessionCartId` cookie) into the user's cart when it has items. Sign-out keeps the user's cart and gives the browser a new `sessionCartId`.
 - Auth server actions (`features/auth/actions.ts`) call `auth.api.*` with `headers: await headers()` and map Better Auth error codes to messages.
@@ -147,7 +147,7 @@ prisma/                   schema.prisma, migrations/
 - Product create/edit/delete (`revalidateProductPages`) also revalidates the sitemap and llms files and pings IndexNow (`lib/indexnow.ts`, `INDEXNOW_KEY`, Production only) in `after()`.
 
 ## Gotchas
-- Auth env: `BETTER_AUTH_SECRET` (falls back to `NEXTAUTH_SECRET`), `BETTER_AUTH_URL` (falls back to `NEXT_PUBLIC_SERVER_URL`; must match the origin being served, e.g. `next start -p 3002`), `RESEND_API_KEY` + `SENDER_EMAIL` (verification and reset emails), optional `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`.
+- Auth env: `BETTER_AUTH_SECRET` (falls back to `NEXTAUTH_SECRET`), `BETTER_AUTH_URL` (falls back to `NEXT_PUBLIC_SERVER_URL`; must match the origin being served, e.g. `next start -p 3002`), `RESEND_API_KEY` + `SENDER_EMAIL` (verification and reset emails), optional `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` and `FACEBOOK_CLIENT_ID`/`FACEBOOK_CLIENT_SECRET`.
 - Keep `ENCRYPTION_KEY` set and unchanged while legacy HMAC hashes remain: without it those users can't sign in (they can still reset their password). Never commit `.env`.
 - Prisma's engine DLL is locked while `next dev` runs on Windows, so stop the dev server before `prisma generate` / `npm install`.
 - Lint is clean; CI enforces it, so keep it that way.

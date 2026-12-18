@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { Metadata } from 'next';
 import { MapPinIcon, Trash2Icon, UserIcon } from 'lucide-react';
 import PageBanner from '@/components/shared/page-banner';
-import { isGoogleEnabled } from '@/lib/auth';
+import { enabledSocialProviders } from '@/lib/auth';
 import { canSendSms } from '@/lib/sms';
 import { getMyAccount } from '@/features/users/queries';
 import { getMyOrderStats, getMyOrders } from '@/features/orders/queries';
@@ -89,8 +89,8 @@ const TabContent = async ({
       return (
         <SecuritySection
           hasPassword={account.hasPassword}
-          hasGoogle={account.hasGoogle}
-          googleAvailable={isGoogleEnabled}
+          connected={account.socialProviders}
+          available={enabledSocialProviders}
         />
       );
 

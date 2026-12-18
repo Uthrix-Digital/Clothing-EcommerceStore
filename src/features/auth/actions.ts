@@ -12,7 +12,8 @@ import {
   signInFormSchema,
   signUpFormSchema,
 } from '@/features/auth/schemas';
-import { auth, isGoogleEnabled } from '@/lib/auth';
+import { auth, enabledSocialProviders } from '@/lib/auth';
+import { isSocialProvider } from '@/features/auth/social';
 import { requireUser } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db/prisma';
 import { getTranslations } from 'next-intl/server';
@@ -146,22 +147,27 @@ export async function signUpUser(
   }
 }
 
-// Start Google sign-in: redirects to Google, which returns to
-// /api/auth/callback/google
-export async function signInWithGoogle(formData: FormData) {
-  if (!isGoogleEnabled) return localizedRedirect('/sign-in');
+// Start Google or Facebook sign-in (the form's `provider`): redirects to the
+// provider, which returns to /api/auth/callback/<provider>. The same button
+// signs up a new customer. A failure lands on
+// /sign-in?provider=<provider>&error=<code> (Better Auth adds `error`).
+export async function signInWithSocial(formData: FormData) {
+  const provider = formData.get('provider');
+  if (!isSocialProvider(provider) || !enabledSocialProviders.includes(provider))
+    return localizedRedirect('/sign-in');
 
+  const errorPath = await localizedPath(`/sign-in?provider=${provider}`);
   const { url } = await auth.api.signInSocial({
     body: {
-      provider: 'google',
+      provider,
       callbackURL: await formCallbackUrl(formData),
-      errorCallbackURL: await localizedPath('/sign-in?error=google'),
+      errorCallbackURL: errorPath,
       disableRedirect: true,
     },
     headers: await headers(),
   });
 
-  if (!url) return localizedRedirect('/sign-in?error=google');
+  if (!url) return localizedRedirect(`/sign-in?provider=${provider}&error=1`);
   redirect(url);
 }
 

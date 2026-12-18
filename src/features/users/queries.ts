@@ -5,9 +5,10 @@ import { PAGE_SIZE } from '@/config/pagination';
 import { Prisma } from '@prisma/client';
 import { requireAdmin, requireUser } from '@/lib/auth/guards';
 import { ShippingAddress } from '@/features/checkout/types';
+import { isSocialProvider } from '@/features/auth/social';
 
 // The signed-in user's profile for the account page, with how they can sign
-// in (email/password and/or Google)
+// in (email/password, Google, Facebook)
 export async function getMyAccount() {
   const { userId } = await requireUser();
 
@@ -42,7 +43,8 @@ export async function getMyAccount() {
     hasPassword: user.account.some(
       (a) => a.providerId === 'credential' && !!a.password
     ),
-    hasGoogle: providers.includes('google'),
+    // Social sign-ins linked to the account
+    socialProviders: providers.filter(isSocialProvider),
   };
 }
 
