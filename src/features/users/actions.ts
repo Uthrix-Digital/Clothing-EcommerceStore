@@ -20,6 +20,7 @@ import {
   type SendCodeResult,
 } from '@/features/users/phone';
 import { prisma } from '@/lib/db/prisma';
+import { deleteAvatarFile } from '@/lib/auth/avatar';
 import { formatError } from '@/lib/utils';
 import {
   CheckoutDetailsInput,
@@ -166,7 +167,11 @@ export async function deleteUser(id: string) {
   try {
     if (id === userId) throw new Error('You cannot delete your own account');
 
-    await prisma.user.delete({ where: { id } });
+    const { image } = await prisma.user.delete({
+      where: { id },
+      select: { image: true },
+    });
+    await deleteAvatarFile(image);
 
     revalidatePath('/admin/users');
 
@@ -245,8 +250,11 @@ export async function deleteMyAccount(
     // Ends this session and clears the auth cookie
     await auth.api.signOut({ headers: await headers() });
 
-    await prisma.$transaction(async (tx) => {
-      await tx.user.delete({ where: { id: userId } });
+    const image = await prisma.$transaction(async (tx) => {
+      const { image } = await tx.user.delete({
+        where: { id: userId },
+        select: { image: true },
+      });
 
       for (const { productId } of reviewed) {
         const stats = await tx.review.aggregate({
@@ -259,7 +267,9 @@ export async function deleteMyAccount(
           data: { rating: stats._avg.rating ?? 0, numReviews: stats._count },
         });
       }
+      return image;
     });
+    await deleteAvatarFile(image);
   } catch (error) {
     return { success: false, message: await localizedError(error) };
   }

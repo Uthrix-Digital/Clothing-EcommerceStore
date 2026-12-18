@@ -24,6 +24,8 @@ export const PUBLIC_PREFIXES = [
   'categories/',
   'blog/',
   'age-ranges/',
+  // Copies of Facebook profile photos (lib/auth/avatar.ts)
+  'avatars/',
 ] as const;
 
 // Bank transfer slips (features/orders/payment-slips.ts). Private: they hold
