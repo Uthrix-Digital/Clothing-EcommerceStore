@@ -4,7 +4,6 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  BabyIcon,
   ChevronDownIcon,
   GalleryHorizontalIcon,
   LandmarkIcon,
@@ -32,7 +31,6 @@ const links: (NavLink | NavGroup)[] = [
   { title: 'Overview', href: '/admin/overview', icon: LayoutDashboardIcon },
   { title: 'Products', href: '/admin/products', icon: PackageIcon },
   { title: 'Categories', href: '/admin/categories', icon: TagsIcon },
-  { title: 'Age ranges', href: '/admin/age-ranges', icon: BabyIcon },
   { title: 'Orders', href: '/admin/orders', icon: ShoppingBagIcon },
   { title: 'Expenses', href: '/admin/expenses', icon: WalletIcon },
   { title: 'Meta campaigns', href: '/admin/campaigns', icon: MegaphoneIcon },

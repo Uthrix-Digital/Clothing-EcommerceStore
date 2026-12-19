@@ -5,7 +5,6 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth/guards';
 import { getCategoryOptions } from '@/features/categories/queries';
-import { getAgeRangeOptions } from '@/features/age-ranges/queries';
 
 export const metadata: Metadata = {
   title: 'Update Product',
@@ -20,11 +19,10 @@ const AdminProductUpdatePage = async (props: {
 
   const { id } = await props.params;
 
-  const [product, movements, categories, ageRanges] = await Promise.all([
+  const [product, movements, categories] = await Promise.all([
     getProductById(id),
     getStockMovements(id),
     getCategoryOptions(),
-    getAgeRangeOptions(),
   ]);
 
   if (!product) return notFound();
@@ -38,7 +36,6 @@ const AdminProductUpdatePage = async (props: {
         product={product}
         productId={product.id}
         categories={categories}
-        ageRanges={ageRanges}
       />
 
       <StockHistory movements={movements} />

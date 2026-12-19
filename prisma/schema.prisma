@@ -118,10 +118,10 @@ model Subcategory {
   @@index([categoryId, isActive, position])
 }
 
-// Age ranges for "Shop by age" (home page section and the /search sidebar),
-// managed on /admin/age-ranges. label is the big text ("0 - 2"), unit the
-// line under it ("Years"). image holds /api/files/age-ranges/<key>, shown
-// inside a coloured blob. A product can suit several ranges.
+// Age ranges were removed from the store (Dec 2026): no code reads or writes
+// AgeRange or ProductAgeRange any more. The tables (and their photos under
+// age-ranges/ in the bucket) are dropped in a follow-up migration once that
+// code is live everywhere, because migrations run before the new code does.
 model AgeRange {
   id        String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   label     String
@@ -140,7 +140,7 @@ model AgeRange {
   @@index([isActive, position])
 }
 
-// Which age ranges a product suits. Rows go with either side.
+// Unused, see AgeRange. Rows go with either side.
 model ProductAgeRange {
   productId  String   @db.Uuid
   product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)

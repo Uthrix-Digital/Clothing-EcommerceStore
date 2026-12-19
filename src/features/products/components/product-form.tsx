@@ -29,8 +29,6 @@ import {
 } from '@/components/ui/select';
 import Link from 'next/link';
 import { CategoryOption } from '@/features/categories/types';
-import { AgeRangeOption } from '@/features/age-ranges/types';
-import { ageRangeName } from '@/features/age-ranges/format';
 import slugify from 'slugify';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -73,13 +71,11 @@ const ProductForm = ({
   product,
   productId,
   categories,
-  ageRanges,
 }: {
   type: 'Create' | 'Update';
   product?: ProductWithColors;
   productId?: string;
   categories: CategoryOption[];
-  ageRanges: AgeRangeOption[];
 }) => {
   const router = useRouter();
   const { toast } = useToast();
@@ -355,63 +351,6 @@ const ProductForm = ({
                     'Groups the product inside its category in the shop.'
                   )}
                 </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          {/* Age ranges */}
-          <FormField
-            control={form.control}
-            name='ageRangeIds'
-            render={({ field }) => (
-              <FormItem className='w-full'>
-                <FormLabel>Suitable ages</FormLabel>
-                {ageRanges.length === 0 ? (
-                  <FormDescription>
-                    No age ranges yet.{' '}
-                    <Link
-                      href='/admin/age-ranges/create'
-                      target='_blank'
-                      className='underline'
-                    >
-                      Add one
-                    </Link>
-                    , then reload this page.
-                  </FormDescription>
-                ) : (
-                  <>
-                    <div className='flex flex-wrap gap-x-5 gap-y-2 pt-1'>
-                      {ageRanges.map((range) => {
-                        const checked = (field.value ?? []).includes(range.id);
-                        return (
-                          <label
-                            key={range.id}
-                            className='flex items-center gap-2 text-sm font-normal'
-                          >
-                            <Checkbox
-                              checked={checked}
-                              onCheckedChange={(on) =>
-                                field.onChange(
-                                  on === true
-                                    ? [...(field.value ?? []), range.id]
-                                    : (field.value ?? []).filter(
-                                        (id) => id !== range.id
-                                      )
-                                )
-                              }
-                            />
-                            {ageRangeName(range)}
-                            {!range.isActive && ' (hidden)'}
-                          </label>
-                        );
-                      })}
-                    </div>
-                    <FormDescription>
-                      Tick every range the product suits. It shows under each
-                      one in &quot;Shop by age&quot;.
-                    </FormDescription>
-                  </>
-                )}
                 <FormMessage />
               </FormItem>
             )}

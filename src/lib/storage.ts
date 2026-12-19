@@ -23,7 +23,6 @@ export const PUBLIC_PREFIXES = [
   'banners/',
   'categories/',
   'blog/',
-  'age-ranges/',
   // Copies of Facebook profile photos (lib/auth/avatar.ts)
   'avatars/',
 ] as const;

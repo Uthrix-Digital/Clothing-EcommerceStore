@@ -38,27 +38,17 @@ export const getProductBySlug = cache(async (slug: string) => {
       subcategory: {
         select: { name: true, slug: true, isActive: true },
       },
-      ageRanges: {
-        where: { ageRange: { isActive: true } },
-        orderBy: { ageRange: { position: 'asc' } },
-        select: {
-          ageRange: {
-            select: { label: true, unit: true, slug: true },
-          },
-        },
-      },
     },
   });
   if (!product) return null;
 
-  // Hidden subcategories and age ranges don't show in the store
-  const { subcategory, ageRanges, ...rest } = product;
+  // Hidden subcategories don't show in the store
+  const { subcategory, ...rest } = product;
   return {
     ...rest,
     colors: parseProductColors(product.colors),
     videos: parseProductVideos(product.videos),
     subcategory: subcategory?.isActive ? subcategory : null,
-    ageRanges: ageRanges.map((a) => a.ageRange),
   };
 });
 
@@ -99,16 +89,13 @@ export async function getCatalogForCrawlers() {
 export async function getProductById(productId: string) {
   const data = await prisma.product.findFirst({
     where: { id: productId },
-    include: { ageRanges: { select: { ageRangeId: true } } },
   });
   if (!data) return null;
 
-  const { ageRanges, ...product } = data;
   return convertToPlainObject({
-    ...product,
-    colors: parseProductColors(product.colors),
-    videos: parseProductVideos(product.videos),
-    ageRangeIds: ageRanges.map((a) => a.ageRangeId),
+    ...data,
+    colors: parseProductColors(data.colors),
+    videos: parseProductVideos(data.videos),
   });
 }
 
@@ -119,7 +106,6 @@ export async function getAllProducts({
   page,
   category,
   subcategory,
-  age,
   price,
   sort,
 }: {
@@ -129,8 +115,6 @@ export async function getAllProducts({
   category?: string;
   // A subcategory slug: only counts together with a (real) category
   subcategory?: string;
-  // An age range slug
-  age?: string;
   price?: string;
   sort?: string;
 }) {
@@ -170,12 +154,6 @@ export async function getAllProducts({
           }
         : {};
 
-  // Age filter, by the range's slug
-  const ageFilter: Prisma.ProductWhereInput =
-    age && age !== 'all'
-      ? { ageRanges: { some: { ageRange: { slug: age } } } }
-      : {};
-
   // Price filter
   const priceFilter: Prisma.ProductWhereInput =
     price && price !== 'all'
@@ -190,7 +168,6 @@ export async function getAllProducts({
   const where: Prisma.ProductWhereInput = {
     ...queryFilter,
     ...categoryFilter,
-    ...ageFilter,
     ...priceFilter,
   };
 
