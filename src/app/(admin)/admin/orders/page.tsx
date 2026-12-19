@@ -17,7 +17,7 @@ import {
   ORDER_STATUSES,
 } from '@/features/orders/status';
 import OrderStatusBadge from '@/features/orders/components/admin/order-status-badge';
-import { cn, formatCurrency, formatDateTime } from '@/lib/utils';
+import { cn, formatCurrency, formatDateTime, formatNumber } from '@/lib/utils';
 import { formatOrderRef } from '@/features/orders/reference';
 import {
   isBankTransfer,
@@ -29,10 +29,20 @@ import Link from 'next/link';
 import Pagination from '@/components/shared/pagination';
 import DeleteDialog from '@/components/shared/delete-dialog';
 import { requireAdmin } from '@/lib/auth/guards';
-import { PlusIcon } from 'lucide-react';
+import {
+  CreditCard,
+  PlusIcon,
+  ReceiptIcon,
+  ShoppingBagIcon,
+  TruckIcon,
+} from 'lucide-react';
+import KpiCard from '@/features/dashboard/components/admin/kpi-card';
+import { getActionQueue } from '@/features/dashboard/queries';
+import OrderQuickView from '@/features/orders/components/admin/order-quick-view';
 import {
   balanceDue,
   FULFILMENT_STAGE_LABELS,
+  isFulfilmentStage,
   isOrderSource,
   ORDER_SOURCE_LABELS,
   ORDER_SOURCES,
@@ -47,6 +57,8 @@ export const metadata: Metadata = {
 
 // The status tab for bank transfers waiting for the admin to confirm the money
 const AWAITING_TRANSFER = 'awaiting-transfer';
+// The status tab for every order still on its way (pending or paid)
+const OPEN = 'open';
 
 // What the admin has to check a bank transfer against
 const transferProof = (order: {
@@ -66,6 +78,7 @@ const AdminOrdersPage = async (props: {
     query?: string;
     status?: string;
     source?: string;
+    fulfilment?: string;
   }>;
 }) => {
   const {
@@ -73,25 +86,33 @@ const AdminOrdersPage = async (props: {
     query: searchText,
     status: statusParam,
     source: sourceParam,
+    fulfilment: fulfilmentParam,
   } = await props.searchParams;
   const source = isOrderSource(sourceParam) ? sourceParam : undefined;
+  const fulfilment = isFulfilmentStage(fulfilmentParam)
+    ? fulfilmentParam
+    : undefined;
 
   await requireAdmin();
 
   const awaitingTransfer = statusParam === AWAITING_TRANSFER;
+  const open = statusParam === OPEN;
   const status = isOrderStatus(statusParam) ? statusParam : undefined;
-  // The tab that is open: a status, the transfer queue, or All
-  const activeTab = awaitingTransfer ? AWAITING_TRANSFER : status;
+  // The tab that is open: a status, open orders, the transfer queue, or All
+  const activeTab = awaitingTransfer ? AWAITING_TRANSFER : open ? OPEN : status;
 
-  const [orders, awaitingCount] = await Promise.all([
+  const [orders, awaitingCount, queue] = await Promise.all([
     getAllOrders({
       page: Number(page) || 1,
       query: searchText,
       status,
       source,
+      fulfilment,
       awaitingTransfer,
+      open,
     }),
     countOrdersAwaitingTransfer(),
+    getActionQueue(),
   ]);
 
   // Tabs keep the search text and go back to page 1. tabSource has no
@@ -110,6 +131,7 @@ const AdminOrdersPage = async (props: {
 
   const tabs: { label: string; value?: string }[] = [
     { label: 'All', value: undefined },
+    { label: 'Open', value: OPEN },
     ...ORDER_STATUSES.map((s) => ({ label: ORDER_STATUS_LABELS[s], value: s })),
     {
       label: `Awaiting transfer${awaitingCount > 0 ? ` (${awaitingCount})` : ''}`,
@@ -140,6 +162,40 @@ const AdminOrdersPage = async (props: {
           </div>
         )}
       </div>
+
+      <section
+        aria-label='Order figures'
+        className='grid gap-3 sm:grid-cols-2 xl:grid-cols-4'
+      >
+        <KpiCard
+          title='Open orders'
+          icon={<ShoppingBagIcon className='size-4' />}
+          value={formatNumber(
+            queue.awaitingPayment.count + queue.toDeliver.count
+          )}
+          hint='Pending or paid, not delivered yet'
+        />
+        <KpiCard
+          title='To collect'
+          icon={<CreditCard className='size-4' />}
+          value={formatCurrency(queue.awaitingPayment.balance, {
+            cents: false,
+          })}
+          hint={`${formatNumber(queue.awaitingPayment.count)} unpaid orders`}
+        />
+        <KpiCard
+          title='Bank transfers to check'
+          icon={<ReceiptIcon className='size-4' />}
+          value={formatNumber(queue.awaitingTransfer)}
+          hint='Confirm the money before marking paid'
+        />
+        <KpiCard
+          title='Paid, to deliver'
+          icon={<TruckIcon className='size-4' />}
+          value={formatNumber(queue.toDeliver.count)}
+          hint={formatCurrency(queue.toDeliver.value, { cents: false })}
+        />
+      </section>
 
       <nav aria-label='Filter by status' className='flex flex-wrap gap-2'>
         {tabs.map((tab) => {
@@ -182,6 +238,19 @@ const AdminOrdersPage = async (props: {
           );
         })}
       </nav>
+
+      {fulfilment && (
+        <p className='flex flex-wrap items-center gap-2 text-sm'>
+          Showing open orders at the stage{' '}
+          <strong>{FULFILMENT_STAGE_LABELS[fulfilment]}</strong>
+          <Link
+            href={tabHref(activeTab, source)}
+            className='text-brand-teal hover:underline'
+          >
+            Show all stages
+          </Link>
+        </p>
+      )}
 
       {awaitingTransfer && (
         <p className='text-sm text-muted-foreground'>
@@ -262,7 +331,11 @@ const AdminOrdersPage = async (props: {
                     </span>
                   )}
                 </TableCell>
-                <TableCell>
+                <TableCell className='whitespace-nowrap'>
+                  <OrderQuickView
+                    orderId={order.id}
+                    orderRef={formatOrderRef(order.id)}
+                  />
                   <Button
                     render={<Link href={`/admin/orders/${order.id}`} />}
                     nativeButton={false}

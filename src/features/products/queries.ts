@@ -5,6 +5,7 @@ import { prisma } from '@/lib/db/prisma';
 import { convertToPlainObject } from '@/lib/utils';
 import {
   LATEST_PRODUCTS_LIMIT,
+  LOW_STOCK_THRESHOLD,
   NEW_ARRIVALS_CATEGORY,
   NEW_ARRIVALS_LIMIT,
 } from '@/features/products/constants';
@@ -122,6 +123,7 @@ export async function getAllProducts({
   age,
   price,
   sort,
+  stock,
 }: {
   query: string;
   limit?: number;
@@ -133,6 +135,9 @@ export async function getAllProducts({
   age?: string;
   price?: string;
   sort?: string;
+  // Admin list only: 'low' (at or below LOW_STOCK_THRESHOLD, sold out
+  // included) or 'out' (none left)
+  stock?: 'low' | 'out';
 }) {
   // Query filter
   const queryFilter: Prisma.ProductWhereInput =
@@ -187,11 +192,19 @@ export async function getAllProducts({
         }
       : {};
 
+  const stockFilter: Prisma.ProductWhereInput =
+    stock === 'out'
+      ? { stock: { lte: 0 } }
+      : stock === 'low'
+        ? { stock: { lte: LOW_STOCK_THRESHOLD } }
+        : {};
+
   const where: Prisma.ProductWhereInput = {
     ...queryFilter,
     ...categoryFilter,
     ...ageFilter,
     ...priceFilter,
+    ...stockFilter,
   };
 
   const [data, dataCount] = await Promise.all([
@@ -217,6 +230,30 @@ export async function getAllProducts({
   return {
     data,
     totalPages: Math.ceil(dataCount / limit),
+  };
+}
+
+// Headline stock figures for the admin products list
+export async function getProductStockSummary() {
+  await requireAdmin();
+
+  const [products, lowStock, outOfStock, units] = await Promise.all([
+    prisma.product.count(),
+    prisma.product.count({
+      where: { stock: { gt: 0, lte: LOW_STOCK_THRESHOLD } },
+    }),
+    prisma.product.count({ where: { stock: { lte: 0 } } }),
+    prisma.product.aggregate({
+      where: { stock: { gt: 0 } },
+      _sum: { stock: true },
+    }),
+  ]);
+
+  return {
+    products,
+    lowStock,
+    outOfStock,
+    unitsInStock: units._sum.stock ?? 0,
   };
 }
 

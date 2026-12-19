@@ -1,4 +1,4 @@
-import type { OrderSource } from '@/features/orders/channels';
+import type { FulfilmentStage, OrderSource } from '@/features/orders/channels';
 
 // What the admin dashboard queries return. Money is a decimal string, as
 // everywhere else in the app; counts are numbers.
@@ -75,4 +75,30 @@ export type ActionQueue = {
   awaitingPayment: { count: number; value: string; balance: string };
   awaitingTransfer: number;
   toDeliver: { count: number; value: string };
+};
+
+// Counters in the admin top bar, on every admin page
+export type AdminCounters = {
+  openOrders: number;
+  awaitingTransfer: number;
+  lowStock: number;
+};
+
+// Open orders (pending or paid) at one fulfilment stage
+export type PipelineStage = {
+  stage: FulfilmentStage;
+  orders: number;
+  // Of those, not paid yet
+  unpaid: number;
+  value: string;
+};
+
+// What sold of each product in a window: units and item revenue
+export type ProductSales = { units: number; revenue: string };
+
+// One account's buying, for the customers list
+export type CustomerStats = {
+  orders: number;
+  spent: string;
+  lastOrderAt: Date | null;
 };

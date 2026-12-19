@@ -9,6 +9,7 @@ import AdminNav from '@/components/admin/admin-nav';
 import AdminMobileNav from '@/components/admin/admin-mobile-nav';
 import AdminSearch from '@/components/admin/admin-search';
 import AdminUserMenu from '@/components/admin/admin-user-menu';
+import AdminCounters from '@/components/admin/admin-counters';
 
 // Never index the admin.
 export const metadata: Metadata = { robots: noIndex };
@@ -46,7 +47,10 @@ export default async function AdminLayout({
           <Suspense>
             <AdminSearch />
           </Suspense>
-          <div className='ml-auto'>
+          <div className='ml-auto flex items-center gap-3'>
+            <Suspense>
+              <AdminCounters />
+            </Suspense>
             <AdminUserMenu />
           </div>
         </header>
