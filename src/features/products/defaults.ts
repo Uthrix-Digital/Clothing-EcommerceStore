@@ -7,7 +7,6 @@ export const productDefaultValues = {
   slug: '',
   categoryId: '',
   subcategoryId: null,
-  ageRangeIds: [],
   images: [],
   brand: '',
   description: '',

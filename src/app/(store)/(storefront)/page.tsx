@@ -5,7 +5,6 @@ import {
   getFeaturedProducts,
 } from '@/features/products/queries';
 import { getStoreCategories } from '@/features/categories/queries';
-import { getStoreAgeRanges } from '@/features/age-ranges/queries';
 import { Product } from '@/features/products/types';
 import { HOME_NEW_ARRIVALS_LIMIT } from '@/features/products/constants';
 import { getHeaderBag } from '@/components/layout/header-bag';
@@ -19,7 +18,6 @@ import {
 } from '@/features/banners/queries';
 import NewThisWeek from '@/features/home/components/new-this-week';
 import CollectionsShowcase from '@/features/home/components/collections-showcase';
-import ShopByAge from '@/features/home/components/shop-by-age';
 import PromoBanners from '@/features/home/components/promo-banners';
 import Testimonials from '@/features/home/components/testimonials';
 import { getFeaturedReviews } from '@/features/reviews/queries';
@@ -42,7 +40,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // Home page, following the Figma design: the "New collection" hero with
 // the newest products, "New this week", the collections with category tabs,
-// then the store's own content (campaign slides, promo banners, ages,
+// then the store's own content (campaign slides, promo banners,
 // "Our approach" photos, reviews, articles, newsletter and the about/FAQ
 // block that search engines read).
 const Homepage = async () => {
@@ -51,7 +49,6 @@ const Homepage = async () => {
     promoBanners,
     galleryPhotos,
     categories,
-    ageRanges,
     featured,
     newest,
     topRated,
@@ -63,7 +60,6 @@ const Homepage = async () => {
     getActiveFeaturedBanners(),
     getActiveGalleryPhotos(),
     getStoreCategories(),
-    getStoreAgeRanges(),
     getFeaturedProducts(),
     getAllProducts({
       query: 'all',
@@ -112,7 +108,6 @@ const Homepage = async () => {
       />
       {slides.length > 0 && <HeroCarousel slides={slides} />}
       <PromoBanners banners={promoBanners} />
-      <ShopByAge ageRanges={ageRanges} />
       <PhotoGallery
         photos={galleryPhotos}
         fallback={newArrivals.slice(0, 4).map((product) => ({

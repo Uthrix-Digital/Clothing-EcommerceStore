@@ -18,8 +18,6 @@ import {
   findSubcategory,
   getStoreCategories,
 } from '@/features/categories/queries';
-import { getStoreAgeRanges } from '@/features/age-ranges/queries';
-import { ageRangeName } from '@/features/age-ranges/format';
 import { permanentRedirect } from 'next/navigation';
 import { getMyBag } from '@/features/bag/queries';
 import { Product } from '@/features/products/types';
@@ -41,14 +39,12 @@ import TrackEvent from '@/features/analytics/components/track-event';
 //   are the shop's listing pages: indexable, with that clean URL as
 //   canonical whatever sort or view is chosen.
 // - Page 2+ of those: not indexed, but followed to reach the products.
-// - An age filter: not indexed, but followed (it overlaps the categories).
 // - A text query or price filter: never indexed (endless near-duplicates).
 export async function generateMetadata(props: {
   searchParams: Promise<{
     q?: string;
     category?: string;
     sub?: string;
-    age?: string;
     price?: string;
     page?: string;
   }>;
@@ -57,14 +53,12 @@ export async function generateMetadata(props: {
     q = 'all',
     category = 'all',
     sub = 'all',
-    age = 'all',
     price = 'all',
     page = '1',
   } = await props.searchParams;
 
   const isQuerySet = q !== 'all' && q.trim() !== '';
   const isCategorySet = category !== 'all' && category.trim() !== '';
-  const isAgeSet = age !== 'all' && age.trim() !== '';
   const isPriceSet = price !== 'all' && price.trim() !== '';
   const isFirstPage = Number(page) <= 1;
   const store = { name: siteConfig.name, tagline: 'Wear it your way.' };
@@ -89,17 +83,6 @@ export async function generateMetadata(props: {
       title: 'New Arrivals',
       description: `The newest styles at ${(store).name}. ${(store).tagline}`,
       robots: noIndexFollow,
-    };
-  }
-
-  if (isAgeSet) {
-    const ranges = await getStoreAgeRanges();
-    const known = ranges.find((r) => r.slug === age);
-    const ages = known ? ageRangeName(known) : age;
-    return {
-      title: `Kids clothing for ages ${ages}`,
-      description: `Shop kids clothing for ages ${({ ages, ...store }).ages} at ${({ ages, ...store }).name}. ${({ ages, ...store }).tagline} Island-wide delivery across Sri Lanka.`,
-      robots: known ? noIndexFollow : noIndex,
     };
   }
 
@@ -173,7 +156,6 @@ const SearchPage = async (props: {
     q?: string;
     category?: string;
     sub?: string;
-    age?: string;
     price?: string;
     sort?: string;
     page?: string;
@@ -184,7 +166,6 @@ const SearchPage = async (props: {
     q = 'all',
     category = 'all',
     sub = 'all',
-    age = 'all',
     price = 'all',
     sort = 'newest',
     page = '1',
@@ -194,11 +175,10 @@ const SearchPage = async (props: {
   const newArrivalsLabel = 'New Arrivals';
 
   // A filter URL: the current filters with some changed. Category,
-  // subcategory, age and price combine; defaults are left out of the URL.
+  // subcategory and price combine; defaults are left out of the URL.
   const getFilterUrl = ({
     c,
     sb,
-    a,
     p,
     s,
     pg,
@@ -207,14 +187,13 @@ const SearchPage = async (props: {
   }: {
     c?: string;
     sb?: string;
-    a?: string;
     p?: string;
     s?: string;
     pg?: string;
     v?: string;
     query?: string;
   }) => {
-    const params = { q, category, sub, age, price, sort, page, view };
+    const params = { q, category, sub, price, sort, page, view };
 
     if (c) {
       params.category = c;
@@ -222,20 +201,18 @@ const SearchPage = async (props: {
       params.sub = 'all';
     }
     if (sb) params.sub = sb;
-    if (a) params.age = a;
     if (p) params.price = p;
     if (s) params.sort = s;
     if (pg) params.page = pg;
     if (v) params.view = v;
     if (query) params.q = query;
     // Changing a filter starts again from the first page
-    if (c || sb || a || p || query) params.page = '1';
+    if (c || sb || p || query) params.page = '1';
 
     const defaults: Record<string, string> = {
       q: 'all',
       category: 'all',
       sub: 'all',
-      age: 'all',
       price: 'all',
       sort: 'newest',
       page: '1',
@@ -251,7 +228,6 @@ const SearchPage = async (props: {
 
   const hasCategory = category !== 'all' && category !== '';
   const isNewArrivals = category === NEW_ARRIVALS_CATEGORY;
-  const hasAge = age !== 'all' && age !== '';
 
   // Links from before categories had slugs used the name
   // (?category=Felt%20Toys): send them to the slug URL for good.
@@ -266,23 +242,19 @@ const SearchPage = async (props: {
   const currentSub =
     current && hasSub ? await findSubcategory(current.id, sub) : null;
 
-  const [products, categories, ageRanges, popular, bag] = await Promise.all([
+  const [products, categories, popular, bag] = await Promise.all([
     getAllProducts({
       query: q,
       category,
       subcategory: hasSub ? sub : undefined,
-      age,
       price,
       sort,
       page: Number(page),
     }),
     getStoreCategories(),
-    getStoreAgeRanges(),
     getAllProducts({ query: 'all', page: 1, limit: 3, sort: 'rating' }),
     getBagSafe(),
   ]);
-  const currentAge = hasAge ? ageRanges.find((r) => r.slug === age) : undefined;
-  const ageLabel = currentAge ? ageRangeName(currentAge) : age;
 
   const items = convertToPlainObject(products.data) as Product[];
   const popularItems = convertToPlainObject(popular.data) as Product[];
@@ -298,9 +270,7 @@ const SearchPage = async (props: {
       ? subLabel
       : hasCategory
         ? categoryLabel
-        : hasAge
-          ? `Ages ${ageLabel}`
-          : 'All products';
+        : 'All products';
 
   const crumbs: Crumb[] = [
     { label: 'Home', href: '/' },
@@ -321,10 +291,6 @@ const SearchPage = async (props: {
     },
     hasCategory && { label: categoryLabel, href: getFilterUrl({ c: 'all' }) },
     hasSub && { label: subLabel, href: getFilterUrl({ sb: 'all' }) },
-    hasAge && {
-      label: `Ages ${ageLabel}`,
-      href: getFilterUrl({ a: 'all' }),
-    },
     price !== 'all' && {
       label: price
         .split('-')
@@ -411,29 +377,6 @@ const SearchPage = async (props: {
         </ul>
       </SidebarCard>
 
-      {ageRanges.length > 0 && (
-        <SidebarCard title='Shop by age'>
-          <ul className='flex flex-col gap-3.5'>
-            <li>
-              <FilterLink
-                href={getFilterUrl({ a: 'all' })}
-                label='All ages'
-                active={!hasAge}
-              />
-            </li>
-            {ageRanges.map((range) => (
-              <li key={range.id}>
-                <FilterLink
-                  href={getFilterUrl({ a: range.slug })}
-                  label={ageRangeName(range)}
-                  active={age === range.slug}
-                />
-              </li>
-            ))}
-          </ul>
-        </SidebarCard>
-      )}
-
       <SidebarCard title='Filter by price'>
         <PriceFilter key={price} />
       </SidebarCard>
@@ -451,7 +394,6 @@ const SearchPage = async (props: {
       {/* The products on an indexable listing page (see generateMetadata) */}
       {!hasQuery &&
         !isNewArrivals &&
-        !hasAge &&
         price === 'all' &&
         Number(page) <= 1 && (
           <JsonLd data={itemListJsonLd(title, items)} />
@@ -570,7 +512,7 @@ const SearchPage = async (props: {
           {items.length === 0 ? (
             <div className='flex flex-col items-center gap-4 border border-dashed border-brand-ink/25 px-6 py-16 text-center'>
               <p className='display-title text-2xl'>No products found</p>
-              <p className='text-brand-gray'>Try another category or age, or widen the price range.</p>
+              <p className='text-brand-gray'>Try another category, or widen the price range.</p>
               <Link href='/search' className='btn-pill'>
                 Show all products
               </Link>

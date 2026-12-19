@@ -22,8 +22,6 @@ const productFields = z.object({
     .nullable()
     .default(null)
     .or(z.literal('').transform(() => null)),
-  // The age ranges the product suits (any number)
-  ageRangeIds: z.array(z.string().uuid()).default([]),
   brand: z.string().min(3, 'Brand must be at least 3 characters'),
   // Short plain text under the price; also listings, meta and JSON-LD
   description: z

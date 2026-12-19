@@ -173,7 +173,7 @@ const BlogPostForm = ({
               <FormDescription>
                 Shown with this formatting on the post. Use Heading for each
                 main section and Subheading inside it; links to the store (e.g.
-                /search?age=0-2-years) stay on the site.
+                /search?category=dresses) stay on the site.
               </FormDescription>
               <FormMessage />
             </FormItem>

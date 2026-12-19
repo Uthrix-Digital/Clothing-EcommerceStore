@@ -2,7 +2,6 @@ import { paymentMethodLabel } from '@/features/checkout/payment-methods';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { categoryPath } from '@/lib/sitemap';
-import { ageRangeName } from '@/features/age-ranges/format';
 import { notFound } from 'next/navigation';
 import { Banknote } from 'lucide-react';
 import { getAllProducts, getProductBySlug } from '@/features/products/queries';
@@ -288,24 +287,6 @@ const ProductDetailsPage = async (props: {
                       )}
                     </dd>
                   </div>
-                  {product.ageRanges.length > 0 && (
-                    <div>
-                      <dt className='inline text-brand-ink'>Ages: </dt>
-                      <dd className='inline'>
-                        {product.ageRanges.map((range, i) => (
-                          <span key={range.slug}>
-                            {i > 0 && ', '}
-                            <Link
-                              href={`/search?age=${encodeURIComponent(range.slug)}`}
-                              className='hover:opacity-70'
-                            >
-                              {ageRangeName(range)}
-                            </Link>
-                          </span>
-                        ))}
-                      </dd>
-                    </div>
-                  )}
                   <div>
                     <dt className='inline text-brand-ink'>Availability: </dt>
                     <dd
