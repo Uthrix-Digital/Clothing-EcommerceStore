@@ -1,20 +1,22 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
 import { ChevronDownIcon } from 'lucide-react';
-import { useSearchParams } from 'next/navigation';
-import { useRouter } from '@/i18n/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 
-const SORT_OPTIONS = ['newest', 'lowest', 'highest', 'rating'] as const;
+const SORT_OPTIONS = [
+  { value: 'newest', label: 'Default sorting' },
+  { value: 'lowest', label: 'Price: low to high' },
+  { value: 'highest', label: 'Price: high to low' },
+  { value: 'rating', label: 'Top rated' },
+];
 
 const SortSelect = ({ sort }: { sort: string }) => {
-  const t = useTranslations('search');
   const router = useRouter();
   const searchParams = useSearchParams();
 
   return (
     <label className='relative flex items-center gap-1'>
-      <span className='sr-only'>{t('sortProducts')}</span>
+      <span className='sr-only'>Sort products</span>
       <select
         value={sort}
         onChange={(e) => {
@@ -25,9 +27,9 @@ const SortSelect = ({ sort }: { sort: string }) => {
         }}
         className='h-9 cursor-pointer appearance-none bg-transparent pl-1 pr-6 text-sm tracking-[0.04em] text-brand-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-ring'
       >
-        {SORT_OPTIONS.map((value) => (
+        {SORT_OPTIONS.map(({ value, label }) => (
           <option key={value} value={value}>
-            {t(`sort.${value}`)}
+            {label}
           </option>
         ))}
       </select>

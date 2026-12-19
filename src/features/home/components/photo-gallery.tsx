@@ -1,6 +1,5 @@
-import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import { siteConfig } from '@/config/site';
 import { GalleryPhotoView } from '@/features/banners/types';
 import { cn } from '@/lib/utils';
@@ -16,17 +15,20 @@ const PhotoGallery = ({
   photos: GalleryPhotoView[];
   fallback: GalleryPhotoView[];
 }) => {
-  const t = useTranslations('home.approach');
   const shown = (photos.length > 0 ? photos : fallback).slice(0, 8);
 
   return (
     <section className='flex flex-col gap-12 overflow-hidden !pb-0 !pt-20 md:gap-24 md:!pt-32'>
       <div className='wrapper flex flex-col items-center gap-4 !py-0 text-center'>
         <h2 className='text-[26px] font-normal uppercase leading-[1.05] tracking-[0.01em] text-brand-ink [font-stretch:115%] md:text-5xl'>
-          {t('title')}
+          Our approach to fashion design
         </h2>
         <p className='max-w-2xl text-sm leading-relaxed tracking-[0.06em] text-brand-ink/80 md:text-base'>
-          {t('text', { name: siteConfig.name })}
+          {'At '}
+          {siteConfig.name}, we blend creativity with craftsmanship to make
+          clothing that outlasts trends. Every piece is chosen for its fabric,
+          fit and finish, so it looks as good on the hundredth wear as on the
+          first.
         </p>
       </div>
       {shown.length > 0 && (

@@ -18,10 +18,7 @@ import { BLOG_CACHE_TAG } from '@/features/blog/constants';
 import {
   deleteUnusedBlogImages,
   sanitizeBlogContent,
-  sanitizeBlogContentSi,
 } from '@/features/blog/service';
-import { hasSinhalaVersion } from '@/features/blog/translation';
-import { allLocalePaths, localePath } from '@/i18n/locales';
 
 // Upload a blog cover image to Neon Object Storage (blog/ prefix)
 export async function uploadBlogImage(formData: FormData) {
@@ -36,19 +33,15 @@ export async function uploadBlogImage(formData: FormData) {
 }
 
 // Posts show on /blog, /blog/[slug] (every post's sidebar lists recent
-// posts), their /si twins and in the sitemap. updateTag drops the cached
-// storefront reads (features/blog/queries.ts) so the change shows at once.
-// IndexNow hears of a post's Sinhala page only when it has one.
-function revalidateBlogPages(slugs: string[], withSinhala = false) {
+// posts) and in the sitemap. updateTag drops the cached storefront reads
+// (features/blog/queries.ts) so the change shows at once.
+function revalidateBlogPages(slugs: string[]) {
   updateTag(BLOG_CACHE_TAG);
   revalidatePath('/admin/blog');
-  for (const path of allLocalePaths('/blog')) revalidatePath(path, 'layout');
+  revalidatePath('/blog', 'layout');
   revalidatePath('/sitemap.xml');
-  const postPaths = [...new Set(slugs)].flatMap((slug) => {
-    const path = `/blog/${slug}`;
-    return withSinhala ? [path, localePath('si', path)] : [path];
-  });
-  after(() => notifyIndexNow([...allLocalePaths('/blog'), ...postPaths]));
+  const postPaths = [...new Set(slugs)].map((slug) => `/blog/${slug}`);
+  after(() => notifyIndexNow(['/blog', ...postPaths]));
 }
 
 function blogPostError(error: unknown) {
@@ -68,17 +61,16 @@ export async function createBlogPost(
 
   try {
     const { publishedAt, ...post } = insertBlogPostSchema.parse(data);
-    const saved = await prisma.blogPost.create({
+    await prisma.blogPost.create({
       data: {
         ...post,
         content: sanitizeBlogContent(post.content),
-        contentSi: sanitizeBlogContentSi(post.contentSi),
         publishedAt: toDbDate(publishedAt),
       },
-      select: { titleSi: true, contentSi: true },
+      select: { id: true },
     });
 
-    revalidateBlogPages([post.slug], hasSinhalaVersion(saved));
+    revalidateBlogPages([post.slug]);
     return {
       success: true,
       message: post.isPublished ? 'Post published' : 'Draft saved',
@@ -99,22 +91,18 @@ export async function updateBlogPost(
     const existing = await prisma.blogPost.findFirst({ where: { id } });
     if (!existing) throw new Error('Post not found');
 
-    const saved = await prisma.blogPost.update({
+    await prisma.blogPost.update({
       where: { id },
       data: {
         ...post,
         content: sanitizeBlogContent(post.content),
-        contentSi: sanitizeBlogContentSi(post.contentSi),
         publishedAt: toDbDate(publishedAt),
       },
-      select: { titleSi: true, contentSi: true },
+      select: { id: true },
     });
     await deleteUnusedBlogImages([existing.image]);
 
-    revalidateBlogPages(
-      [existing.slug, post.slug],
-      hasSinhalaVersion(existing) || hasSinhalaVersion(saved)
-    );
+    revalidateBlogPages([existing.slug, post.slug]);
     return { success: true, message: 'Post updated' };
   } catch (error) {
     return { success: false, message: blogPostError(error) };
@@ -141,10 +129,10 @@ export async function setBlogPostPublished(id: string, isPublished: boolean) {
     const post = await prisma.blogPost.update({
       where: { id },
       data: { isPublished },
-      select: { slug: true, titleSi: true, contentSi: true },
+      select: { slug: true },
     });
 
-    revalidateBlogPages([post.slug], hasSinhalaVersion(post));
+    revalidateBlogPages([post.slug]);
     return {
       success: true,
       message: isPublished ? 'Post published' : 'Post moved to drafts',
@@ -164,7 +152,7 @@ export async function deleteBlogPost(id: string) {
     await prisma.blogPost.delete({ where: { id } });
     await deleteUnusedBlogImages([existing.image]);
 
-    revalidateBlogPages([existing.slug], hasSinhalaVersion(existing));
+    revalidateBlogPages([existing.slug]);
     return { success: true, message: 'Post deleted' };
   } catch (error) {
     return { success: false, message: formatError(error) };

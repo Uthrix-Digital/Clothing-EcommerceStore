@@ -1,8 +1,6 @@
 'use client';
-
-import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import { Heart, X } from 'lucide-react';
 import { Product } from '@/features/products/types';
 import { Bag } from '@/features/bag/types';
@@ -20,7 +18,6 @@ const WatchlistTable = ({
   products: Product[];
   bag?: Bag;
 }) => {
-  const t = useTranslations('watchlist');
   const watchlist = useWatchlist();
   const items = products.filter(
     (product) => watchlist?.isWatched(product.id) ?? true
@@ -30,10 +27,14 @@ const WatchlistTable = ({
     return (
       <div className='flex flex-col items-center gap-4 rounded-2xl border border-dashed border-brand-line bg-muted/50 px-6 py-16 text-center'>
         <Heart className='size-12 text-brand-rose' strokeWidth={1.25} />
-        <p className='text-2xl font-bold text-brand-navy'>{t('empty')}</p>
-        <p className='text-brand-gray'>{t('emptyHint')}</p>
+        <p className='text-2xl font-bold text-brand-navy'>
+          Your watchlist is empty
+        </p>
+        <p className='text-brand-gray'>
+          Tap the heart on any product to save it here for later.
+        </p>
         <Link href='/search' className='btn-pill'>
-          {t('startShopping')}
+          Start shopping
         </Link>
       </div>
     );
@@ -42,11 +43,11 @@ const WatchlistTable = ({
   return (
     <div className='flex flex-col gap-4'>
       <div className='hidden grid-cols-[minmax(0,1fr)_140px_120px_200px_80px] items-center border border-brand-line px-5 py-3 text-sm font-bold text-brand-navy lg:grid'>
-        <span>{t('columns.product')}</span>
-        <span>{t('columns.price')}</span>
-        <span>{t('columns.stock')}</span>
-        <span>{t('columns.bag')}</span>
-        <span className='text-center'>{t('columns.remove')}</span>
+        <span>Product</span>
+        <span>Price</span>
+        <span>Stock</span>
+        <span>Bag</span>
+        <span className='text-center'>Remove</span>
       </div>
       <ul className='flex flex-col gap-3 lg:gap-4'>
         {items.map((product) => {
@@ -85,7 +86,7 @@ const WatchlistTable = ({
                 <button
                   type='button'
                   onClick={() => watchlist?.toggle(product.id)}
-                  aria-label={t('removeItem', { name: product.name })}
+                  aria-label={`Remove ${product.name} from watchlist`}
                   className='flex size-9 items-center justify-center rounded-full text-brand-gray transition-colors hover:bg-brand-rose/10 hover:text-brand-rose'
                 >
                   <X className='size-5' strokeWidth={2} />
@@ -102,7 +103,7 @@ const WatchlistTable = ({
                     : 'bg-brand-rose/10 text-brand-rose'
                 )}
               >
-                {inStock ? t('inStock') : t('soldOut')}
+                {inStock ? 'In stock' : 'Sold out'}
               </p>
               <div className='col-span-2 col-start-2 lg:col-span-1 lg:col-start-auto lg:pr-6'>
                 {inStock && (

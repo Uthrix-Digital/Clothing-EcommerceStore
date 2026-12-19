@@ -1,7 +1,6 @@
 'use client';
-import { useTranslations } from 'next-intl';
-import { Link } from '@/i18n/navigation';
-import { useRouter } from '@/i18n/navigation';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   Plus,
   Minus,
@@ -53,7 +52,6 @@ const AddToBag = ({
     'flex items-center justify-center hover:bg-brand-ink hover:text-white disabled:opacity-60',
     lg ? 'w-12' : icon ? 'w-8' : sm ? 'flex-1' : 'w-10'
   );
-  const t = useTranslations('bag');
   const router = useRouter();
   const { toast } = useToast();
 
@@ -96,10 +94,10 @@ const AddToBag = ({
         action: (
           <ToastAction
             className='bg-primary text-white hover:bg-black'
-            altText={t('goToBag')}
+            altText='Go to bag'
             onClick={() => router.push('/bag')}
           >
-            {t('goToBag')}
+            Go to bag
           </ToastAction>
         ),
       });
@@ -139,8 +137,8 @@ const AddToBag = ({
     return (
       <Link
         href={optionsHref}
-        aria-label={t('selectOptions')}
-        title={t('selectOptions')}
+        aria-label='Select options'
+        title='Select options'
         className={iconClass}
       >
         <Plus className='size-4' strokeWidth={1.5} />
@@ -152,7 +150,7 @@ const AddToBag = ({
     return (
       <Link href={optionsHref} className={buttonClass}>
         <SlidersHorizontal className='size-4' />
-        {t('selectOptions')}
+        Select options
       </Link>
     );
   }
@@ -169,7 +167,7 @@ const AddToBag = ({
       >
         <button
           type='button'
-          aria-label={t('removeOne')}
+          aria-label='Remove one'
           onClick={handleRemoveFromBag}
           disabled={isPending}
           className={stepButtonClass}
@@ -194,7 +192,7 @@ const AddToBag = ({
         </span>
         <button
           type='button'
-          aria-label={t('addOneMore')}
+          aria-label='Add one more'
           onClick={handleAddToBag}
           disabled={isPending}
           className={stepButtonClass}
@@ -207,7 +205,7 @@ const AddToBag = ({
           href='/bag'
           className='text-xs uppercase tracking-[0.08em] text-brand-ink underline underline-offset-4 hover:opacity-70'
         >
-          {t('viewBag')}
+          View bag
         </Link>
       )}
     </div>
@@ -216,8 +214,8 @@ const AddToBag = ({
       type='button'
       onClick={handleAddToBag}
       disabled={isPending}
-      aria-label={t('addToBag')}
-      title={t('addToBag')}
+      aria-label='Add to bag'
+      title='Add to bag'
       className={iconClass}
     >
       {isPending ? (
@@ -238,7 +236,7 @@ const AddToBag = ({
       ) : (
         <ShoppingBag className='size-4' />
       )}
-      {t('addToBag')}
+      Add to bag
     </button>
   );
 };

@@ -1,6 +1,4 @@
 'use client';
-
-import { useTranslations } from 'next-intl';
 import PasswordInput from '@/components/shared/password-input';
 import { startTransition, useActionState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -17,7 +15,6 @@ const ResetPasswordForm = ({ token }: { token: string }) => {
     success: false,
     message: '',
   });
-  const t = useTranslations('auth');
   const pw = useNewPassword();
 
   // Submit through onSubmit rather than <form action>: React resets a form
@@ -34,7 +31,7 @@ const ResetPasswordForm = ({ token }: { token: string }) => {
     <form onSubmit={handleSubmit} noValidate className='space-y-6'>
       <input type='hidden' name='token' value={token} />
       <div>
-        <Label htmlFor='password'>{t('newPassword')}</Label>
+        <Label htmlFor='password'>New password</Label>
         <PasswordInput
           id='password'
           name='password'
@@ -46,7 +43,7 @@ const ResetPasswordForm = ({ token }: { token: string }) => {
         <PasswordRules id='password-rules' value={pw.password} />
       </div>
       <div>
-        <Label htmlFor='confirmPassword'>{t('confirmNewPassword')}</Label>
+        <Label htmlFor='confirmPassword'>Confirm new password</Label>
         <PasswordInput
           id='confirmPassword'
           name='confirmPassword'
@@ -61,7 +58,7 @@ const ResetPasswordForm = ({ token }: { token: string }) => {
         />
       </div>
       <Button type='submit' disabled={pending || !pw.ready} className='w-full'>
-        {pending ? t('saving') : t('setNewPassword')}
+        {pending ? 'Saving...' : 'Set new password'}
       </Button>
 
       {data.message && (

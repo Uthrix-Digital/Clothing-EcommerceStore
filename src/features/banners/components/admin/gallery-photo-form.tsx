@@ -1,7 +1,5 @@
 'use client';
 
-import { missingSinhala } from '@/i18n/localized';
-import { SinhalaCard } from '@/components/admin/sinhala-card';
 import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 import { useForm } from 'react-hook-form';
@@ -50,9 +48,6 @@ const GalleryPhotoForm = ({
   });
 
   const image = form.watch('image');
-
-  // Text with English but no Sinhala yet (badge on the Sinhala card)
-  const [alt, altSi] = form.watch(['alt', 'altSi']);
 
   const onSubmit = (values: GalleryPhotoInput) => {
     startTransition(async () => {
@@ -190,33 +185,6 @@ const GalleryPhotoForm = ({
             )}
           />
         </div>
-
-        <SinhalaCard
-          missing={
-            missingSinhala({
-              alt: [alt, altSi],
-            }).length
-          }
-        >
-          <FormField
-            control={form.control}
-            name='altSi'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Photo description in Sinhala</FormLabel>
-                <FormControl>
-                  <Input
-                    lang='si'
-                    placeholder='ඡායාරූපයේ විස්තරය'
-                    {...field}
-                    value={field.value ?? ''}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </SinhalaCard>
 
         <Button type='submit' size='lg' disabled={isPending} className='w-full'>
           {isPending ? 'Saving…' : photo ? 'Update photo' : 'Add photo'}

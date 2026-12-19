@@ -13,8 +13,8 @@ datasource db {
 model Product {
   id                String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name              String
-  // Sinhala text for the /si store (null = show the English). Slugs, brand
-  // and options stay English. Read through src/i18n/localized.ts.
+  // Unused since the store went English only (Dec 2026); dropped in a
+  // follow-up migration once that code is live everywhere.
   nameSi            String?
   descriptionSi     String?
   fullDescriptionSi String?
@@ -80,6 +80,7 @@ model Product {
 model Category {
   id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name          String        @unique
+  // Unused (English only since Dec 2026); dropped in a follow-up migration
   nameSi        String?
   slug          String        @unique
   icon          String?
@@ -103,6 +104,7 @@ model Subcategory {
   categoryId String    @db.Uuid
   category   Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   name       String
+  // Unused (English only since Dec 2026); dropped in a follow-up migration
   nameSi     String?
   slug       String
   position   Int       @default(0)
@@ -124,7 +126,8 @@ model AgeRange {
   id        String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   label     String
   unit      String            @default("Years")
-  // Sinhala unit, e.g. "අවුරුදු" (the label is numbers)
+  // Unused since the store went English only (Dec 2026); dropped in a
+  // follow-up migration once that code is live everywhere.
   unitSi    String?
   slug      String            @unique
   image     String?
@@ -280,8 +283,8 @@ model Order {
   // slip on WhatsApp. Unused for cash on delivery.
   paymentSlip        String?
   slipSentOnWhatsApp Boolean         @default(false)
-  // Language the customer ordered in ('en' | 'si'): the receipt email's
-  // language. Entered orders stay 'en'.
+  // Always 'en' since the store went English only (Dec 2026); dropped in a
+  // follow-up migration
   locale             String          @default("en")
   itemsPrice         Decimal         @db.Decimal(12, 2)
   // The delivery charge
@@ -452,6 +455,7 @@ model BankAccount {
 model HeroSlide {
   id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   title       String
+  // Unused (English only since Dec 2026); dropped in a follow-up migration
   titleSi     String?
   image       String
   mobileImage String?
@@ -468,6 +472,7 @@ model GalleryPhoto {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   image     String
   alt       String
+  // Unused (English only since Dec 2026); dropped in a follow-up migration
   altSi     String?
   link      String?
   position  Int      @default(0)
@@ -487,11 +492,13 @@ model FeaturedBanner {
   id            String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   title         String
   description   String?
+  // Unused (English only since Dec 2026); dropped in a follow-up migration
   titleSi       String?
   descriptionSi String?
   image         String
   layout        FeaturedBannerLayout @default(TEXT_RIGHT)
   buttonLabel   String?
+  // Unused (English only since Dec 2026); dropped in a follow-up migration
   buttonLabelSi String?
   link          String?
   position      Int                  @default(0)
@@ -601,9 +608,8 @@ model BlogPost {
   title       String
   excerpt     String
   content     String
-  // Sinhala version (/si/blog/slug): null until translated. The Sinhala page
-  // goes live once titleSi and contentSi are set; excerptSi falls back to
-  // the English summary.
+  // Unused since the store went English only (Dec 2026); dropped in a
+  // follow-up migration once that code is live everywhere.
   titleSi     String?
   excerptSi   String?
   contentSi   String?

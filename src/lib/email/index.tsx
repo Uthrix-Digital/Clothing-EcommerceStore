@@ -8,25 +8,12 @@ import PurchaseReceiptEmail from './purchase-receipt';
 import AuthLinkEmail from './auth-link-email';
 import { receiptImages } from './receipt-images';
 import { formatOrderRef } from '@/features/orders/reference';
-import { getLocale } from 'next-intl/server';
-import { emailTranslator } from './translator';
 
 const SENDER_EMAIL = process.env.SENDER_EMAIL || 'onboarding@resend.dev';
 
 const resend = new Resend(process.env.RESEND_API_KEY as string);
 
 type EmailUser = { name: string; email: string };
-
-// Auth emails go out while the customer uses the store (sign-up, sign-in,
-// forgot password), so they follow the page's language. Outside a store
-// request (e.g. Better Auth's own routes) that is English.
-async function requestLocale() {
-  try {
-    return await getLocale();
-  } catch {
-    return 'en';
-  }
-}
 
 async function sendAuthLink(
   user: EmailUser,
@@ -56,29 +43,24 @@ async function sendAuthLink(
   }
 }
 
-async function sendAuthLinkFor(
-  kind: 'verify' | 'reset',
-  user: EmailUser,
-  url: string
-) {
-  const locale = await requestLocale();
-  const t = emailTranslator(locale);
-  const name = siteConfig.name;
-  await sendAuthLink(user, t(`${kind}.subject`, { name }), {
-    locale,
-    heading: t(`${kind}.heading`),
-    message: t(`${kind}.message`, { name }),
-    buttonLabel: t(`${kind}.button`),
-    url,
-    footer: t(`${kind}.footer`),
-  });
-}
-
 export const sendVerifyEmail = (user: EmailUser, url: string) =>
-  sendAuthLinkFor('verify', user, url);
+  sendAuthLink(user, `Verify your ${siteConfig.name} email`, {
+    heading: 'Verify your email',
+    message: `Confirm your email address to finish creating your ${siteConfig.name} account.`,
+    buttonLabel: 'Verify email',
+    url,
+    footer: "If you didn't create an account, you can ignore this email.",
+  });
 
 export const sendResetPasswordEmail = (user: EmailUser, url: string) =>
-  sendAuthLinkFor('reset', user, url);
+  sendAuthLink(user, `Reset your ${siteConfig.name} password`, {
+    heading: 'Reset your password',
+    message: 'Someone asked to reset the password for your account.',
+    buttonLabel: 'Choose a new password',
+    url,
+    footer:
+      "If you didn't ask for this, ignore this email: your password stays the same.",
+  });
 
 export const sendPurchaseReceipt = async ({
   order,
@@ -90,11 +72,7 @@ export const sendPurchaseReceipt = async ({
   const { error } = await resend.emails.send({
     from: `${siteConfig.name} <${SENDER_EMAIL}>`,
     to: order.user.email,
-    // In the language the customer ordered in
-    subject: emailTranslator(order.locale)('receipt.subject', {
-      name: siteConfig.name,
-      ref: formatOrderRef(order.id),
-    }),
+    subject: `Your ${siteConfig.name} receipt for order ${formatOrderRef(order.id)}`,
     react: <PurchaseReceiptEmail order={order} imageSrc={imageSrc} />,
     attachments,
   });

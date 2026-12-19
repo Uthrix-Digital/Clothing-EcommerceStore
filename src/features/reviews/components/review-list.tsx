@@ -1,10 +1,9 @@
 'use client';
 
-import { localePath } from '@/i18n/locales';
-import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { formatDate } from '@/lib/utils';
 import { useEffect } from 'react';
 import { Review } from '@/features/reviews/types';
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import { useState } from 'react';
 import ReviewForm from '@/features/reviews/components/review-form';
 import { getReviews } from '@/features/reviews/actions';
@@ -20,9 +19,6 @@ const ReviewList = ({
   productId: string;
   productSlug: string;
 }) => {
-  const t = useTranslations('reviews');
-  const format = useFormatter();
-  const locale = useLocale();
   const [reviews, setReviews] = useState<Review[]>([]);
 
   useEffect(() => {
@@ -44,7 +40,9 @@ const ReviewList = ({
     <div className='flex flex-col gap-6'>
       <div className='flex flex-wrap items-center justify-between gap-4'>
         {reviews.length === 0 ? (
-          <p className='text-brand-gray'>{t('empty')}</p>
+          <p className='text-brand-gray'>
+            No reviews yet. Be the first to share your thoughts!
+          </p>
         ) : (
           <span />
         )}
@@ -56,24 +54,17 @@ const ReviewList = ({
           />
         ) : (
           <p className='text-brand-ink2'>
-            {t.rich('signInToReview', {
-              link: (chunks) => (
-                <Link
-                  className='font-semibold text-brand-teal hover:underline'
-                  href={{
-                    pathname: '/sign-in',
-                    query: {
-                      callbackUrl: localePath(
-                        locale,
-                        `/product/${productSlug}`
-                      ),
-                    },
-                  }}
-                >
-                  {chunks}
-                </Link>
-              ),
-            })}
+            Please{' '}
+            <Link
+              className='font-semibold text-brand-teal hover:underline'
+              href={{
+                pathname: '/sign-in',
+                query: { callbackUrl: `/product/${productSlug}` },
+              }}
+            >
+              sign in
+            </Link>{' '}
+            to write a review
           </p>
         )}
       </div>
@@ -93,11 +84,11 @@ const ReviewList = ({
             <div className='flex flex-wrap gap-4 text-sm text-brand-gray'>
               <span className='flex items-center gap-1'>
                 <User className='size-3.5' />
-                {review.user ? review.user.name : t('anonymous')}
+                {review.user ? review.user.name : 'Customer'}
               </span>
               <span className='flex items-center gap-1'>
                 <Calendar className='size-3.5' />
-                {format.dateTime(new Date(review.createdAt), {
+                {formatDate(review.createdAt, {
                   dateStyle: 'medium',
                 })}
               </span>

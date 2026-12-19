@@ -8,7 +8,6 @@ export type StoreAgeRange = {
   id: string;
   label: string;
   unit: string;
-  unitSi: string | null;
   slug: string;
   image: string | null;
 };

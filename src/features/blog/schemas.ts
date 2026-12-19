@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { contentText, parseTags } from '@/features/blog/content';
-import { optionalTranslation } from '@/lib/validation';
 
 // Lower-case letters, digits and single dashes: the post's address, /blog/slug
 export const BLOG_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -35,11 +34,6 @@ export const insertBlogPostSchema = z.object({
       (content) => contentText(content).length >= 20,
       'Write at least a short paragraph'
     ),
-  // The Sinhala version (/si/blog/slug). Optional: empty fields are saved as
-  // null, and the Sinhala page goes live once its title and content are set.
-  titleSi: optionalTranslation(150),
-  excerptSi: optionalTranslation(400),
-  contentSi: optionalTranslation(200_000),
   image: z.string().min(1, 'Add a cover image'),
   category: z
     .string()
@@ -73,16 +67,12 @@ export const blogDraftSchema = insertBlogPostSchema
 // A rewrite of an existing post sent by the writing task
 // (PATCH /api/blog/posts/[slug]). Only the words change: the slug (the
 // post's address), cover image, date and published state stay as they are.
-// Fields left out keep their value; a Sinhala field sent as null or "" is
-// cleared.
+// Fields left out keep their value.
 export const blogPostPatchSchema = insertBlogPostSchema
   .pick({
     title: true,
     excerpt: true,
     content: true,
-    titleSi: true,
-    excerptSi: true,
-    contentSi: true,
     category: true,
     tags: true,
   })

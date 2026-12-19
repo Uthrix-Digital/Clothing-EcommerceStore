@@ -303,7 +303,7 @@
     --radius: 0.75rem;
   }
 
-  /* Storefront only (class on <html> in app/[locale]/layout.tsx): square
+  /* Storefront only (class on <html> in app/(store)/layout.tsx): square
      corners everywhere except true circles (rounded-full), and the paper
      background with a faint grain, as in the Figma design. The admin keeps
      its rounded panels. */

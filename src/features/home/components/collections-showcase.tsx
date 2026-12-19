@@ -1,9 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
 import { ChevronDown } from 'lucide-react';
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import ProductCard from '@/features/products/components/product-card';
 import { Product } from '@/features/products/types';
 import { Bag } from '@/features/bag/types';
@@ -28,7 +27,6 @@ const CollectionsShowcase = ({
   categories: { id: string; name: string; slug: string }[];
   bag?: Bag;
 }) => {
-  const t = useTranslations('home.collections');
   const [category, setCategory] = useState<string | null>(null);
   const [sort, setSort] = useState<Sort>('none');
   const year = new Date().getFullYear() % 100;
@@ -75,17 +73,17 @@ const CollectionsShowcase = ({
   return (
     <section className='wrapper flex flex-col gap-8 !pb-0 !pt-20 md:gap-10 md:!pt-32'>
       <h2 className='display-title text-[34px] md:text-5xl'>
-        {t.rich('title', {
-          name: siteConfig.name,
-          years: `${String(year - 1).padStart(2, '0')}-${String(year).padStart(2, '0')}`,
-          br: () => <br />,
-        })}
+        {siteConfig.name}
+        <br />
+        collections
+        <br />
+        {`${String(year - 1).padStart(2, '0')}-${String(year).padStart(2, '0')}`}
       </h2>
 
       <div className='flex flex-col gap-5 border-b border-brand-line pb-3 md:flex-row md:items-end md:justify-between'>
         <div
           role='tablist'
-          aria-label={t('tabs')}
+          aria-label='Collections'
           className='-mx-1 flex items-center gap-8 overflow-x-auto px-1 [scrollbar-width:none] md:gap-10 [&::-webkit-scrollbar]:hidden'
         >
           <button
@@ -95,7 +93,7 @@ const CollectionsShowcase = ({
             onClick={() => setCategory(null)}
             className={tabClass(category === null)}
           >
-            {category === null ? `(${t('all')})` : t('all')}
+            {category === null ? `(${'All'})` : 'All'}
           </button>
           {tabs.map((c) => (
             <button
@@ -115,11 +113,11 @@ const CollectionsShowcase = ({
             href={moreHref}
             className='text-sm tracking-[0.02em] text-brand-ink hover:underline hover:underline-offset-4'
           >
-            {t('filters')}
+            Filters (+)
           </Link>
           <div className='flex flex-col items-end gap-0.5'>
             <span className='text-sm tracking-[0.02em] text-brand-ink'>
-              {t('sort')}
+              Sort
             </span>
             <button
               type='button'
@@ -127,7 +125,7 @@ const CollectionsShowcase = ({
               onClick={() => setSort(sort === 'priceAsc' ? 'none' : 'priceAsc')}
               className={sortClass(sort === 'priceAsc')}
             >
-              {t('priceLow')}
+              Less to more
             </button>
             <button
               type='button'
@@ -137,7 +135,7 @@ const CollectionsShowcase = ({
               }
               className={sortClass(sort === 'priceDesc')}
             >
-              {t('priceHigh')}
+              More to less
             </button>
           </div>
         </div>
@@ -162,7 +160,7 @@ const CollectionsShowcase = ({
         href={moreHref}
         className='group mx-auto flex flex-col items-center gap-0.5 text-lg tracking-[0.04em] text-brand-gray transition-colors hover:text-brand-ink'
       >
-        {t('more')}
+        More
         <ChevronDown
           className='size-5 text-brand-ink transition-transform group-hover:translate-y-0.5'
           strokeWidth={1.5}

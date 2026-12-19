@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { currency, optionalTranslation } from '@/lib/validation';
+import { currency } from '@/lib/validation';
 import {
   productColorsSchema,
   productSizesSchema,
@@ -49,10 +49,6 @@ const productFields = z.object({
   sizeChart: z.string().min(1).nullable().default(null),
   // Short clips shown in the gallery (optional)
   videos: productVideosSchema.default([]),
-  // Sinhala twins for the /si store; empty = show the English
-  nameSi: optionalTranslation(200),
-  descriptionSi: optionalTranslation(1000),
-  fullDescriptionSi: optionalTranslation(100_000),
 });
 
 export const insertProductSchema = productFields.superRefine(

@@ -1,7 +1,5 @@
 'use client';
-
-import { useTranslations } from 'next-intl';
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { Button } from '@/components/ui/button';
@@ -11,18 +9,16 @@ import { requestPasswordReset } from '@/features/auth/actions';
 import { AuthNotice } from '@/features/auth/components/auth-card';
 
 const SubmitButton = () => {
-  const t = useTranslations('auth');
   const { pending } = useFormStatus();
 
   return (
     <Button type='submit' disabled={pending} className='w-full'>
-      {pending ? t('sending') : t('sendResetLink')}
+      {pending ? 'Sending...' : 'Send reset link'}
     </Button>
   );
 };
 
 const ForgotPasswordForm = () => {
-  const t = useTranslations('auth');
   const [data, action] = useActionState(requestPasswordReset, {
     success: false,
     message: '',
@@ -34,7 +30,7 @@ const ForgotPasswordForm = () => {
         <AuthNotice variant='success'>{data.message}</AuthNotice>
         <p className='text-center text-sm'>
           <Link href='/sign-in' className='link'>
-            {t('backToSignIn')}
+            Back to sign in
           </Link>
         </p>
       </div>
@@ -44,7 +40,7 @@ const ForgotPasswordForm = () => {
   return (
     <form action={action} className='space-y-6'>
       <div>
-        <Label htmlFor='email'>{t('email')}</Label>
+        <Label htmlFor='email'>Email</Label>
         <Input
           id='email'
           name='email'
@@ -60,9 +56,9 @@ const ForgotPasswordForm = () => {
       )}
 
       <p className='text-center text-sm text-muted-foreground'>
-        {t('remembered')}{' '}
+        Remembered it?{' '}
         <Link href='/sign-in' className='link'>
-          {t('signInLower')}
+          Sign in
         </Link>
       </p>
     </form>

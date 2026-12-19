@@ -1,7 +1,5 @@
 'use client';
 
-import { missingSinhala } from '@/i18n/localized';
-import { SinhalaCard } from '@/components/admin/sinhala-card';
 import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 import { useForm } from 'react-hook-form';
@@ -54,9 +52,6 @@ const CategoryForm = ({
   });
 
   const icon = form.watch('icon');
-
-  // Text with English but no Sinhala yet (badge on the Sinhala card)
-  const [name, nameSi] = form.watch(['name', 'nameSi']);
 
   const onSubmit = (values: CategoryInput) => {
     startTransition(async () => {
@@ -217,33 +212,6 @@ const CategoryForm = ({
             )}
           />
         </div>
-
-        <SinhalaCard
-          missing={
-            missingSinhala({
-              name: [name, nameSi],
-            }).length
-          }
-        >
-          <FormField
-            control={form.control}
-            name='nameSi'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Name in Sinhala</FormLabel>
-                <FormControl>
-                  <Input
-                    lang='si'
-                    placeholder='උදා. ෆෙල්ට් සෙල්ලම් බඩු'
-                    {...field}
-                    value={field.value ?? ''}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </SinhalaCard>
 
         <Button type='submit' size='lg' disabled={isPending} className='w-full'>
           {isPending

@@ -1,8 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useTranslations } from 'next-intl';
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import {
   Carousel,
   CarouselContent,
@@ -33,14 +32,13 @@ const HeroShowcase = ({
   intro: React.ReactNode;
   products: HeroProduct[];
 }) => {
-  const t = useTranslations('home.hero');
   const rail = useRail();
 
   const arrows = products.length > 2 && (
     <RailArrows
       {...rail}
-      previousLabel={t('previous')}
-      nextLabel={t('next')}
+      previousLabel='Previous products'
+      nextLabel='Next products'
       className='hidden md:flex'
     />
   );
@@ -59,7 +57,7 @@ const HeroShowcase = ({
         <Carousel
           setApi={rail.setApi}
           opts={{ align: 'start', containScroll: 'trimSnaps' }}
-          aria-label={t('label')}
+          aria-label='New collection'
           className='-mr-5 md:mr-0 md:self-end'
         >
           <CarouselContent className='-ml-3 md:-ml-10'>

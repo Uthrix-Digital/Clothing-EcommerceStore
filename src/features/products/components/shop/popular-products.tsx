@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import { Product } from '@/features/products/types';
 import { formatCurrency } from '@/lib/utils';
 

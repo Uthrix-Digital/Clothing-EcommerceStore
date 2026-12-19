@@ -1,4 +1,3 @@
-import { LOCALES, LOCALE_TAGS, localePath, type Locale } from '@/i18n/locales';
 // schema.org JSON-LD for search engines and AI assistants: the store, its
 // products, breadcrumbs, blog posts and FAQ. Pure builders (unit-tested);
 // pages render them with <JsonLd> (components/shared/json-ld.tsx).
@@ -71,8 +70,7 @@ export function websiteJsonLd(): Json {
     name: siteConfig.name,
     url: absoluteUrl('/'),
     publisher: { '@id': ORG_ID },
-    // The store in English and Sinhala (/si)
-    inLanguage: LOCALES.map((locale) => LOCALE_TAGS[locale]),
+    inLanguage: 'en-LK',
     potentialAction: {
       '@type': 'SearchAction',
       target: {
@@ -99,15 +97,11 @@ export type JsonLdProduct = {
   videos?: ProductVideo[];
 };
 
-// `locale`: the page's language (its URL, name and description)
-export function productJsonLd(
-  product: JsonLdProduct,
-  locale: Locale = 'en'
-): Json {
+export function productJsonLd(product: JsonLdProduct): Json {
   const price = Number(product.price);
   // Shipping for this item alone (the bag adds it per order)
   const shipping = price > FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
-  const url = absoluteUrl(localePath(locale, `/product/${product.slug}`));
+  const url = absoluteUrl(`/product/${product.slug}`);
 
   return {
     '@context': 'https://schema.org',
@@ -202,8 +196,6 @@ export function breadcrumbJsonLd(
   };
 }
 
-// `lang` is the language the post is shown in: its Sinhala version lives at
-// /si/blog/slug, an English post at /blog/slug
 export function blogPostingJsonLd(post: {
   slug: string;
   title: string;
@@ -212,14 +204,13 @@ export function blogPostingJsonLd(post: {
   image: string;
   category: string;
   tags: string[];
-  lang: Locale;
 }): Json {
-  const url = absoluteUrl(localePath(post.lang, `/blog/${post.slug}`));
+  const url = absoluteUrl(`/blog/${post.slug}`);
   return {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     '@id': `${url}#post`,
-    inLanguage: LOCALE_TAGS[post.lang],
+    inLanguage: 'en-LK',
     headline: post.title,
     description: post.excerpt,
     url,
@@ -233,14 +224,11 @@ export function blogPostingJsonLd(post: {
   };
 }
 
-export function faqJsonLd(
-  faqs: { q: string; text: string }[],
-  locale: Locale = 'en'
-): Json {
+export function faqJsonLd(faqs: { q: string; text: string }[]): Json {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    inLanguage: LOCALE_TAGS[locale],
+    inLanguage: 'en-LK',
     mainEntity: faqs.map((faq) => ({
       '@type': 'Question',
       name: faq.q,
@@ -252,8 +240,7 @@ export function faqJsonLd(
 // A category or the whole shop: the products listed on the page
 export function itemListJsonLd(
   name: string,
-  products: { name: string; slug: string }[],
-  locale: Locale = 'en'
+  products: { name: string; slug: string }[]
 ): Json {
   return {
     '@context': 'https://schema.org',
@@ -263,7 +250,7 @@ export function itemListJsonLd(
       '@type': 'ListItem',
       position: i + 1,
       name: p.name,
-      url: absoluteUrl(localePath(locale, `/product/${p.slug}`)),
+      url: absoluteUrl(`/product/${p.slug}`),
     })),
   };
 }

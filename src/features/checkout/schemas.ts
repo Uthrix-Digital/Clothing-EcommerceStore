@@ -5,11 +5,11 @@ import { phoneNumber } from '@/lib/validation';
 // Schema for the shipping address
 // (messages are keys of the `validation` messages)
 export const shippingAddressSchema = z.object({
-  fullName: z.string().min(3, 'nameMin3'),
-  streetAddress: z.string().min(3, 'addressMin3'),
-  city: z.string().min(3, 'cityMin3'),
-  postalCode: z.string().min(3, 'postalCodeMin3'),
-  country: z.string().min(3, 'countryMin3'),
+  fullName: z.string().min(3, 'Name must be at least 3 characters'),
+  streetAddress: z.string().min(3, 'Address must be at least 3 characters'),
+  city: z.string().min(3, 'City must be at least 3 characters'),
+  postalCode: z.string().min(3, 'Postal code must be at least 3 characters'),
+  country: z.string().min(3, 'Country must be at least 3 characters'),
   lat: z.number().optional(),
   lng: z.number().optional(),
 });
@@ -31,9 +31,9 @@ export const orderShippingAddressSchema = shippingAddressSchema.extend({
 // Schema for payment method
 export const paymentMethodSchema = z
   .object({
-    type: z.string().min(1, 'paymentMethodRequired'),
+    type: z.string().min(1, 'Payment method is required'),
   })
   .refine((data) => PAYMENT_METHODS.includes(data.type), {
     path: ['type'],
-    message: 'paymentMethodInvalid',
+    message: 'Invalid payment method',
   });

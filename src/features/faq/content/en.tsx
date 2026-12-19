@@ -1,4 +1,4 @@
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import { emailHref, siteConfig } from '@/config/site';
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from '@/features/bag/pricing';
 import { RETURN_WINDOW_DAYS } from '@/lib/structured-data';

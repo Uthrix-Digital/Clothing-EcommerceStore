@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { useTranslations } from 'next-intl';
 import { Check, Link2, Share2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { track } from '@/features/analytics/track';
@@ -35,7 +34,6 @@ export default function ProductShare({
   // Absolute image URL, for Pinterest
   image?: string;
 }) {
-  const t = useTranslations('product');
   const { toast } = useToast();
   // navigator.share exists only in the browser, so the button appears after
   // hydration (the server render has none)
@@ -69,21 +67,19 @@ export default function ProductShare({
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      toast({ description: t('linkCopied') });
+      toast({ description: 'Link copied. Paste it anywhere to share.' });
       sent('copy_link');
     } catch {
       toast({
         variant: 'destructive',
-        description: t('copyFailed', { url }),
+        description: `Couldn't copy the link. Here it is: ${url}`,
       });
     }
   };
 
   return (
     <div className='flex flex-wrap items-center gap-x-3 gap-y-2'>
-      <span className='text-sm font-bold text-brand-navy'>
-        {t('shareThis')}
-      </span>
+      <span className='text-sm font-bold text-brand-navy'>Share this:</span>
       {canShare && (
         <button
           type='button'
@@ -91,7 +87,7 @@ export default function ProductShare({
           className='btn-pill h-9 gap-1.5 px-4 text-sm'
         >
           <Share2 className='size-4' aria-hidden='true' />
-          {t('share')}
+          Share
         </button>
       )}
       <ul className='flex flex-wrap items-center gap-2'>
@@ -104,8 +100,8 @@ export default function ProductShare({
                 target='_blank'
                 rel='noopener noreferrer'
                 onClick={() => sent(network.toLowerCase())}
-                aria-label={t('shareOn', { network })}
-                title={t('shareOn', { network })}
+                aria-label={`Share on ${network}`}
+                title={`Share on ${network}`}
                 className={cn(
                   circle,
                   network === 'WhatsApp' &&
@@ -121,8 +117,8 @@ export default function ProductShare({
           <button
             type='button'
             onClick={copyLink}
-            aria-label={t('copyLink')}
-            title={t('copyLink')}
+            aria-label='Copy link'
+            title='Copy link'
             className={circle}
           >
             {copied ? (

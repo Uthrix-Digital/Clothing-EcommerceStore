@@ -1,6 +1,5 @@
 import { Suspense } from 'react';
-import { getTranslations } from 'next-intl/server';
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import { siteConfig } from '@/config/site';
 import Toolbar from '@/components/layout/header/toolbar';
 import Menu, { MenuSheet } from '@/components/layout/header/menu';
@@ -15,8 +14,6 @@ import { HamburgerIcon } from '@/components/layout/header/hamburger-icon';
 // Desktop: the hamburger opens the category drawer. Phones and tablets: it
 // opens the menu sheet (search, links, categories, account).
 const Header = async () => {
-  const t = await getTranslations('common');
-
   return (
     <>
       <Toolbar />
@@ -34,7 +31,7 @@ const Header = async () => {
                   <button
                     type='button'
                     className={headerPlainIconClass}
-                    aria-label={t('categories')}
+                    aria-label='Categories'
                   >
                     <HamburgerIcon />
                   </button>
@@ -48,7 +45,7 @@ const Header = async () => {
           <Link
             href='/'
             className='flex h-9 items-center justify-center md:h-11'
-            aria-label={t('homeLabel', { name: siteConfig.name })}
+            aria-label={`${siteConfig.name} home`}
           >
             <BrandLogo className='h-full' />
           </Link>

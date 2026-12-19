@@ -1,5 +1,4 @@
 'use client';
-import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 import { Maximize2, Play } from 'lucide-react';
@@ -50,8 +49,7 @@ const ProductImages = ({
   onIndexChange?: (index: number) => void;
   swatches?: (Swatch | null | undefined)[];
 }) => {
-  const t = useTranslations('product');
-  name ??= t('imageFallback');
+  name ??= 'Product image';
   const [own, setOwn] = useState(0);
   const current = Math.min(index ?? own, Math.max(slides.length - 1, 0));
   const [slide, setSlide] = useState(current);
@@ -78,12 +76,12 @@ const ProductImages = ({
 
   const alt = (i: number) => {
     if (slides[i].type === 'video') {
-      return t('videoLabel', { name, n: numberOf(i) });
+      return `${name}, video ${numberOf(i)}`;
     }
     const swatch = swatches?.[i];
     const base = swatch ? `${name}, ${swatch.name}` : name;
     const n = numberOf(i);
-    return n === 1 ? base : t('imageAlt', { base, n });
+    return n === 1 ? base : `${base}, image ${n}`;
   };
 
   const shown = slides[current];
@@ -183,7 +181,7 @@ const ProductImages = ({
               />
               <Dialog>
                 <DialogTrigger
-                  aria-label={t('viewLarger')}
+                  aria-label='View larger image'
                   className='absolute right-4 top-4 flex size-9 items-center justify-center bg-white/90 text-brand-ink transition-colors hover:bg-brand-ink hover:text-white'
                 >
                   <Maximize2 className='size-4' strokeWidth={1.5} />
@@ -218,10 +216,10 @@ const ProductImages = ({
                   type='button'
                   aria-label={
                     item.type === 'video'
-                      ? t('showVideo', { n })
+                      ? `Show video ${n}`
                       : swatch
-                        ? t('showImageColor', { n, color: swatch.name })
-                        : t('showImage', { n })
+                        ? `Show image ${n} (${swatch.name})`
+                        : `Show image ${n}`
                   }
                   aria-current={current === i}
                   onClick={() => select(i)}

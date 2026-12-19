@@ -1,24 +1,21 @@
-import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import { ArrowRightIcon, CalendarDays, UserRound } from 'lucide-react';
 import { siteConfig } from '@/config/site';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import SectionHeading from '@/features/home/components/section-heading';
 import { formatPostDate } from '@/features/blog/content';
 import { BlogPostSummary } from '@/features/blog/types';
-import { LOCALE_TAGS } from '@/i18n/locales';
 
 // Home page: the newest blog posts as cards. Hidden when none are published.
 const LatestArticles = ({ posts }: { posts: BlogPostSummary[] }) => {
-  const t = useTranslations('blog');
   if (posts.length === 0) return null;
 
   return (
     <section className='wrapper flex flex-col gap-8 !pb-0 !pt-20 md:gap-10 md:!pt-32'>
       <SectionHeading
-        title={t('latestTitle')}
-        subtitle={t('latestSubtitle', { name: siteConfig.name.toUpperCase() })}
+        title='Our latest news & articles'
+        subtitle={`Style notes, fit guides and stories from the ${siteConfig.name.toUpperCase()} team.`}
       />
       {/* Phones show the two newest, so the page doesn't end in a long stack */}
       <div className='grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6 max-sm:[&>*:nth-child(n+3)]:hidden'>
@@ -31,7 +28,6 @@ const LatestArticles = ({ posts }: { posts: BlogPostSummary[] }) => {
 };
 
 const ArticleCard = ({ post }: { post: BlogPostSummary }) => {
-  const t = useTranslations('blog');
   const href = `/blog/${post.slug}`;
 
   return (
@@ -60,17 +56,14 @@ const ArticleCard = ({ post }: { post: BlogPostSummary }) => {
         <div className='flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-brand-gray'>
           <time dateTime={post.date} className='flex items-center gap-1.5'>
             <CalendarDays className='size-3.5' aria-hidden='true' />
-            {formatPostDate(post.date, post.lang)}
+            {formatPostDate(post.date)}
           </time>
           <span className='flex items-center gap-1.5'>
             <UserRound className='size-3.5' aria-hidden='true' />
-            {t('by', { name: siteConfig.name })}
+            By {siteConfig.name}
           </span>
         </div>
-        <h3
-          lang={LOCALE_TAGS[post.lang]}
-          className='line-clamp-2 text-base font-medium leading-snug text-brand-ink underline-offset-4 group-hover:underline'
-        >
+        <h3 className='line-clamp-2 text-base font-medium leading-snug text-brand-ink underline-offset-4 group-hover:underline'>
           <Link href={href} prefetch={false}>
             {post.title}
           </Link>
@@ -82,7 +75,7 @@ const ArticleCard = ({ post }: { post: BlogPostSummary }) => {
           prefetch={false}
           className='inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.1em] text-brand-ink transition-colors hover:opacity-70'
         >
-          {t('readMore')}
+          Read more
           <ArrowRightIcon className='size-4' aria-hidden='true' />
           <span className='sr-only'>: {post.title}</span>
         </Link>

@@ -1,7 +1,5 @@
 import 'server-only';
 
-import { localizeNamed } from '@/features/products/localize';
-import { getLocale } from 'next-intl/server';
 import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
 import { z } from 'zod';
@@ -27,7 +25,6 @@ const getCachedStoreCategories = unstable_cache(
       select: {
         id: true,
         name: true,
-        nameSi: true,
         slug: true,
         icon: true,
         _count: { select: { products: true } },
@@ -37,7 +34,6 @@ const getCachedStoreCategories = unstable_cache(
           select: {
             id: true,
             name: true,
-            nameSi: true,
             slug: true,
             _count: { select: { products: true } },
           },
@@ -54,35 +50,23 @@ const getCachedStoreCategories = unstable_cache(
       })),
     }));
   },
-  // v2: rows carry nameSi
-  ['store-categories-v2'],
+  ['store-categories-v3'],
   { tags: [CATEGORIES_CACHE_TAG], revalidate: CATEGORIES_CACHE_SECONDS }
 );
 
-// Names in the shopper's language (both languages share one cache entry)
-export const getStoreCategories = cache(async (): Promise<StoreCategory[]> => {
-  const [categories, locale] = await Promise.all([
-    getCachedStoreCategories(),
-    getLocale(),
-  ]);
-  return categories.map((category) => ({
-    ...localizeNamed(category, locale),
-    subcategories: category.subcategories.map((sub) =>
-      localizeNamed(sub, locale)
-    ),
-  }));
-});
+export const getStoreCategories = cache(
+  (): Promise<StoreCategory[]> => getCachedStoreCategories()
+);
 
 // The category behind a /search?category= value: its slug, or (for links
 // from before categories had slugs) its exact name, ignoring case.
-// The name comes in the shopper's language.
 export async function findCategoryByParam(param: string) {
   const found =
     (await prisma.category.findUnique({ where: { slug: param } })) ??
     (await prisma.category.findFirst({
       where: { name: { equals: param.trim(), mode: 'insensitive' } },
     }));
-  return found ? localizeNamed(found, await getLocale()) : null;
+  return found;
 }
 
 // Every category with its product count and subcategory names, for
@@ -149,7 +133,7 @@ export async function getSubcategoryById(id: string) {
 export async function findSubcategory(categoryId: string, slug: string) {
   const found = await prisma.subcategory.findUnique({
     where: { categoryId_slug: { categoryId, slug } },
-    select: { id: true, name: true, nameSi: true, slug: true, isActive: true },
+    select: { id: true, name: true, slug: true, isActive: true },
   });
-  return found ? localizeNamed(found, await getLocale()) : null;
+  return found;
 }

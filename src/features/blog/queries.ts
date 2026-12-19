@@ -1,7 +1,6 @@
 import 'server-only';
 
 import { unstable_cache } from 'next/cache';
-import { getLocale } from 'next-intl/server';
 import { z } from 'zod';
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/db/prisma';
@@ -16,24 +15,16 @@ import {
   HOME_BLOG_LIMIT,
 } from '@/features/blog/constants';
 import { BlogFilters, BlogPost, BlogPostSummary } from '@/features/blog/types';
-import {
-  hasSinhalaVersion,
-  localizePostSummary,
-} from '@/features/blog/translation';
-import { isLocale, type Locale } from '@/i18n/locales';
 
 // Storefront reads only ever see published posts, and are cached across
 // requests under BLOG_CACHE_TAG: the blog costs no database round trip until
 // an admin changes a post. Outside the /blog pages and the sitemap, only the
 // home page's "Latest articles" reads it (a few list fields, cached).
-//
-// The cache holds both languages; each exported read picks the shopper's
-// after it (getLocale() must stay outside unstable_cache).
 const cached = <A extends unknown[], R>(
   fn: (...args: A) => Promise<R>,
   key: string
 ) =>
-  unstable_cache(fn, ['blog', key], {
+  unstable_cache(fn, ['blog-v2', key], {
     tags: [BLOG_CACHE_TAG],
     revalidate: BLOG_CACHE_SECONDS,
   });
@@ -43,16 +34,11 @@ const newestFirst = [
   { createdAt: 'desc' as const },
 ];
 
-// The list fields only: a post's content is loaded on its own page.
-// contentSi is read only to tell whether a Sinhala version exists; it is
-// dropped before the row is cached.
+// The list fields only: a post's content is loaded on its own page
 const summarySelect = {
   slug: true,
   title: true,
   excerpt: true,
-  titleSi: true,
-  excerptSi: true,
-  contentSi: true,
   image: true,
   category: true,
   publishedAt: true,
@@ -60,22 +46,10 @@ const summarySelect = {
 
 type SummaryRow = Prisma.BlogPostGetPayload<{ select: typeof summarySelect }>;
 
-// A list row in both languages, as cached
-const toCachedSummary = ({ publishedAt, contentSi, ...post }: SummaryRow) => ({
+const toSummary = ({ publishedAt, ...post }: SummaryRow): BlogPostSummary => ({
   ...post,
   date: fromDbDate(publishedAt),
-  hasSinhala: hasSinhalaVersion({ titleSi: post.titleSi, contentSi }),
 });
-
-type CachedSummary = ReturnType<typeof toCachedSummary>;
-
-async function currentLocale(): Promise<Locale> {
-  const locale = await getLocale();
-  return isLocale(locale) ? locale : 'en';
-}
-
-const localizeAll = (locale: Locale, posts: CachedSummary[]) =>
-  posts.map((post): BlogPostSummary => localizePostSummary(locale, post));
 
 const clean = (value?: string) => value?.trim() || undefined;
 
@@ -92,8 +66,6 @@ function publishedWhere({
       OR: [
         { title: { contains: q, mode: 'insensitive' } },
         { excerpt: { contains: q, mode: 'insensitive' } },
-        { titleSi: { contains: q, mode: 'insensitive' } },
-        { excerptSi: { contains: q, mode: 'insensitive' } },
       ],
     }),
   };
@@ -114,7 +86,7 @@ async function findPublishedPage(filters: BlogFilters, page: number) {
   });
 
   return {
-    posts: posts.map(toCachedSummary),
+    posts: posts.map(toSummary),
     total,
     totalPages,
     page: current,
@@ -133,13 +105,9 @@ export async function getBlogPage(filters: BlogFilters, page: number) {
   };
   const pageNumber = Number.isFinite(page) ? Math.floor(page) : 1;
 
-  const [result, locale] = await Promise.all([
-    normalized.q
-      ? findPublishedPage(normalized, pageNumber)
-      : findPublishedPageCached(normalized, pageNumber),
-    currentLocale(),
-  ]);
-  return { ...result, posts: localizeAll(locale, result.posts) };
+  return normalized.q
+    ? findPublishedPage(normalized, pageNumber)
+    : findPublishedPageCached(normalized, pageNumber);
 }
 
 const countBy = (values: string[]) => {
@@ -152,7 +120,7 @@ const countBy = (values: string[]) => {
 
 // The sidebar: recent posts, and the categories and tags published posts
 // use (most used first)
-const getBlogSidebarCached = cached(async () => {
+export const getBlogSidebar = cached(async () => {
   const [recent, facets] = await Promise.all([
     prisma.blogPost.findMany({
       where: { isPublished: true },
@@ -167,76 +135,45 @@ const getBlogSidebarCached = cached(async () => {
   ]);
 
   return {
-    recent: recent.map(toCachedSummary),
+    recent: recent.map(toSummary),
     categories: countBy(facets.map((post) => post.category)),
     tags: countBy(facets.flatMap((post) => post.tags)).slice(0, 15),
   };
 }, 'sidebar');
 
-export async function getBlogSidebar() {
-  const [sidebar, locale] = await Promise.all([
-    getBlogSidebarCached(),
-    currentLocale(),
-  ]);
-  return { ...sidebar, recent: localizeAll(locale, sidebar.recent) };
-}
-
 // The home page's "Latest articles": the newest published posts, list fields
 // only
-const getLatestPostsCached = cached(async () => {
+export const getLatestPosts = cached(async () => {
   const posts = await prisma.blogPost.findMany({
     where: { isPublished: true },
     orderBy: newestFirst,
     select: summarySelect,
     take: HOME_BLOG_LIMIT,
   });
-  return posts.map(toCachedSummary);
+  return posts.map(toSummary);
 }, 'latest');
 
-export async function getLatestPosts() {
-  const [posts, locale] = await Promise.all([
-    getLatestPostsCached(),
-    currentLocale(),
-  ]);
-  return localizeAll(locale, posts);
-}
+// A published post by its slug, with its content (null for drafts)
+export const getPublishedPost = cached(
+  async (slug: string): Promise<BlogPost | null> => {
+    const post = await prisma.blogPost.findFirst({
+      where: { slug, isPublished: true },
+      select: { ...summarySelect, content: true, tags: true, updatedAt: true },
+    });
+    if (!post) return null;
 
-const getPublishedPostCached = cached(async (slug: string) => {
-  const post = await prisma.blogPost.findFirst({
-    where: { slug, isPublished: true },
-    select: { ...summarySelect, content: true, tags: true, updatedAt: true },
-  });
-  if (!post) return null;
+    const { content, tags, updatedAt, ...summary } = post;
+    return {
+      ...toSummary(summary),
+      content,
+      tags,
+      updatedAt: updatedAt.toISOString(),
+    };
+  },
+  'post'
+);
 
-  const { content, tags, updatedAt, ...summary } = post;
-  return {
-    ...toCachedSummary(summary),
-    content,
-    contentSi: summary.contentSi,
-    tags,
-    updatedAt: updatedAt.toISOString(),
-  };
-}, 'post');
-
-// A published post by its slug, with its content, in the shopper's language
-// when it has that version (null for drafts)
-export async function getPublishedPost(slug: string): Promise<BlogPost | null> {
-  const [post, locale] = await Promise.all([
-    getPublishedPostCached(slug),
-    currentLocale(),
-  ]);
-  if (!post) return null;
-
-  const { content, contentSi, ...rest } = post;
-  const summary = localizePostSummary(locale, rest);
-  return {
-    ...summary,
-    content: summary.lang === 'si' && contentSi ? contentSi : content,
-  };
-}
-
-// Published posts' slugs and dates, for the sitemap. Posts with a Sinhala
-// version are listed in both languages.
+// Published posts' slugs and dates, for the sitemap
 export const getPublishedPostRefs = cached(async () => {
   const posts = await prisma.blogPost.findMany({
     where: { isPublished: true },
@@ -245,8 +182,6 @@ export const getPublishedPostRefs = cached(async () => {
       slug: true,
       publishedAt: true,
       updatedAt: true,
-      titleSi: true,
-      contentSi: true,
     },
   });
 
@@ -254,7 +189,6 @@ export const getPublishedPostRefs = cached(async () => {
     slug: post.slug,
     date: fromDbDate(post.publishedAt),
     updatedAt: post.updatedAt.toISOString(),
-    hasSinhala: hasSinhalaVersion(post),
   }));
 }, 'refs');
 
@@ -290,7 +224,7 @@ export async function getBlogPostsForAdmin({
 
   return {
     posts: posts.map(({ id, isPublished, tags, ...post }) => ({
-      ...localizePostSummary('en', toCachedSummary(post)),
+      ...toSummary(post),
       id,
       isPublished,
       tags,
@@ -324,9 +258,6 @@ export async function getBlogPostById(id: string) {
     excerpt: post.excerpt,
     // Older plain-text posts open in the editor as paragraphs
     content: blogContentHtml(post.content),
-    titleSi: post.titleSi,
-    excerptSi: post.excerptSi,
-    contentSi: post.contentSi ? blogContentHtml(post.contentSi) : null,
     image: post.image,
     category: post.category,
     tags: post.tags.join(', '),

@@ -11,7 +11,6 @@ export type SubcategoryInput = z.input<typeof insertSubcategorySchema>;
 export type StoreSubcategory = {
   id: string;
   name: string;
-  nameSi: string | null;
   slug: string;
   productCount: number;
 };
@@ -20,7 +19,6 @@ export type StoreSubcategory = {
 export type StoreCategory = {
   id: string;
   name: string;
-  nameSi: string | null;
   slug: string;
   icon: string | null;
   productCount: number;

@@ -1,6 +1,4 @@
 'use client';
-
-import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -14,14 +12,13 @@ const ProductTabs = ({
   reviewCount: number;
   reviews: React.ReactNode;
 }) => {
-  const t = useTranslations('product');
   const [tab, setTab] = useState<'description' | 'reviews'>('description');
 
   const tabs = [
-    { id: 'description' as const, label: t('description') },
+    { id: 'description' as const, label: 'Description' },
     {
       id: 'reviews' as const,
-      label: t('reviewsCount', { count: reviewCount }),
+      label: `Reviews (${reviewCount})`,
     },
   ];
 

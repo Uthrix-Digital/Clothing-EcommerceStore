@@ -1,4 +1,4 @@
-import { isSocialProvider, socialErrorKey } from '../social';
+import { isSocialProvider, socialErrorMessage } from '../social';
 
 describe('isSocialProvider', () => {
   it('accepts the supported providers only', () => {
@@ -9,21 +9,31 @@ describe('isSocialProvider', () => {
   });
 });
 
-describe('socialErrorKey', () => {
+describe('socialErrorMessage', () => {
   it('explains a missing email', () => {
-    expect(socialErrorKey('email_not_found')).toBe('socialNoEmail');
+    expect(socialErrorMessage('email_not_found', 'facebook')).toMatch(
+      /^Facebook didn't share an email/
+    );
   });
 
   it('explains an existing account that is not verified', () => {
-    expect(socialErrorKey('account_not_linked')).toBe('socialNotLinked');
+    expect(socialErrorMessage('account_not_linked', 'google')).toMatch(
+      /already exists but isn't confirmed/
+    );
   });
 
   it('treats access_denied as a cancel', () => {
-    expect(socialErrorKey('access_denied')).toBe('socialCancelled');
+    expect(socialErrorMessage('access_denied', 'google')).toBe(
+      'Google sign-in was cancelled. You can try again, or use your email below.'
+    );
   });
 
   it('falls back to a general failure', () => {
-    expect(socialErrorKey('invalid_code')).toBe('socialFailed');
-    expect(socialErrorKey('state_not_found')).toBe('socialFailed');
+    expect(socialErrorMessage('invalid_code', 'google')).toBe(
+      "Google sign-in didn't work. Please try again."
+    );
+    expect(socialErrorMessage('state_not_found', 'facebook')).toBe(
+      "Facebook sign-in didn't work. Please try again."
+    );
   });
 });

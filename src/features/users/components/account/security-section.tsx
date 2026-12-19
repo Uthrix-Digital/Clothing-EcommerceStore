@@ -1,6 +1,4 @@
 'use client';
-
-import { useTranslations } from 'next-intl';
 import PasswordInput from '@/components/shared/password-input';
 import { useActionState, useEffect, useRef, useTransition } from 'react';
 import { useFormStatus } from 'react-dom';
@@ -46,8 +44,6 @@ const SubmitButton = ({ label }: { label: string }) => {
 // Change the password, or add one when the account only uses Google or
 // Facebook
 const PasswordForm = ({ hasPassword }: { hasPassword: boolean }) => {
-  const t = useTranslations('account.security');
-  const tAuth = useTranslations('auth');
   const [state, action] = useActionState(
     hasPassword ? changePassword : setPassword,
     { success: false, message: '' }
@@ -64,7 +60,7 @@ const PasswordForm = ({ hasPassword }: { hasPassword: boolean }) => {
       <div className='grid gap-5 sm:grid-cols-2'>
         {hasPassword && (
           <Field
-            label={t('currentPassword')}
+            label='Current password'
             htmlFor='currentPassword'
             className='sm:col-span-2'
           >
@@ -79,9 +75,9 @@ const PasswordForm = ({ hasPassword }: { hasPassword: boolean }) => {
           </Field>
         )}
         <Field
-          label={t('newPassword')}
+          label='New password'
           htmlFor='password'
-          hint={tAuth('passwordHint')}
+          hint='Use at least 8 characters, with a number and a special character.'
         >
           <PasswordInput
             plain
@@ -94,7 +90,7 @@ const PasswordForm = ({ hasPassword }: { hasPassword: boolean }) => {
             className={checkoutInputClass}
           />
         </Field>
-        <Field label={t('confirmNewPassword')} htmlFor='confirmPassword'>
+        <Field label='Confirm new password' htmlFor='confirmPassword'>
           <PasswordInput
             plain
             id='confirmPassword'
@@ -121,7 +117,7 @@ const PasswordForm = ({ hasPassword }: { hasPassword: boolean }) => {
 
       <div>
         <SubmitButton
-          label={hasPassword ? t('updatePassword') : t('addPassword')}
+          label={hasPassword ? 'Update password' : 'Add password'}
         />
       </div>
     </form>
@@ -137,7 +133,6 @@ const SignInMethod = ({
   label: string;
   connected: boolean;
 }) => {
-  const t = useTranslations('account.security');
   return (
     <li className='flex items-center justify-between gap-3 rounded-xl border border-brand-line px-4 py-3'>
       <span className='flex items-center gap-3 font-semibold text-brand-ink'>
@@ -146,12 +141,11 @@ const SignInMethod = ({
       </span>
       {connected ? (
         <span className='inline-flex items-center gap-1 text-xs font-bold text-[#1b8a09]'>
-          <CheckCircle2Icon className='size-4' aria-hidden='true' />{' '}
-          {t('connected')}
+          <CheckCircle2Icon className='size-4' aria-hidden='true' /> Connected
         </span>
       ) : (
         <span className='text-xs font-semibold text-brand-gray'>
-          {t('notSetUp')}
+          Not set up
         </span>
       )}
     </li>
@@ -174,7 +168,6 @@ const SecuritySection = ({
   // Social sign-ins the store offers
   available: SocialProvider[];
 }) => {
-  const t = useTranslations('account.security');
   const { toast } = useToast();
   // Offered or already linked (a linked one stays listed if it is switched off)
   const shown = SOCIAL_PROVIDERS.filter(
@@ -196,24 +189,22 @@ const SecuritySection = ({
     <AccountCard
       id='security'
       icon={KeyRoundIcon}
-      title={t('title')}
+      title='Password & security'
       description={
         hasPassword || connected.length === 0
-          ? t('descriptionPassword')
-          : t('descriptionSocial', {
-              provider: SOCIAL_PROVIDER_NAMES[connected[0]],
-            })
+          ? 'Changing your password signs you out on every other device.'
+          : `You sign in with ${SOCIAL_PROVIDER_NAMES[connected[0]]}. Add a password to also sign in with your email.`
       }
     >
       <div className='flex flex-col gap-8'>
         <PasswordForm hasPassword={hasPassword} />
 
         <div className='flex flex-col gap-3 border-t border-brand-line pt-6'>
-          <h3 className='font-semibold text-brand-ink'>{t('methods')}</h3>
+          <h3 className='font-semibold text-brand-ink'>Sign-in methods</h3>
           <ul className='grid gap-3 sm:grid-cols-2'>
             <SignInMethod
               icon={<MailIcon className='size-5 text-brand-teal' />}
-              label={t('emailPassword')}
+              label='Email & password'
               connected={hasPassword}
             />
             {shown.map((provider) => (
@@ -227,19 +218,23 @@ const SecuritySection = ({
           </ul>
           {notConnected.map((provider) => (
             <p key={provider} className='text-sm text-brand-body'>
-              {t('connectSocial', {
-                provider: SOCIAL_PROVIDER_NAMES[provider],
-              })}
+              {'To connect '}
+              {SOCIAL_PROVIDER_NAMES[provider]}
+              {', sign out and choose “Continue with '}
+              {SOCIAL_PROVIDER_NAMES[provider]}” with an account that uses this
+              email address.
             </p>
           ))}
         </div>
 
         <div className='flex flex-wrap items-center justify-between gap-4 border-t border-brand-line pt-6'>
           <div>
-            <h3 className='font-semibold text-brand-ink'>
-              {t('otherDevices')}
-            </h3>
-            <p className='text-sm text-brand-body'>{t('otherDevicesHint')}</p>
+            <h3 className='font-semibold text-brand-ink'>Other devices</h3>
+            <p className='text-sm text-brand-body'>
+              {
+                "Signed in somewhere you don't recognize? Sign out everywhere except here."
+              }
+            </p>
           </div>
           <button
             type='button'
@@ -252,7 +247,7 @@ const SecuritySection = ({
             ) : (
               <LogOutIcon className='size-4' aria-hidden='true' />
             )}
-            {t('signOutOthers')}
+            Sign out other devices
           </button>
         </div>
       </div>

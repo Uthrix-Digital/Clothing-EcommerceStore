@@ -1,6 +1,4 @@
 'use client';
-
-import { useTranslations } from 'next-intl';
 import {
   createContext,
   useCallback,
@@ -70,15 +68,14 @@ export function ProductSelection({
   const [size, setSizeState] = useState<string | null>(
     options.sizes.length === 1 ? options.sizes[0] : null
   );
-  const t = useTranslations('product');
   const [showMissing, setShowMissing] = useState(false);
   const pickerRef = useRef<HTMLDivElement | null>(null);
 
   const missing =
     options.sizes.length > 0 && !size
-      ? t('chooseSize')
+      ? 'Choose a size'
       : options.colors.length > 0 && !color
-        ? t('chooseColor')
+        ? 'Choose a colour'
         : null;
 
   const askForMissing = useCallback(() => {
@@ -198,8 +195,6 @@ export function ProductOptionPicker() {
     pickerRef,
   } = useSelection();
   const { colors, sizes, sizeChart } = options;
-  const t = useTranslations('product');
-
   if (colors.length === 0 && sizes.length === 0 && !sizeChart) return null;
 
   const sizeMissing = showMissing && sizes.length > 0 && !size;
@@ -215,7 +210,7 @@ export function ProductOptionPicker() {
         {sizes.length > 0 && (
           <div className='flex flex-col gap-2'>
             <span id='size-label' className={optionLabelClass}>
-              {t('sizeLabel')}
+              Size:
             </span>
             <div
               role='radiogroup'
@@ -251,7 +246,7 @@ export function ProductOptionPicker() {
         {colors.length > 0 && (
           <div className='flex flex-col gap-2'>
             <span id='color-label' className={optionLabelClass}>
-              {t('colorLabel')}
+              Colour:
               {color && (
                 <span className='ml-1.5 text-brand-ink'>{color.name}</span>
               )}
@@ -300,16 +295,16 @@ export function ProductOptionPicker() {
         <Dialog>
           <DialogTrigger className='flex w-fit items-center gap-1.5 text-[11px] uppercase tracking-[0.06em] text-brand-body underline-offset-4 hover:text-brand-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
             <Ruler className='size-3.5' aria-hidden='true' />
-            {t('sizeChart')}
+            Size chart
           </DialogTrigger>
           <DialogContent className='max-w-3xl p-3'>
             <DialogTitle className='display-title px-1 text-lg'>
-              {t('sizeChart')}
+              Size chart
             </DialogTitle>
             <div className='relative max-h-[75vh] w-full overflow-auto'>
               <Image
                 src={sizeChart}
-                alt={t('sizeChart')}
+                alt='Size chart'
                 width={1200}
                 height={900}
                 sizes='768px'

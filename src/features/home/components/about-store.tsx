@@ -1,6 +1,4 @@
-import type { Locale } from '@/i18n/locales';
-import { useLocale, useTranslations } from 'next-intl';
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import { Minus, Plus } from 'lucide-react';
 import { siteConfig } from '@/config/site';
 import { FREE_SHIPPING_THRESHOLD } from '@/features/bag/pricing';
@@ -19,8 +17,7 @@ const linkClass =
 const AboutStore = () => {
   const free = formatCurrency(FREE_SHIPPING_THRESHOLD, { cents: false });
   const { name } = siteConfig;
-  const t = useTranslations();
-  const homeFaqs = getFaqs(useLocale() as Locale).filter((item) => item.home);
+  const homeFaqs = getFaqs().filter((item) => item.home);
 
   return (
     <section
@@ -30,42 +27,49 @@ const AboutStore = () => {
       <div className='grid gap-12 border-t border-brand-line pt-10 md:pt-14 lg:grid-cols-2 lg:gap-16'>
         <div className='flex flex-col gap-4'>
           <h2 id='about-store' className='display-title text-xl md:text-[26px]'>
-            {t('home.about.title')}
+            Branded clothing for men, women and kids in Sri Lanka
           </h2>
           <p className='text-[15px] leading-relaxed text-brand-body'>
-            {t('home.about.intro', { name })}
+            {name}
+            {
+              ' is an online clothing store for men, women and kids. We pick branded pieces for their fabric, fit and finish, from everyday T-shirts and jeans to shirts and jackets for going out, with new styles every week.'
+            }
           </p>
           <ul className='flex list-disc flex-col gap-1.5 pl-5 text-[15px] leading-relaxed text-brand-body marker:text-brand-ink'>
-            <li>{t('home.about.delivery', { amount: free })}</li>
-            <li>{t('home.about.payment')}</li>
-            <li>{t('home.about.returns', { days: RETURN_WINDOW_DAYS })}</li>
             <li>
-              {t('home.about.help', {
-                days: t('common.hours.days'),
-                time: t('common.hours.time'),
-              })}
+              {'Island-wide delivery across Sri Lanka, free on orders over '}
+              {free}.
+            </li>
+            <li>Pay by cash on delivery or bank transfer.</li>
+            <li>
+              {'Returns within '}
+              {RETURN_WINDOW_DAYS}
+              {" days of delivery if something isn't right."}
+            </li>
+            <li>
+              {'Friendly help '}
+              {'Monday to Sunday'}
+              {', '}
+              {'8.00am - 6.00pm'}, by phone, WhatsApp or email.
             </li>
           </ul>
           <p className='text-[15px] leading-relaxed text-brand-body'>
-            {t.rich('home.about.links', {
-              name,
-              shop: (chunks) => (
-                <Link href='/search' className={linkClass}>
-                  {chunks}
-                </Link>
-              ),
-              contact: (chunks) => (
-                <Link href='/contact' className={linkClass}>
-                  {chunks}
-                </Link>
-              ),
-            })}
+            <Link href='/search' className={linkClass}>
+              Browse the whole collection
+            </Link>
+            {' or '}
+            <Link href='/contact' className={linkClass}>
+              {'contact the '}
+              {name}
+              {' team'}
+            </Link>
+            .
           </p>
         </div>
 
         <div className='flex flex-col gap-4'>
           <h2 className='display-title text-xl md:text-[26px]'>
-            {t('home.about.questions')}
+            Questions customers ask
           </h2>
           <div className='flex flex-col border-t border-brand-line'>
             {homeFaqs.map((item) => (
@@ -97,7 +101,7 @@ const AboutStore = () => {
             ))}
           </div>
           <Link href='/faq' className={`${linkClass} mt-1 w-fit text-[15px]`}>
-            {t('home.about.allFaqs')}
+            Read all frequently asked questions
           </Link>
         </div>
       </div>

@@ -1,5 +1,6 @@
 'use server';
 
+import { formatError, safeRedirectPath } from '@/lib/utils';
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { isAPIError } from 'better-auth/api';
@@ -16,56 +17,46 @@ import { auth, enabledSocialProviders } from '@/lib/auth';
 import { isSocialProvider } from '@/features/auth/social';
 import { requireUser } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db/prisma';
-import { getTranslations } from 'next-intl/server';
-import { localizedError } from '@/i18n/errors';
-import {
-  localizedCallbackPath,
-  localizedPath,
-  localizedRedirect,
-} from '@/i18n/server';
 
 type FormState = { success: boolean; message: string };
 type SignUpState = FormState & { emailTaken?: boolean };
 
-// Better Auth error codes these forms can hit (auth.errors.<code>)
-const AUTH_ERROR_CODES = [
-  'INVALID_EMAIL_OR_PASSWORD',
-  'EMAIL_NOT_VERIFIED',
-  'PASSWORD_TOO_SHORT',
-  'PASSWORD_TOO_LONG',
-  'INVALID_TOKEN',
-  'INVALID_PASSWORD',
-  'CREDENTIAL_ACCOUNT_NOT_FOUND',
-  'SESSION_EXPIRED',
-  'SESSION_NOT_FRESH',
-] as const;
-type AuthErrorCode = (typeof AUTH_ERROR_CODES)[number];
-
-const isAuthErrorCode = (code: unknown): code is AuthErrorCode =>
-  AUTH_ERROR_CODES.includes(code as AuthErrorCode);
+// Better Auth error codes these forms can hit, and what to tell the user
+const AUTH_ERROR_MESSAGES: Record<string, string> = {
+  INVALID_EMAIL_OR_PASSWORD: 'Invalid email or password',
+  EMAIL_NOT_VERIFIED:
+    'Please verify your email first. We sent you a new verification link.',
+  PASSWORD_TOO_SHORT: 'Password must be at least 8 characters',
+  PASSWORD_TOO_LONG: 'Password must be at most 128 characters',
+  INVALID_TOKEN:
+    'This reset link is invalid or has expired. Please request a new one.',
+  INVALID_PASSWORD: 'Your current password is incorrect',
+  CREDENTIAL_ACCOUNT_NOT_FOUND: "This account doesn't have a password yet",
+  SESSION_EXPIRED:
+    'For your security, please sign out and sign in again, then retry.',
+  SESSION_NOT_FRESH:
+    'For your security, please sign out and sign in again, then retry.',
+};
 
 async function authErrorMessage(error: unknown) {
   if (isAPIError(error)) {
-    const t = await getTranslations('auth.errors');
     const code = error.body?.code;
-    if (isAuthErrorCode(code)) return t(code);
-    if (error.status === 'TOO_MANY_REQUESTS') return t('tooMany');
-    const tCommon = await getTranslations('common');
-    return error.body?.message ?? tCommon('somethingWentWrong');
+    if (code && code in AUTH_ERROR_MESSAGES) return AUTH_ERROR_MESSAGES[code];
+    if (error.status === 'TOO_MANY_REQUESTS')
+      return 'Too many attempts. Please wait a minute and try again.';
+    return error.body?.message ?? 'Something went wrong. Please try again.';
   }
-  return localizedError(error);
+  return formatError(error);
 }
 
 // Where an email verification link lands: a page that reports the result
-// and then continues to where the user was going. In the shopper's language.
+// and then continues to where the user was going.
 function verifyEmailCallback(callbackUrl: string) {
-  return localizedPath(
-    `/verify-email?callbackUrl=${encodeURIComponent(callbackUrl)}`
-  );
+  return `/verify-email?callbackUrl=${encodeURIComponent(callbackUrl)}`;
 }
 
 function formCallbackUrl(formData: FormData) {
-  return localizedCallbackPath(formData.get('callbackUrl') as string | null);
+  return safeRedirectPath(formData.get('callbackUrl') as string | null, '/');
 }
 
 // Sign in with email and password
@@ -73,7 +64,7 @@ export async function signInWithCredentials(
   prevState: unknown,
   formData: FormData
 ): Promise<FormState> {
-  const callbackUrl = await formCallbackUrl(formData);
+  const callbackUrl = formCallbackUrl(formData);
 
   try {
     const { email, password } = signInFormSchema.parse({
@@ -86,7 +77,7 @@ export async function signInWithCredentials(
       body: {
         email,
         password,
-        callbackURL: await verifyEmailCallback(callbackUrl),
+        callbackURL: verifyEmailCallback(callbackUrl),
       },
       headers: await headers(),
     });
@@ -119,11 +110,10 @@ export async function signUpUser(
       select: { id: true },
     });
     if (existing) {
-      const t = await getTranslations('auth.messages');
       return {
         success: false,
         emailTaken: true,
-        message: t('emailTaken'),
+        message: 'An account with this email already exists.',
       };
     }
 
@@ -132,15 +122,13 @@ export async function signUpUser(
         name,
         email,
         password,
-        callbackURL: await verifyEmailCallback(await formCallbackUrl(formData)),
+        callbackURL: verifyEmailCallback(formCallbackUrl(formData)),
       },
       headers: await headers(),
     });
-
-    const t = await getTranslations('auth.messages');
     return {
       success: true,
-      message: t('verificationSent', { email }),
+      message: `We sent a verification link to ${email}. Open it to finish creating your account.`,
     };
   } catch (error) {
     return { success: false, message: await authErrorMessage(error) };
@@ -154,20 +142,20 @@ export async function signUpUser(
 export async function signInWithSocial(formData: FormData) {
   const provider = formData.get('provider');
   if (!isSocialProvider(provider) || !enabledSocialProviders.includes(provider))
-    return localizedRedirect('/sign-in');
+    return redirect('/sign-in');
 
-  const errorPath = await localizedPath(`/sign-in?provider=${provider}`);
+  const errorPath = `/sign-in?provider=${provider}`;
   const { url } = await auth.api.signInSocial({
     body: {
       provider,
-      callbackURL: await formCallbackUrl(formData),
+      callbackURL: formCallbackUrl(formData),
       errorCallbackURL: errorPath,
       disableRedirect: true,
     },
     headers: await headers(),
   });
 
-  if (!url) return localizedRedirect(`/sign-in?provider=${provider}&error=1`);
+  if (!url) return redirect(`/sign-in?provider=${provider}&error=1`);
   redirect(url);
 }
 
@@ -179,7 +167,7 @@ export async function signOutUser() {
   // the next visitor doesn't see it.
   (await cookies()).set('sessionCartId', crypto.randomUUID());
 
-  return localizedRedirect('/');
+  return redirect('/');
 }
 
 // Email a password reset link. The reply is the same whether or not the
@@ -194,14 +182,12 @@ export async function requestPasswordReset(
     });
 
     await auth.api.requestPasswordReset({
-      body: { email, redirectTo: await localizedPath('/reset-password') },
+      body: { email, redirectTo: '/reset-password' },
       headers: await headers(),
     });
-
-    const t = await getTranslations('auth.messages');
     return {
       success: true,
-      message: t('resetSent', { email }),
+      message: `If ${email} has an account, we sent it a link to reset the password. The link expires in 1 hour.`,
     };
   } catch (error) {
     return { success: false, message: await authErrorMessage(error) };
@@ -228,7 +214,7 @@ export async function resetPassword(
     return { success: false, message: await authErrorMessage(error) };
   }
 
-  return localizedRedirect('/sign-in?reset=success');
+  return redirect('/sign-in?reset=success');
 }
 
 // Change the password from the account page. Signs out every other device.
@@ -253,11 +239,9 @@ export async function changePassword(
       },
       headers: await headers(),
     });
-
-    const t = await getTranslations('auth.messages');
     return {
       success: true,
-      message: t('passwordChanged'),
+      message: 'Password changed. Other devices have been signed out.',
     };
   } catch (error) {
     return { success: false, message: await authErrorMessage(error) };
@@ -283,10 +267,9 @@ export async function setPassword(
     });
 
     revalidatePath('/user/profile');
-    const t = await getTranslations('auth.messages');
     return {
       success: true,
-      message: t('passwordAdded'),
+      message: 'Password added. You can now also sign in with your email.',
     };
   } catch (error) {
     return { success: false, message: await authErrorMessage(error) };
@@ -299,8 +282,7 @@ export async function signOutOtherSessions(): Promise<FormState> {
 
   try {
     await auth.api.revokeOtherSessions({ headers: await headers() });
-    const t = await getTranslations('auth.messages');
-    return { success: true, message: t('otherDevicesSignedOut') };
+    return { success: true, message: 'Signed out of all other devices.' };
   } catch (error) {
     return { success: false, message: await authErrorMessage(error) };
   }

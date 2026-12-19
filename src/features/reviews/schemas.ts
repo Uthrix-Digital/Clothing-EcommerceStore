@@ -6,11 +6,15 @@ import {
 
 // Schema to insert reviews
 export const insertReviewSchema = z.object({
-  title: z.string().min(3, 'reviewTitleMin'),
-  description: z.string().min(3, 'reviewDescriptionMin'),
+  title: z.string().min(3, 'Title must be at least 3 characters'),
+  description: z.string().min(3, 'Description must be at least 3 characters'),
   productId: z.string().min(1, 'Product is required'),
   userId: z.string().min(1, 'User is required'),
-  rating: z.coerce.number().int().min(1, 'ratingRange').max(5, 'ratingRange'),
+  rating: z.coerce
+    .number()
+    .int()
+    .min(1, 'Choose a rating from 1 to 5')
+    .max(5, 'Choose a rating from 1 to 5'),
 });
 
 // Optional text: blank means "use the default" and is stored as null

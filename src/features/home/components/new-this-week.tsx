@@ -1,7 +1,5 @@
 'use client';
-
-import { useTranslations } from 'next-intl';
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import {
   Carousel,
   CarouselContent,
@@ -16,7 +14,6 @@ import RailArrows from '@/features/home/components/rail-arrows';
 // "New this week" from the design: a sideways row of the newest products
 // (a little over 4 on desktop) with square arrows under it.
 const NewThisWeek = ({ products, bag }: { products: Product[]; bag?: Bag }) => {
-  const t = useTranslations('home.newThisWeek');
   const rail = useRail();
   if (products.length === 0) return null;
 
@@ -24,7 +21,9 @@ const NewThisWeek = ({ products, bag }: { products: Product[]; bag?: Bag }) => {
     <section className='flex flex-col gap-6 overflow-hidden !pb-0 !pt-20 md:gap-8 md:!pt-32'>
       <div className='wrapper flex items-end justify-between gap-6 !py-0'>
         <h2 className='display-title text-[34px] md:text-5xl'>
-          {t.rich('title', { br: () => <br /> })}
+          New
+          <br />
+          this week
           <sup className='ml-1 align-super text-base font-bold tracking-normal text-brand-accent md:text-xl'>
             ({products.length})
           </sup>
@@ -33,14 +32,14 @@ const NewThisWeek = ({ products, bag }: { products: Product[]; bag?: Bag }) => {
           href='/search?sort=newest'
           className='shrink-0 pb-1 text-sm tracking-[0.04em] text-brand-gray underline-offset-4 hover:text-brand-ink hover:underline md:text-base'
         >
-          {t('seeAll')}
+          See All
         </Link>
       </div>
       <div className='wrapper !py-0'>
         <Carousel
           setApi={rail.setApi}
           opts={{ align: 'start', containScroll: 'trimSnaps' }}
-          aria-label={t('label')}
+          aria-label='New this week'
           className='-mr-5 md:-mr-10 xl:mr-[calc((100vw-80rem)/-2-2.5rem)]'
         >
           <CarouselContent className='-ml-3 md:-ml-6'>
@@ -62,8 +61,8 @@ const NewThisWeek = ({ products, bag }: { products: Product[]; bag?: Bag }) => {
       </div>
       <RailArrows
         {...rail}
-        previousLabel={t('previous')}
-        nextLabel={t('next')}
+        previousLabel='Previous products'
+        nextLabel='Next products'
         className='justify-center'
       />
     </section>

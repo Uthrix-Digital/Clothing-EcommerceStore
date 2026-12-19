@@ -1,13 +1,11 @@
-import { useTranslations } from 'next-intl';
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-const STEPS = ['signIn', 'delivery', 'payment', 'placeOrder'] as const;
+const STEPS = ['Sign in', 'Delivery info', 'Payment', 'Place order'];
 
 // The design's step tabs: upper-case names, the current one in ink, done
 // ones with a tick, the rest in grey
 const CheckoutSteps = ({ current = 0 }) => {
-  const t = useTranslations('checkout.steps');
   return (
     <ol className='flex items-center gap-x-6 overflow-x-auto border-b border-brand-line pb-3 [scrollbar-width:none] sm:gap-x-10 [&::-webkit-scrollbar]:hidden'>
       {STEPS.map((step, index) => {
@@ -35,7 +33,7 @@ const CheckoutSteps = ({ current = 0 }) => {
             )}
             {/* Phones: only the current step is named, so it fits a line */}
             <span className={cn(!active && 'sr-only sm:not-sr-only')}>
-              {t(step)}
+              {step}
             </span>
           </li>
         );

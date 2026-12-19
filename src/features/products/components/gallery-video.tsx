@@ -1,6 +1,4 @@
 'use client';
-
-import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -26,7 +24,6 @@ const GalleryVideo = ({
   active: boolean;
   className?: string;
 }) => {
-  const t = useTranslations('product');
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
@@ -76,7 +73,7 @@ const GalleryVideo = ({
         <button
           type='button'
           onClick={toggle}
-          aria-label={t('playVideo')}
+          aria-label='Play video'
           className='absolute left-1/2 top-1/2 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-brand-teal shadow-lg transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
         >
           <Play className='ml-1 size-7 fill-current' />
@@ -87,7 +84,7 @@ const GalleryVideo = ({
           <button
             type='button'
             onClick={toggle}
-            aria-label={t('pauseVideo')}
+            aria-label='Pause video'
             className={controlClass}
           >
             <Pause className='size-4 fill-current' />
@@ -96,7 +93,7 @@ const GalleryVideo = ({
         <button
           type='button'
           onClick={() => setMuted((m) => !m)}
-          aria-label={muted ? t('soundOn') : t('soundOff')}
+          aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
           aria-pressed={!muted}
           className={controlClass}
         >

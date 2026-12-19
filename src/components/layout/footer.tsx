@@ -1,5 +1,4 @@
-import { Link } from '@/i18n/navigation';
-import { getTranslations } from 'next-intl/server';
+import Link from 'next/link';
 import { emailHref, phoneHref, siteConfig } from '@/config/site';
 import { socialIcons, type SocialName } from '@/components/shared/social-icons';
 import BrandLogo from '@/components/shared/brand-logo';
@@ -7,39 +6,37 @@ import BrandLogo from '@/components/shared/brand-logo';
 type FooterLink = { title: string; href: string; prefetch?: false };
 
 const Footer = async () => {
-  const t = await getTranslations('footer');
-  const tCommon = await getTranslations('common');
   const currentYear = new Date().getFullYear();
 
   const columns: { title: string; links: FooterLink[] }[] = [
     {
-      title: t('shop'),
+      title: 'Shop',
       links: [
-        { title: t('shopAll'), href: '/search' },
-        { title: t('newArrivals'), href: '/search?category=new-arrivals' },
-        { title: t('bag'), href: '/bag' },
-        { title: t('watchlist'), href: '/watchlist' },
+        { title: 'Shop all products', href: '/search' },
+        { title: 'New arrivals', href: '/search?category=new-arrivals' },
+        { title: 'Shopping bag', href: '/bag' },
+        { title: 'Watchlist', href: '/watchlist' },
         // The blog loads only when its link is clicked, not when the footer
         // scrolls into view
-        { title: t('blog'), href: '/blog', prefetch: false },
+        { title: 'Blog', href: '/blog', prefetch: false },
       ],
     },
     {
-      title: t('myAccount'),
+      title: 'My account',
       links: [
-        { title: t('trackOrder'), href: '/user/profile?tab=orders' },
-        { title: t('profile'), href: '/user/profile?tab=details' },
-        { title: t('signIn'), href: '/sign-in' },
-        { title: t('createAccount'), href: '/sign-up' },
+        { title: 'Track my order', href: '/user/profile?tab=orders' },
+        { title: 'My profile', href: '/user/profile?tab=details' },
+        { title: 'Sign in', href: '/sign-in' },
+        { title: 'Create an account', href: '/sign-up' },
       ],
     },
     {
-      title: t('customerCare'),
+      title: 'Customer care',
       links: [
-        { title: t('contactUs'), href: '/contact' },
-        { title: t('faq'), href: '/faq' },
-        { title: t('privacy'), href: '/privacy-policy' },
-        { title: t('terms'), href: '/terms-and-conditions' },
+        { title: 'Contact us', href: '/contact' },
+        { title: "FAQ's", href: '/faq' },
+        { title: 'Privacy policy', href: '/privacy-policy' },
+        { title: 'Terms & conditions', href: '/terms-and-conditions' },
       ],
     },
   ];
@@ -54,15 +51,15 @@ const Footer = async () => {
 
   const contacts: { label: string; value: string; href?: string }[] = [
     {
-      label: t('callOrWhatsApp'),
+      label: 'Call or WhatsApp',
       value: siteConfig.contact.phone,
       href: phoneHref,
     },
-    { label: t('emailUs'), value: siteConfig.contact.email, href: emailHref },
-    { label: tCommon('hours.days'), value: tCommon('hours.time') },
+    { label: 'Email us', value: siteConfig.contact.email, href: emailHref },
+    { label: 'Monday to Sunday', value: '8.00am - 6.00pm' },
     {
-      label: t('weDeliver'),
-      value: t('islandWide', { country: siteConfig.country.name }),
+      label: 'We deliver',
+      value: `Island-wide, ${siteConfig.country.name}`,
     },
   ];
 
@@ -104,10 +101,10 @@ const Footer = async () => {
 
         {/* Brand block: mark + name, tagline, contacts and socials */}
         <div className='col-span-2 flex flex-col gap-6 md:col-span-4 lg:col-span-1'>
-          <h2 className={labelClass}>{t('contactUs')}</h2>
+          <h2 className={labelClass}>Contact us</h2>
           <Link
             href='/'
-            aria-label={tCommon('homeLabel', { name: siteConfig.name })}
+            aria-label={`${siteConfig.name} home`}
             className='flex w-fit items-center gap-4'
           >
             <BrandLogo className='h-12' />
@@ -116,7 +113,9 @@ const Footer = async () => {
             </span>
           </Link>
           <p className='max-w-sm text-sm leading-relaxed text-brand-body'>
-            {t('tagline')} {t('about', { country: siteConfig.country.name })}
+            Wear it your way.{' '}
+            {'Branded clothing for men, women and kids, delivered across '}
+            {siteConfig.country.name}.
           </p>
           <dl className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
             {contacts.map((c) => (
@@ -161,10 +160,11 @@ const Footer = async () => {
         <div className='flex flex-col items-start gap-4 border-t border-brand-ink/10 py-6 text-xs text-brand-gray md:flex-row md:items-center md:justify-between'>
           <div className='flex flex-col gap-1'>
             <span>
-              {t('rights', { year: currentYear, name: siteConfig.name })}
+              {'© '}
+              {currentYear} {siteConfig.name}. All rights reserved.
             </span>
             <span>
-              {t('designedBy')}{' '}
+              Designed and developed by{' '}
               <a
                 href='https://uthrix.com/'
                 target='_blank'
@@ -176,14 +176,14 @@ const Footer = async () => {
             </span>
           </div>
           <ul
-            aria-label={t('waysToPay')}
+            aria-label='Ways to pay'
             className='flex flex-wrap gap-2 text-[11px] uppercase tracking-[0.08em]'
           >
             <li className='border border-brand-ink/20 px-2.5 py-1 text-brand-ink'>
-              {tCommon('cashOnDelivery')}
+              Cash on delivery
             </li>
             <li className='border border-brand-ink/20 px-2.5 py-1 text-brand-ink'>
-              {tCommon('bankTransfer')}
+              Bank transfer
             </li>
           </ul>
         </div>

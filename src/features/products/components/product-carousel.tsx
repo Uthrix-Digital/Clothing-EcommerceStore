@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/carousel';
 import { Product } from '@/features/products/types';
 import Autoplay from 'embla-carousel-autoplay';
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import Image from 'next/image';
 
 const ProductCarousel = ({ data }: { data: Product[] }) => {

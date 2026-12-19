@@ -20,13 +20,18 @@ export const PAYMENT_METHOD_LABELS: Record<string, string> = {
   [BANK_TRANSFER]: 'Bank transfer',
 };
 
+// One line under each choice on the payment step
+export const PAYMENT_METHOD_HINTS: Record<string, string> = {
+  [CASH_ON_DELIVERY]: 'Pay when your order arrives',
+  [BANK_TRANSFER]: 'Transfer to our bank account and send us the slip',
+};
+
 // Older orders may have been placed with a method the store no longer offers,
 // so fall back to the stored value.
 export const paymentMethodLabel = (method: string) =>
   PAYMENT_METHOD_LABELS[method] ?? method;
 
-// The methods offered today, by name: their labels are translated
-// (checkout.methods.<method>); older ones show as stored
+// The methods offered today, by name; older ones show as stored
 export type OfferedPaymentMethod = 'CashOnDelivery' | 'BankTransfer';
 export const isOfferedPaymentMethod = (
   method: string

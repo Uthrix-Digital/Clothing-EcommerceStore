@@ -1,8 +1,5 @@
 import 'server-only';
 
-import { localizeAgeRange } from '@/features/age-ranges/localize';
-import { localizeProduct } from '@/features/products/localize';
-import { getLocale } from 'next-intl/server';
 import { cache } from 'react';
 import { prisma } from '@/lib/db/prisma';
 import { convertToPlainObject } from '@/lib/utils';
@@ -33,43 +30,36 @@ export async function getLatestProducts() {
 // Get single product by it's slug. Cached per request: the product page's
 // generateMetadata and the page itself both ask for it.
 // `colors` and `videos` come back parsed (the JSON column is checked here).
-// Names and descriptions come in the shopper's language (localizeProduct).
 export const getProductBySlug = cache(async (slug: string) => {
-  const [product, locale] = await Promise.all([
-    prisma.product.findFirst({
-      where: { slug: slug },
-      include: {
-        category: { select: { name: true, nameSi: true, slug: true } },
-        subcategory: {
-          select: { name: true, nameSi: true, slug: true, isActive: true },
-        },
-        ageRanges: {
-          where: { ageRange: { isActive: true } },
-          orderBy: { ageRange: { position: 'asc' } },
-          select: {
-            ageRange: {
-              select: { label: true, unit: true, unitSi: true, slug: true },
-            },
+  const product = await prisma.product.findFirst({
+    where: { slug: slug },
+    include: {
+      category: { select: { name: true, slug: true } },
+      subcategory: {
+        select: { name: true, slug: true, isActive: true },
+      },
+      ageRanges: {
+        where: { ageRange: { isActive: true } },
+        orderBy: { ageRange: { position: 'asc' } },
+        select: {
+          ageRange: {
+            select: { label: true, unit: true, slug: true },
           },
         },
       },
-    }),
-    getLocale(),
-  ]);
+    },
+  });
   if (!product) return null;
 
   // Hidden subcategories and age ranges don't show in the store
   const { subcategory, ageRanges, ...rest } = product;
-  return localizeProduct(
-    {
-      ...rest,
-      colors: parseProductColors(product.colors),
-      videos: parseProductVideos(product.videos),
-      subcategory: subcategory?.isActive ? subcategory : null,
-      ageRanges: ageRanges.map((a) => localizeAgeRange(a.ageRange, locale)),
-    },
-    locale
-  );
+  return {
+    ...rest,
+    colors: parseProductColors(product.colors),
+    videos: parseProductVideos(product.videos),
+    subcategory: subcategory?.isActive ? subcategory : null,
+    ageRanges: ageRanges.map((a) => a.ageRange),
+  };
 });
 
 // Every product, lightest fields first: for the sitemap and llms.txt
@@ -147,13 +137,7 @@ export async function getAllProducts({
   // Query filter
   const queryFilter: Prisma.ProductWhereInput =
     query && query !== 'all'
-      ? {
-          // Shoppers may type the English or the Sinhala name
-          OR: [
-            { name: { contains: query, mode: 'insensitive' } },
-            { nameSi: { contains: query, mode: 'insensitive' } },
-          ],
-        }
+      ? { name: { contains: query, mode: 'insensitive' } }
       : {};
 
   // Category filter, by slug. "New arrivals" is not a stored category: it narrows the
@@ -224,15 +208,14 @@ export async function getAllProducts({
       skip: (page - 1) * limit,
       take: limit,
       include: {
-        category: { select: { name: true, nameSi: true, slug: true } },
+        category: { select: { name: true, slug: true } },
       },
     }),
     prisma.product.count({ where }),
   ]);
-  const locale = await getLocale();
 
   return {
-    data: data.map((product) => localizeProduct(product, locale)),
+    data,
     totalPages: Math.ceil(dataCount / limit),
   };
 }
@@ -244,11 +227,7 @@ export async function getFeaturedProducts() {
     orderBy: { createdAt: 'desc' },
     take: 10,
   });
-  const locale = await getLocale();
-
-  return convertToPlainObject(
-    data.map((product) => localizeProduct(product, locale))
-  );
+  return convertToPlainObject(data);
 }
 
 // A product's stock ledger, newest first, for the admin product page

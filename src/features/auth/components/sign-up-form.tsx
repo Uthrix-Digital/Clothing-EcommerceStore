@@ -1,13 +1,11 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
-import { localePath } from '@/i18n/locales';
 import PasswordInput from '@/components/shared/password-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { signUpDefaultValues } from '@/features/auth/defaults';
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import {
   startTransition,
   useActionState,
@@ -16,8 +14,7 @@ import {
   useState,
 } from 'react';
 import { signUpUser } from '@/features/auth/actions';
-import { useSearchParams } from 'next/navigation';
-import { useRouter } from '@/i18n/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { ToastAction } from '@/components/ui/toast';
 import { MailCheckIcon } from 'lucide-react';
@@ -28,17 +25,16 @@ import { useNewPassword } from '@/features/auth/use-new-password';
 import { z } from 'zod';
 
 // Same rules as signUpFormSchema, worded for the field they sit under
-// (keys of auth.fieldErrors)
 const emailFormat = z.string().email();
 const fieldError = {
   name: (value: string) => {
-    if (!value.trim()) return 'nameRequired' as const;
-    if (value.length < 3) return 'nameMin' as const;
+    if (!value.trim()) return 'Enter your name';
+    if (value.length < 3) return 'Name must be at least 3 characters';
   },
   email: (value: string) => {
-    if (!value.trim()) return 'emailRequired' as const;
+    if (!value.trim()) return 'Enter your email address';
     if (!emailFormat.safeParse(value).success) {
-      return 'emailInvalid' as const;
+      return 'Enter a valid email address';
     }
   },
 };
@@ -51,17 +47,13 @@ const FieldError = ({ id, message }: { id: string; message?: string }) =>
   ) : null;
 
 const SignUpForm = () => {
-  const t = useTranslations('auth');
   const [data, action, pending] = useActionState(signUpUser, {
     success: false,
     message: '',
   });
 
   const searchParams = useSearchParams();
-  const locale = useLocale();
-  // Home in the page's language when there is no callbackUrl
-  const callbackUrl =
-    searchParams.get('callbackUrl') || localePath(locale, '/');
+  const callbackUrl = searchParams.get('callbackUrl') || '/';
   const signInHref = `/sign-in?callbackUrl=${encodeURIComponent(callbackUrl)}`;
   const router = useRouter();
   const { toast } = useToast();
@@ -72,28 +64,23 @@ const SignUpForm = () => {
     toast({
       variant: 'destructive',
       description: data.emailTaken
-        ? t('emailTakenHint', { message: data.message })
+        ? `${data.message} Sign in instead, or use another email.`
         : data.message,
       action: data.emailTaken ? (
-        <ToastAction
-          altText={t('signInLower')}
-          onClick={() => router.push(signInHref)}
-        >
-          {t('signInLower')}
+        <ToastAction altText='Sign in' onClick={() => router.push(signInHref)}>
+          Sign in
         </ToastAction>
       ) : undefined,
     });
-  }, [data, toast, router, signInHref, t]);
+  }, [data, toast, router, signInHref]);
 
   const [name, setName] = useState(signUpDefaultValues.name);
   const [email, setEmail] = useState(signUpDefaultValues.email);
   // A field shows its error once the user has left it or tried to submit,
   // then updates as they type
   const [touched, setTouched] = useState({ name: false, email: false });
-  const nameErrorKey = touched.name ? fieldError.name(name) : undefined;
-  const emailErrorKey = touched.email ? fieldError.email(email) : undefined;
-  const nameError = nameErrorKey && t(`fieldErrors.${nameErrorKey}`);
-  const emailError = emailErrorKey && t(`fieldErrors.${emailErrorKey}`);
+  const nameError = touched.name ? fieldError.name(name) : undefined;
+  const emailError = touched.email ? fieldError.email(email) : undefined;
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
 
@@ -117,16 +104,14 @@ const SignUpForm = () => {
     return (
       <div className='space-y-4 text-center'>
         <MailCheckIcon className='mx-auto size-10' />
-        <p className='font-bold'>{t('checkInbox')}</p>
+        <p className='font-bold'>Check your inbox</p>
         <p className='text-sm text-muted-foreground'>{data.message}</p>
         <p className='text-sm text-muted-foreground'>
-          {t.rich('noEmail', {
-            link: (chunks) => (
-              <Link href='/sign-in' className='link'>
-                {chunks}
-              </Link>
-            ),
-          })}
+          {'No email? Check spam, or '}
+          <Link href='/sign-in' className='link'>
+            sign in
+          </Link>
+          {' to get a new link.'}
         </p>
       </div>
     );
@@ -139,7 +124,7 @@ const SignUpForm = () => {
       <input type='hidden' name='callbackUrl' value={callbackUrl} />
       <div className='space-y-6'>
         <div>
-          <Label htmlFor='name'>{t('name')}</Label>
+          <Label htmlFor='name'>Name</Label>
           <Input
             id='name'
             name='name'
@@ -155,7 +140,7 @@ const SignUpForm = () => {
           <FieldError id='name-error' message={nameError} />
         </div>
         <div>
-          <Label htmlFor='email'>{t('email')}</Label>
+          <Label htmlFor='email'>Email</Label>
           <Input
             id='email'
             name='email'
@@ -171,7 +156,7 @@ const SignUpForm = () => {
           <FieldError id='email-error' message={emailError} />
         </div>
         <div>
-          <Label htmlFor='password'>{t('password')}</Label>
+          <Label htmlFor='password'>Password</Label>
           <PasswordInput
             id='password'
             name='password'
@@ -185,7 +170,7 @@ const SignUpForm = () => {
           <PasswordRules id='password-rules' value={pw.password} />
         </div>
         <div>
-          <Label htmlFor='confirmPassword'>{t('confirmPassword')}</Label>
+          <Label htmlFor='confirmPassword'>Confirm Password</Label>
           <PasswordInput
             id='confirmPassword'
             name='confirmPassword'
@@ -207,14 +192,14 @@ const SignUpForm = () => {
             className='w-full'
             variant='default'
           >
-            {pending ? t('submitting') : t('signUp')}
+            {pending ? 'Submitting...' : 'Sign Up'}
           </Button>
         </div>
 
         <div className='text-sm text-center text-muted-foreground'>
-          {t('haveAccount')}{' '}
+          Already have an account?{' '}
           <Link href={signInHref} className='link'>
-            {t('signIn')}
+            Sign In
           </Link>
         </div>
       </div>

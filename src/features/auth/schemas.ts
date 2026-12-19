@@ -1,23 +1,25 @@
 import { z } from 'zod';
 
 // Rules every new password must meet. Shared by the schema below and the
-// live checklist on the forms (client-safe). `key` names the checklist line
-// (auth.rules.<key>); `message` is the schema error, a key of the
-// `validation` messages, like every message in this file.
+// live checklist on the forms (client-safe). `label` is the checklist line;
+// `message` is the schema error.
 export const PASSWORD_RULES = [
   {
     key: 'length',
-    message: 'passwordMin',
+    label: 'Use at least 8 characters',
+    message: 'Password must be at least 8 characters',
     test: (value: string) => value.length >= 8,
   },
   {
     key: 'number',
-    message: 'passwordNumber',
+    label: 'Include at least one number',
+    message: 'Password must contain a number',
     test: (value: string) => /\d/.test(value),
   },
   {
     key: 'special',
-    message: 'passwordSpecial',
+    label: 'Include at least one special character',
+    message: 'Password must contain a special character (e.g. ! @ # $)',
     test: (value: string) => /[^A-Za-z0-9\s]/.test(value),
   },
 ] as const;
@@ -29,7 +31,7 @@ export const meetsPasswordRules = (value: string) =>
 // (maxPasswordLength). Sign-in has no rules so older passwords still work.
 const newPassword = z
   .string()
-  .max(128, 'passwordMax')
+  .max(128, 'Password must be at most 128 characters')
   .superRefine((value, ctx) => {
     for (const rule of PASSWORD_RULES) {
       if (!rule.test(value)) {
@@ -42,22 +44,22 @@ const passwordsMatch = (data: { password: string; confirmPassword: string }) =>
   data.password === data.confirmPassword;
 
 const passwordMismatch = {
-  message: 'passwordsMismatch',
+  message: "Passwords don't match",
   path: ['confirmPassword'],
 };
 
 // Schema for signing users in
 export const signInFormSchema = z.object({
-  email: z.string().email('emailInvalid'),
+  email: z.string().email('Invalid email address'),
   // No length rule on sign-in: an older, shorter password must still work
-  password: z.string().min(1, 'passwordRequired'),
+  password: z.string().min(1, 'Password is required'),
 });
 
 // Schema for signing up a user
 export const signUpFormSchema = z
   .object({
-    name: z.string().min(3, 'nameMin3'),
-    email: z.string().email('emailInvalid'),
+    name: z.string().min(3, 'Name must be at least 3 characters'),
+    email: z.string().email('Invalid email address'),
     password: newPassword,
     confirmPassword: z.string(),
   })
@@ -65,13 +67,13 @@ export const signUpFormSchema = z
 
 // Schema for asking for a password reset link
 export const forgotPasswordSchema = z.object({
-  email: z.string().email('emailInvalid'),
+  email: z.string().email('Invalid email address'),
 });
 
 // Schema for choosing a new password from a reset link
 export const resetPasswordSchema = z
   .object({
-    token: z.string().min(1, 'resetLinkInvalid'),
+    token: z.string().min(1, 'This reset link is invalid'),
     password: newPassword,
     confirmPassword: z.string(),
   })
@@ -80,7 +82,7 @@ export const resetPasswordSchema = z
 // Schema for changing the password from the account page
 export const changePasswordSchema = z
   .object({
-    currentPassword: z.string().min(1, 'currentPasswordRequired'),
+    currentPassword: z.string().min(1, 'Enter your current password'),
     password: newPassword,
     confirmPassword: z.string(),
   })

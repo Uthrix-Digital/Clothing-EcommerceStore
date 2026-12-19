@@ -12,28 +12,24 @@ export default {
         // stay as aliases so existing classes keep working.
         sans: [
           'var(--font-archivo)',
-          'var(--font-sinhala, ui-sans-serif)',
           'ui-sans-serif',
           'system-ui',
           'sans-serif',
         ],
         heading: [
           'var(--font-archivo)',
-          'var(--font-sinhala, ui-sans-serif)',
           'ui-sans-serif',
           'system-ui',
           'sans-serif',
         ],
         display: [
           'var(--font-archivo)',
-          'var(--font-sinhala, ui-sans-serif)',
           'ui-sans-serif',
           'system-ui',
           'sans-serif',
         ],
         price: [
           'var(--font-archivo)',
-          'var(--font-sinhala, ui-sans-serif)',
           'ui-sans-serif',
           'system-ui',
           'sans-serif',

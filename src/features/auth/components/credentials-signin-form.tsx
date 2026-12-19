@@ -1,20 +1,17 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
-import { localePath } from '@/i18n/locales';
 import PasswordInput from '@/components/shared/password-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { signInDefaultValues } from '@/features/auth/defaults';
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { signInWithCredentials } from '@/features/auth/actions';
 import { useSearchParams } from 'next/navigation';
 
 const SignInButton = () => {
-  const t = useTranslations('auth');
   const { pending } = useFormStatus();
 
   return (
@@ -24,30 +21,26 @@ const SignInButton = () => {
       className='w-full'
       variant='default'
     >
-      {pending ? t('signingIn') : t('signIn')}
+      {pending ? 'Signing In...' : 'Sign In'}
     </Button>
   );
 };
 
 const CredentialsSignInForm = () => {
-  const t = useTranslations('auth');
   const [data, action] = useActionState(signInWithCredentials, {
     success: false,
     message: '',
   });
 
   const searchParams = useSearchParams();
-  const locale = useLocale();
-  // Home in the page's language when there is no callbackUrl
-  const callbackUrl =
-    searchParams.get('callbackUrl') || localePath(locale, '/');
+  const callbackUrl = searchParams.get('callbackUrl') || '/';
 
   return (
     <form action={action}>
       <input type='hidden' name='callbackUrl' value={callbackUrl} />
       <div className='space-y-6'>
         <div>
-          <Label htmlFor='email'>{t('email')}</Label>
+          <Label htmlFor='email'>Email</Label>
           <Input
             id='email'
             name='email'
@@ -59,9 +52,9 @@ const CredentialsSignInForm = () => {
         </div>
         <div>
           <div className='flex-between'>
-            <Label htmlFor='password'>{t('password')}</Label>
+            <Label htmlFor='password'>Password</Label>
             <Link href='/forgot-password' className='text-sm link'>
-              {t('forgotPassword')}
+              Forgot password?
             </Link>
           </div>
           <PasswordInput
@@ -81,12 +74,12 @@ const CredentialsSignInForm = () => {
         )}
 
         <div className='text-sm text-center text-muted-foreground'>
-          {t('noAccount')}{' '}
+          {"Don't have an account?"}{' '}
           <Link
             href={`/sign-up?callbackUrl=${encodeURIComponent(callbackUrl)}`}
             className='link'
           >
-            {t('signUp')}
+            Sign Up
           </Link>
         </div>
       </div>

@@ -1,11 +1,10 @@
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import type { LegalDocument } from '@/features/legal/types';
 import { emailHref, siteConfig } from '@/config/site';
 import CookieSettingsButton from '@/features/analytics/components/cookie-settings-button';
 
 // Keep this in sync with what the app actually stores and the services it
-// uses (prisma/schema.prisma, lib/email, proxy.ts cookies, features/analytics),
-// and with the Sinhala twin (si.tsx).
+// uses (prisma/schema.prisma, lib/email, proxy.ts cookies, features/analytics).
 const PRIVACY: LegalDocument = {
   metaTitle: 'Privacy policy: how we protect your information',
   metaDescription: `How ${siteConfig.name} collects, uses and protects your personal information when you shop for toys and gifts online, including cookies and your choices.`,
@@ -171,8 +170,7 @@ const PRIVACY: LegalDocument = {
           <p>
             If you block these, the bag and sign-in will not work. We also keep
             a<strong> cookie choice</strong> cookie for a year to remember your
-            answer below, and a <strong>language</strong> cookie that remembers
-            whether you chose English or Sinhala.
+            answer below.
           </p>
           <p>
             With your permission only, we also use the{' '}

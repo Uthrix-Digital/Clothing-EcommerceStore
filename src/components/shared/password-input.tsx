@@ -1,6 +1,4 @@
 'use client';
-
-import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { EyeIcon, EyeOffIcon } from 'lucide-react';
 import { Input } from '@/components/ui/input';
@@ -14,7 +12,6 @@ type PasswordInputProps = Omit<React.ComponentProps<'input'>, 'type'> & {
 
 // Password field with an eye button to show or hide what was typed
 const PasswordInput = ({ className, plain, ...props }: PasswordInputProps) => {
-  const t = useTranslations('common');
   const [visible, setVisible] = useState(false);
   const Field = plain ? 'input' : Input;
 
@@ -29,7 +26,7 @@ const PasswordInput = ({ className, plain, ...props }: PasswordInputProps) => {
       <button
         type='button'
         onClick={() => setVisible((v) => !v)}
-        aria-label={visible ? t('hidePassword') : t('showPassword')}
+        aria-label={visible ? 'Hide password' : 'Show password'}
         aria-pressed={visible}
         aria-controls={props.id}
         className='absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-full text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50'

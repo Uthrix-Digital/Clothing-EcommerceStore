@@ -1,6 +1,4 @@
-import type { Locale } from '@/i18n/locales';
-import en from '@/features/faq/content/en';
-import si from '@/features/faq/content/si';
+import FAQS from '@/features/faq/content/en';
 
 // `home` also shows the question on the home page ("About" section).
 // `text` is the answer in plain words for FAQPage structured data.
@@ -11,10 +9,6 @@ export type Faq = {
   home?: boolean;
 };
 
-// The FAQ in the shopper's language. Both lists hold the same questions in
-// the same order (features/faq/content/<locale>.tsx).
-const FAQS: Record<Locale, Faq[]> = { en, si };
-
-export function getFaqs(locale: Locale): Faq[] {
-  return FAQS[locale];
+export function getFaqs(): Faq[] {
+  return FAQS;
 }

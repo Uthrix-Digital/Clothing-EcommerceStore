@@ -1,7 +1,7 @@
 import { SHARE_NETWORKS, shareHref } from '@/features/products/share';
 
 const page = {
-  url: 'https://kokokids.lk/si/product/cloud-felt-pillows',
+  url: 'https://kokokids.lk/product/cloud-felt-pillows',
   text: 'Cloud Felt Pillows, Rs 2,500.00 at kokokids',
   image: 'https://kokokids.lk/api/files/products/a.png',
 };

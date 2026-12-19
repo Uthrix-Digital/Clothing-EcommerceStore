@@ -1,5 +1,4 @@
-import { getTranslations } from 'next-intl/server';
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import { categoryPath } from '@/lib/sitemap';
 import Search from '@/components/layout/header/search';
 import HeroShowcase, {
@@ -19,14 +18,13 @@ const EditorialHero = async ({
   categories: StoreCategory[];
   products: HeroProduct[];
 }) => {
-  const t = await getTranslations('home.hero');
   const year = new Date().getFullYear();
 
   const intro = (
     <div className='flex flex-col gap-8 md:gap-10'>
       <div className='flex flex-col gap-6'>
         {categories.length > 0 && (
-          <nav aria-label={t('categories')}>
+          <nav aria-label='Shop by category'>
             <ul className='flex flex-col gap-0.5'>
               {categories.slice(0, HERO_CATEGORY_LIMIT).map((category) => (
                 <li key={category.id}>
@@ -45,10 +43,14 @@ const EditorialHero = async ({
       </div>
       <div className='flex flex-col gap-3 md:pt-6 lg:pt-14'>
         <h1 className='display-title text-[40px] text-[#262626] sm:text-5xl md:text-[34px] lg:text-[42px] xl:text-[46px]'>
-          {t.rich('title', { br: () => <br /> })}
+          New
+          <br />
+          collection
         </h1>
         <p className='text-lg leading-snug tracking-[0.08em] text-brand-ink [font-stretch:112%]'>
-          {t.rich('season', { year, br: () => <br /> })}
+          Season
+          <br />
+          {year}
         </p>
       </div>
     </div>

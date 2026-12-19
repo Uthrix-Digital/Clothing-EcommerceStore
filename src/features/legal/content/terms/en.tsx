@@ -1,12 +1,11 @@
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import type { LegalDocument } from '@/features/legal/types';
 import { emailHref, siteConfig } from '@/config/site';
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from '@/features/bag/pricing';
 import { formatCurrency } from '@/lib/utils';
 
 // Prices, shipping and payment methods below mirror
-// features/bag/pricing.ts and config PAYMENT_METHODS. Update both together,
-// and the Sinhala twin (si.tsx).
+// features/bag/pricing.ts and config PAYMENT_METHODS. Update both together.
 const TERMS: LegalDocument = {
   metaTitle: 'Terms and conditions for orders and returns',
   metaDescription: `The terms that apply when you shop with ${siteConfig.name}: ordering, prices, island-wide delivery in ${siteConfig.country.name}, payment, returns and refunds.`,

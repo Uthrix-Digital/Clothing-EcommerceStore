@@ -1,8 +1,5 @@
 'use server';
 
-import { TranslatableError } from '@/i18n/translatable-error';
-import { localizedError } from '@/i18n/errors';
-import { getTranslations } from 'next-intl/server';
 import { z } from 'zod';
 import {
   insertReviewSchema,
@@ -31,7 +28,7 @@ export async function createUpdateReview(
       where: { id: review.productId },
     });
 
-    if (!product) throw new TranslatableError('reviews.productNotFound');
+    if (!product) throw new Error('Product not found');
 
     // Check if user already reviewed
     const reviewExists = await prisma.review.findFirst({
@@ -67,11 +64,9 @@ export async function createUpdateReview(
       updateTag(FEATURED_REVIEWS_CACHE_TAG);
       revalidatePath('/');
     }
-
-    const t = await getTranslations('reviews');
-    return { success: true, message: t('saved') };
+    return { success: true, message: 'Thanks! Your review is saved.' };
   } catch (error) {
-    return { success: false, message: await localizedError(error) };
+    return { success: false, message: formatError(error) };
   }
 }
 
@@ -142,7 +137,7 @@ export async function updateReview(data: z.input<typeof updateReviewSchema>) {
   } catch (error) {
     // English (the admin has no locale); turns the schema's message keys
     // into words
-    return { success: false, message: await localizedError(error) };
+    return { success: false, message: formatError(error) };
   }
 }
 

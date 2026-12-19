@@ -1,9 +1,8 @@
 'use server';
 
-import { getTranslations } from 'next-intl/server';
+import { formatError } from '@/lib/utils';
 import { cookies } from 'next/headers';
 import { BagItem, BagLine } from '@/features/bag/types';
-import { localizedError } from '@/i18n/errors';
 import { getSession } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db/prisma';
 import { bagLineSchema, insertBagSchema } from '@/features/bag/schemas';
@@ -24,11 +23,11 @@ import {
 // image are read from the product, so a tampered request can't change them.
 // Adding the same product in another size or colour starts a new line.
 export async function addItemToBag(data: BagLine | BagItem) {
-  const t = await getTranslations('bag');
   try {
     // Check for bag cookie
     const sessionCartId = (await cookies()).get('sessionCartId')?.value;
-    if (!sessionCartId) throw new Error(t('errors.sessionNotFound'));
+    if (!sessionCartId)
+      throw new Error('Bag session not found. Please refresh the page.');
 
     // Get session and user ID
     const session = await getSession();
@@ -44,7 +43,7 @@ export async function addItemToBag(data: BagLine | BagItem) {
     const product = await prisma.product.findFirst({
       where: { id: pick.productId },
     });
-    if (!product) throw new Error(t('errors.productNotFound'));
+    if (!product) throw new Error('Product not found');
 
     // A line already in the bag (the + button) is matched as it was saved,
     // so it keeps working if the product's options change later
@@ -53,7 +52,7 @@ export async function addItemToBag(data: BagLine | BagItem) {
     let newItem: BagItem | undefined;
     if (!existItem) {
       const selection = resolveSelection(productOptions(product), pick);
-      if (!selection.ok) throw new Error(t(`errors.${selection.code}`));
+      if (!selection.ok) throw new Error(selection.message);
 
       const line: BagLine = {
         productId: product.id,
@@ -78,15 +77,12 @@ export async function addItemToBag(data: BagLine | BagItem) {
     const inBag = items
       .filter((x) => x.productId === product.id)
       .reduce((sum, x) => sum + x.qty, 0);
-    if (product.stock < inBag + 1) throw new Error(t('errors.notEnoughStock'));
+    if (product.stock < inBag + 1) throw new Error('Not enough stock');
 
     if (existItem) existItem.qty += 1;
     else items.push(newItem!);
 
-    const options = describeSelection(newItem ?? existItem!, {
-      size: (size) => t('selection.size', { size }),
-      color: (color) => t('selection.color', { color }),
-    });
+    const options = describeSelection(newItem ?? existItem!);
     const label = options ? `${product.name} (${options})` : product.name;
 
     if (!bag) {
@@ -113,35 +109,33 @@ export async function addItemToBag(data: BagLine | BagItem) {
 
     return {
       success: true,
-      message: existItem
-        ? t('messages.updated', { label })
-        : t('messages.added', { label }),
+      message: existItem ? `${label} updated in bag` : `${label} added to bag`,
     };
   } catch (error) {
     return {
       success: false,
-      message: await localizedError(error),
+      message: formatError(error),
     };
   }
 }
 
 // Takes one off a bag line, or the whole line with `all`
 async function takeFromBag(data: BagLine, all: boolean) {
-  const t = await getTranslations('bag');
   // Check for bag cookie
   const sessionCartId = (await cookies()).get('sessionCartId')?.value;
-  if (!sessionCartId) throw new Error(t('errors.sessionNotFound'));
+  if (!sessionCartId)
+    throw new Error('Bag session not found. Please refresh the page.');
 
   const line = bagLineSchema.parse(data);
 
   // Get user bag
   const bag = await getMyBag();
-  if (!bag) throw new Error(t('errors.bagNotFound'));
+  if (!bag) throw new Error('Bag not found');
 
   // Check for item
   const items = bag.items as BagItem[];
   const exist = items.find((x) => sameLine(x, line));
-  if (!exist) throw new Error(t('errors.itemNotFound'));
+  if (!exist) throw new Error('Item not found');
 
   const remaining =
     all || exist.qty === 1
@@ -164,13 +158,12 @@ async function takeFromBag(data: BagLine, all: boolean) {
 export async function removeItemFromBag(line: BagLine) {
   try {
     const item = await takeFromBag(line, false);
-    const t = await getTranslations('bag');
     return {
       success: true,
-      message: t('messages.removedOne', { name: item.name }),
+      message: `${item.name} was removed from bag`,
     };
   } catch (error) {
-    return { success: false, message: await localizedError(error) };
+    return { success: false, message: formatError(error) };
   }
 }
 
@@ -178,12 +171,11 @@ export async function removeItemFromBag(line: BagLine) {
 export async function deleteBagLine(line: BagLine) {
   try {
     const item = await takeFromBag(line, true);
-    const t = await getTranslations('bag');
     return {
       success: true,
-      message: t('messages.removed', { name: item.name }),
+      message: `${item.name} removed from bag`,
     };
   } catch (error) {
-    return { success: false, message: await localizedError(error) };
+    return { success: false, message: formatError(error) };
   }
 }

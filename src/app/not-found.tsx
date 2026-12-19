@@ -1,12 +1,11 @@
 import Link from 'next/link';
-import { DEFAULT_LOCALE, LOCALE_TAGS } from '@/i18n/locales';
 import { archivo } from '@/lib/fonts';
 
 // Only reached for requests outside the store and admin layouts (the store's
-// own 404 is app/[locale]/not-found.tsx). It needs its own <html>.
+// own 404 is app/(store)/not-found.tsx). It needs its own <html>.
 export default function RootNotFound() {
   return (
-    <html lang={LOCALE_TAGS[DEFAULT_LOCALE]}>
+    <html lang='en-LK'>
       <body
         className={`${archivo.variable} flex min-h-dvh items-center justify-center font-sans`}
       >

@@ -1,6 +1,4 @@
 'use client';
-
-import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { ArrowUpIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -12,7 +10,6 @@ const SHOW_AFTER = 600;
 // phones it sits above the tab bar, and higher still when a page has a
 // MobileActionBar. It stays under the install prompt and consent banner.
 const BackToTop = () => {
-  const t = useTranslations('common');
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -44,8 +41,8 @@ const BackToTop = () => {
     <button
       type='button'
       onClick={scrollToTop}
-      aria-label={t('backToTop')}
-      title={t('backToTop')}
+      aria-label='Back to top'
+      title='Back to top'
       tabIndex={visible ? 0 : -1}
       aria-hidden={!visible}
       className={cn(

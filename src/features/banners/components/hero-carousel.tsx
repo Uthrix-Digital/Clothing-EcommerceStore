@@ -1,9 +1,7 @@
 'use client';
-
-import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { getImageProps } from 'next/image';
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import Autoplay from 'embla-carousel-autoplay';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {
@@ -85,7 +83,6 @@ const arrowClass =
 // Campaign banners under the home hero: admin-managed slides that advance every HERO_AUTOPLAY_MS,
 // pause while hovered, and keep going after a manual move.
 const HeroCarousel = ({ slides }: { slides: Slide[] }) => {
-  const t = useTranslations('home.carousel');
   const [api, setApi] = useState<CarouselApi>();
   const [selected, setSelected] = useState(0);
   const multiple = slides.length > 1;
@@ -112,7 +109,7 @@ const HeroCarousel = ({ slides }: { slides: Slide[] }) => {
   return (
     <section
       aria-roledescription='carousel'
-      aria-label={t('label')}
+      aria-label='Featured offers'
       className='wrapper !pb-0 !pt-20 md:!pt-32'
     >
       <Carousel
@@ -137,7 +134,7 @@ const HeroCarousel = ({ slides }: { slides: Slide[] }) => {
               key={slide.id}
               className='pl-0'
               aria-roledescription='slide'
-              aria-label={t('position', { n: index + 1, total: slides.length })}
+              aria-label={`${index + 1} of ${slides.length}`}
             >
               <SlideLink slide={slide} eager={index === 0} />
             </CarouselItem>
@@ -148,7 +145,7 @@ const HeroCarousel = ({ slides }: { slides: Slide[] }) => {
           <>
             <button
               type='button'
-              aria-label={t('previous')}
+              aria-label='Previous slide'
               onClick={() => go(() => api?.scrollPrev())}
               className={cn(arrowClass, 'left-3 md:left-6')}
             >
@@ -156,7 +153,7 @@ const HeroCarousel = ({ slides }: { slides: Slide[] }) => {
             </button>
             <button
               type='button'
-              aria-label={t('next')}
+              aria-label='Next slide'
               onClick={() => go(() => api?.scrollNext())}
               className={cn(arrowClass, 'right-3 md:right-6')}
             >
@@ -167,7 +164,7 @@ const HeroCarousel = ({ slides }: { slides: Slide[] }) => {
                 <button
                   key={slide.id}
                   type='button'
-                  aria-label={t('goTo', { n: index + 1 })}
+                  aria-label={`Go to slide ${index + 1}`}
                   aria-current={index === selected}
                   onClick={() => go(() => api?.scrollTo(index))}
                   className={cn(

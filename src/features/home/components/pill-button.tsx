@@ -1,4 +1,4 @@
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { LongArrow } from '@/features/home/components/long-arrow';
 

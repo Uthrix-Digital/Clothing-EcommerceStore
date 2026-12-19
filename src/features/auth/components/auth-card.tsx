@@ -1,6 +1,5 @@
-import { useTranslations } from 'next-intl';
 import BrandLogo from '@/components/shared/brand-logo';
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import { siteConfig } from '@/config/site';
 
 // Split auth panel: logo, title, description and the form on the left, a
@@ -15,16 +14,11 @@ const AuthCard = ({
   description: string;
   children: React.ReactNode;
 }) => {
-  const t = useTranslations('auth');
-  const tCommon = useTranslations('common');
   return (
     <div className='mx-auto grid w-full max-w-4xl overflow-hidden border border-brand-line bg-[#F7F7F5] md:grid-cols-2'>
       <div className='flex flex-col gap-6 px-6 py-8 sm:px-10 md:py-12'>
         <div className='flex flex-col items-center gap-4 text-center'>
-          <Link
-            href='/'
-            aria-label={tCommon('homeLabel', { name: siteConfig.name })}
-          >
+          <Link href='/' aria-label={`${siteConfig.name} home`}>
             <BrandLogo
               withName
               name={siteConfig.name}
@@ -47,10 +41,10 @@ const AuthCard = ({
             {siteConfig.name}
           </p>
           <p className='text-lg uppercase tracking-[0.08em] text-white/90'>
-            {t('cardTagline')}
+            Wear it your way.
           </p>
           <p className='max-w-xs text-sm leading-relaxed text-white/70'>
-            {t('cardPerks')}
+            Save favourites, track orders and check out faster.
           </p>
         </div>
       </div>

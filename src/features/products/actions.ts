@@ -7,7 +7,6 @@ import { CATEGORIES_CACHE_TAG } from '@/features/categories/constants';
 import { AGE_RANGES_CACHE_TAG } from '@/features/age-ranges/constants';
 import { after } from 'next/server';
 import { notifyIndexNow } from '@/lib/indexnow';
-import { allLocalePaths } from '@/i18n/locales';
 import {
   insertProductSchema,
   updateProductSchema,
@@ -15,7 +14,7 @@ import {
 import { z } from 'zod';
 import { requireAdmin } from '@/lib/auth/guards';
 import { fileUrl, files, uploadPublicImage } from '@/lib/storage';
-import { isRichTextEmpty, sanitizeRichText } from '@/lib/rich-text';
+import { sanitizeRichText } from '@/lib/rich-text';
 import {
   checkUploadedVideo,
   deleteUnusedProductImages,
@@ -109,12 +108,11 @@ function revalidateProductPages(...slugs: string[]) {
   revalidatePath('/sitemap.xml');
   revalidatePath('/llms.txt');
   revalidatePath('/llms-full.txt');
-  // Store pages in every language (/x and /si/x)
   const storePaths = [
     '/',
     '/search',
     ...new Set(slugs.map((slug) => `/product/${slug}`)),
-  ].flatMap(allLocalePaths);
+  ];
   for (const path of storePaths) revalidatePath(path);
   after(() => notifyIndexNow(storePaths));
 }
@@ -189,11 +187,6 @@ export async function createProduct(data: z.infer<typeof insertProductSchema>) {
         data: {
           ...product,
           fullDescription: sanitizeRichText(product.fullDescription),
-          // An editor left empty still sends '<p></p>': store null so the
-          // Sinhala store falls back to the English
-          fullDescriptionSi: isRichTextEmpty(product.fullDescriptionSi)
-            ? null
-            : sanitizeRichText(product.fullDescriptionSi!),
           ageRanges: {
             create: ageRangeIds.map((ageRangeId) => ({ ageRangeId })),
           },
@@ -244,11 +237,6 @@ export async function updateProduct(data: z.infer<typeof updateProductSchema>) {
         data: {
           ...product,
           fullDescription: sanitizeRichText(product.fullDescription),
-          // An editor left empty still sends '<p></p>': store null so the
-          // Sinhala store falls back to the English
-          fullDescriptionSi: isRichTextEmpty(product.fullDescriptionSi)
-            ? null
-            : sanitizeRichText(product.fullDescriptionSi!),
           // The ticked ranges replace the old ones
           ageRanges: {
             deleteMany: {},

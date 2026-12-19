@@ -182,25 +182,14 @@ export function colorImageUrls(colors: unknown): string[] {
   return parseProductColors(colors).flatMap((c) => c.images);
 }
 
-// "Size: M · Colour: Pink" for bag lines, orders and receipts. Pass
-// `labels` to word it in the shopper's language (bag.selection messages).
-export type SelectionLabels = {
-  size: (size: string) => string;
-  color: (color: string) => string;
-};
-
-const ENGLISH_SELECTION: SelectionLabels = {
-  size: (size) => `Size: ${size}`,
-  color: (color) => `Colour: ${color}`,
-};
-
-export function describeSelection(
-  item: { size?: string | null; color?: string | null },
-  labels: SelectionLabels = ENGLISH_SELECTION
-): string {
+// "Size: M · Colour: Pink" for bag lines, orders and receipts
+export function describeSelection(item: {
+  size?: string | null;
+  color?: string | null;
+}): string {
   return [
-    item.size ? labels.size(item.size) : null,
-    item.color ? labels.color(item.color) : null,
+    item.size ? `Size: ${item.size}` : null,
+    item.color ? `Colour: ${item.color}` : null,
   ]
     .filter(Boolean)
     .join(' · ');

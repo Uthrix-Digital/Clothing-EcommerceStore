@@ -1,6 +1,5 @@
-import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import { Product } from '@/features/products/types';
 import { Bag } from '@/features/bag/types';
 import AddToBag from '@/features/bag/components/add-to-bag';
@@ -13,7 +12,6 @@ import { requiresOptions } from '@/features/products/options';
 // a short description and the actions on the right. Phones get a smaller
 // photo beside the details rather than a full-width one on top.
 const ProductListItem = ({ product, bag }: { product: Product; bag?: Bag }) => {
-  const t = useTranslations('product');
   const inStock = product.stock > 0;
   const href = `/product/${product.slug}`;
   const rating = Number(product.rating);
@@ -40,7 +38,7 @@ const ProductListItem = ({ product, bag }: { product: Product; bag?: Bag }) => {
               inStock ? 'bg-white/90 text-brand-ink' : 'bg-brand-ink text-white'
             )}
           >
-            {inStock ? t('topPick') : t('soldOut')}
+            {inStock ? 'Top pick' : 'Sold out'}
           </span>
         )}
       </Link>

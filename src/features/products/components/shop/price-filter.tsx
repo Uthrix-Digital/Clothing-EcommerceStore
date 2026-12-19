@@ -1,9 +1,6 @@
 'use client';
-
-import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { useSearchParams } from 'next/navigation';
-import { useRouter } from '@/i18n/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { formatCurrency } from '@/lib/utils';
 
 const MIN = 0;
@@ -21,7 +18,6 @@ const parseRange = (price: string | null): [number, number] => {
 
 // Dual-handle price slider; "Apply" sets the existing `price=min-max` filter
 const PriceFilter = () => {
-  const t = useTranslations('search');
   const router = useRouter();
   const searchParams = useSearchParams();
   const current = searchParams.get('price');
@@ -51,7 +47,7 @@ const PriceFilter = () => {
           />
           <input
             type='range'
-            aria-label={t('minPrice')}
+            aria-label='Minimum price'
             min={MIN}
             max={MAX}
             step={STEP}
@@ -62,7 +58,7 @@ const PriceFilter = () => {
           />
           <input
             type='range'
-            aria-label={t('maxPrice')}
+            aria-label='Maximum price'
             min={MIN}
             max={MAX}
             step={STEP}
@@ -87,7 +83,7 @@ const PriceFilter = () => {
             }}
             className='text-sm font-semibold text-brand-gray hover:opacity-70'
           >
-            {t('reset')}
+            Reset
           </button>
         )}
         <button
@@ -95,7 +91,7 @@ const PriceFilter = () => {
           onClick={() => go(`${lo}-${hi}`)}
           className='btn-pill h-10 px-6 uppercase'
         >
-          {t('apply')}
+          Apply
         </button>
       </div>
     </div>

@@ -1,6 +1,5 @@
 'use client';
-import { useTranslations } from 'next-intl';
-import { useRouter } from '@/i18n/navigation';
+import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { useTransition } from 'react';
 import { paymentMethodSchema } from '@/features/checkout/schemas';
@@ -12,7 +11,8 @@ import {
   CASH_ON_DELIVERY,
   DEFAULT_PAYMENT_METHOD,
   isBankTransfer,
-  isOfferedPaymentMethod,
+  PAYMENT_METHOD_HINTS,
+  paymentMethodLabel,
 } from '@/features/checkout/payment-methods';
 import {
   Form,
@@ -47,7 +47,6 @@ const PaymentMethodForm = ({
   // The methods offered right now (getAvailablePaymentMethods)
   paymentMethods: string[];
 }) => {
-  const t = useTranslations('checkout');
   const router = useRouter();
   const { toast } = useToast();
 
@@ -84,7 +83,10 @@ const PaymentMethodForm = ({
   };
 
   return (
-    <CheckoutCard title={t('payment')} subtitle={t('paymentSubtitle')}>
+    <CheckoutCard
+      title='Payment'
+      subtitle='Choose how you want to pay for your order.'
+    >
       <Form {...form}>
         <form
           method='post'
@@ -103,12 +105,10 @@ const PaymentMethodForm = ({
                     className='flex flex-col gap-3'
                   >
                     {paymentMethods.map((paymentMethod) => {
-                      const info = isOfferedPaymentMethod(paymentMethod)
-                        ? {
-                            label: t(`methods.${paymentMethod}.label`),
-                            hint: t(`methods.${paymentMethod}.hint`),
-                          }
-                        : { label: paymentMethod, hint: '' };
+                      const info = {
+                        label: paymentMethodLabel(paymentMethod),
+                        hint: PAYMENT_METHOD_HINTS[paymentMethod] ?? '',
+                      };
                       const Icon = METHOD_ICONS[paymentMethod] ?? Banknote;
                       const selected = field.value === paymentMethod;
                       return (
@@ -158,7 +158,7 @@ const PaymentMethodForm = ({
             className='flex h-12 items-center justify-center gap-2 bg-brand-teal md:h-11 font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-70'
           >
             {isPending && <Loader className='size-4 animate-spin' />}
-            {t('continueToReview')}
+            Continue to review
           </button>
         </form>
       </Form>

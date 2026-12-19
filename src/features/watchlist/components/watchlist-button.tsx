@@ -1,6 +1,4 @@
 'use client';
-
-import { useTranslations } from 'next-intl';
 import { Heart } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useWatchlist } from '@/features/watchlist/components/watchlist-provider';
@@ -16,7 +14,6 @@ const WatchlistButton = ({
   productName: string;
   className?: string;
 }) => {
-  const t = useTranslations('watchlist');
   const watchlist = useWatchlist();
   if (!watchlist) return null;
 
@@ -29,10 +26,10 @@ const WatchlistButton = ({
       aria-pressed={watched}
       aria-label={
         watched
-          ? t('removeItem', { name: productName })
-          : t('saveItem', { name: productName })
+          ? `Remove ${productName} from watchlist`
+          : `Save ${productName} to watchlist`
       }
-      title={watched ? t('remove') : t('save')}
+      title={watched ? 'Remove from watchlist' : 'Save to watchlist'}
       className={cn(
         'flex size-9 items-center justify-center bg-white/90 text-brand-ink transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ink',
         watched && 'bg-brand-ink text-white hover:bg-black',

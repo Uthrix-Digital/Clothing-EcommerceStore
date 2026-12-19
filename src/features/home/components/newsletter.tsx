@@ -1,20 +1,18 @@
 'use client';
-
-import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { SendIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 // UI only: there is no newsletter backend yet
 const Newsletter = () => {
-  const t = useTranslations('home.newsletter');
   const [email, setEmail] = useState('');
   const { toast } = useToast();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     toast({
-      description: t('soon'),
+      description:
+        'Newsletter sign-up is coming soon. Thanks for your interest!',
     });
     setEmail('');
   };
@@ -25,9 +23,12 @@ const Newsletter = () => {
         <div className='flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-12'>
           <div className='flex max-w-xl flex-col gap-2'>
             <h2 className='display-title text-[28px] md:text-[40px]'>
-              {t('title')}
+              Join the list
             </h2>
-            <p className='section-subtitle'>{t('text')}</p>
+            <p className='section-subtitle'>
+              Get 15% off your first order, and be the first to hear about new
+              drops, sales and exclusive offers.
+            </p>
           </div>
           <form
             onSubmit={handleSubmit}
@@ -38,15 +39,15 @@ const Newsletter = () => {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder={t('placeholder')}
-              aria-label={t('email')}
+              placeholder='Enter your email address'
+              aria-label='Email address'
               className='h-12 w-full min-w-0 border border-r-0 border-brand-ink/40 bg-transparent px-4 text-base text-brand-ink placeholder:text-brand-gray focus:border-brand-ink focus:outline-none md:text-sm'
             />
             <button
               type='submit'
               className='btn-pill-dark h-12 shrink-0 uppercase'
             >
-              {t('join')}
+              Join
               <SendIcon className='size-4' aria-hidden='true' />
             </button>
           </form>

@@ -1,8 +1,6 @@
-import { useSelectionLabels } from '@/features/bag/use-selection-labels';
-import { usePaymentMethodLabel } from '@/features/checkout/use-payment-method-label';
-import { useFormatter, useTranslations } from 'next-intl';
+import { paymentMethodLabel } from '@/features/checkout/payment-methods';
 import Image from 'next/image';
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import {
   ArrowRightIcon,
   CheckCircle2Icon,
@@ -21,7 +19,7 @@ import {
   isPaidStatus,
   type OrderStatus,
 } from '@/features/orders/status';
-import { cn, formatCurrency } from '@/lib/utils';
+import { cn, formatCurrency, formatDate, pluralize } from '@/lib/utils';
 import { describeSelection } from '@/features/products/options';
 import { formatOrderRef } from '@/features/orders/reference';
 
@@ -51,7 +49,6 @@ const StatusBadge = ({
   pendingLabel: string;
   date: Date | null;
 }) => {
-  const format = useFormatter();
   return (
     <span
       className={cn(
@@ -62,7 +59,7 @@ const StatusBadge = ({
       )}
       title={
         done && date
-          ? format.dateTime(new Date(date), {
+          ? formatDate(date, {
               dateStyle: 'medium',
               timeStyle: 'short',
             })
@@ -93,48 +90,41 @@ const Stat = ({ label, value }: { label: string; value: string }) => (
 const OrderCard = ({ order }: { order: AccountOrder }) => {
   const address = order.shippingAddress as ShippingAddress;
   const itemCount = order.orderitems.reduce((n, i) => n + i.qty, 0);
-  const t = useTranslations('account.orders');
-  const format = useFormatter();
-  const tc = useTranslations('checkout');
-  const methodLabel = usePaymentMethodLabel();
-  const selectionLabels = useSelectionLabels();
 
   return (
     <article className='overflow-hidden rounded-xl border border-brand-line'>
       <header className='flex flex-wrap items-center justify-between gap-3 bg-[#f7f7f6] px-4 py-3'>
         <div className='flex flex-wrap items-center gap-x-6 gap-y-1 text-sm'>
           <div>
-            <span className='text-brand-gray'>{t('order')} </span>
+            <span className='text-brand-gray'>Order </span>
             <span className='font-bold text-brand-ink'>
               {formatOrderRef(order.id)}
             </span>
           </div>
           <div className='text-brand-body'>
-            {format.dateTime(new Date(order.createdAt), {
+            {formatDate(order.createdAt, {
               dateStyle: 'medium',
             })}
           </div>
-          <div className='text-brand-body'>
-            {t('items', { count: itemCount })}
-          </div>
+          <div className='text-brand-body'>{pluralize(itemCount, 'item')}</div>
         </div>
         <div className='flex flex-wrap gap-2'>
           {order.status === 'CANCELLED' ? (
             <span className='inline-flex items-center bg-brand-red/10 px-3 py-1 text-xs font-bold text-brand-red'>
-              {t('cancelled')}
+              Cancelled
             </span>
           ) : (
             <>
               <StatusBadge
                 done={isPaidStatus(order.status)}
-                doneLabel={t('paid')}
-                pendingLabel={t('payOnDelivery')}
+                doneLabel='Paid'
+                pendingLabel='Pay on delivery'
                 date={order.paidAt}
               />
               <StatusBadge
                 done={isDeliveredStatus(order.status)}
-                doneLabel={t('delivered')}
-                pendingLabel={t('onItsWay')}
+                doneLabel='Delivered'
+                pendingLabel='On its way'
                 date={order.deliveredAt}
               />
             </>
@@ -164,7 +154,7 @@ const OrderCard = ({ order }: { order: AccountOrder }) => {
               </Link>
               <p className='text-sm text-brand-gray'>
                 {[
-                  describeSelection(item, selectionLabels),
+                  describeSelection(item),
                   `${item.qty} × ${formatCurrency(item.price)}`,
                 ]
                   .filter(Boolean)
@@ -181,7 +171,7 @@ const OrderCard = ({ order }: { order: AccountOrder }) => {
       <footer className='grid gap-4 border-t border-brand-line px-4 py-4 text-sm sm:grid-cols-2 xl:grid-cols-[1fr_240px_auto] xl:items-end'>
         <div>
           <p className='mb-1 flex items-center gap-1.5 font-semibold text-brand-ink'>
-            <TruckIcon className='size-4' aria-hidden='true' /> {t('shipTo')}
+            <TruckIcon className='size-4' aria-hidden='true' /> Ship to
           </p>
           <p className='text-brand-body'>
             {address.fullName}, {address.streetAddress}, {address.city}{' '}
@@ -189,23 +179,23 @@ const OrderCard = ({ order }: { order: AccountOrder }) => {
           </p>
         </div>
         <dl className='grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-brand-body'>
-          <dt>{t('payment')}</dt>
+          <dt>Payment</dt>
           <dd className='whitespace-nowrap text-right text-brand-ink'>
-            {methodLabel(order.paymentMethod)}
+            {paymentMethodLabel(order.paymentMethod)}
           </dd>
-          <dt>{tc('shipping')}</dt>
+          <dt>Shipping</dt>
           <dd className='text-right'>
             {Number(order.shippingPrice) === 0
-              ? tc('free')
+              ? 'Free'
               : formatCurrency(order.shippingPrice)}
           </dd>
           {Number(order.taxPrice) > 0 && (
             <>
-              <dt>{tc('tax')}</dt>
+              <dt>Tax</dt>
               <dd className='text-right'>{formatCurrency(order.taxPrice)}</dd>
             </>
           )}
-          <dt className='font-bold text-brand-ink'>{tc('total')}</dt>
+          <dt className='font-bold text-brand-ink'>Total</dt>
           <dd className='text-right font-bold text-brand-ink'>
             {formatCurrency(order.totalPrice)}
           </dd>
@@ -214,8 +204,7 @@ const OrderCard = ({ order }: { order: AccountOrder }) => {
           href={`/order/${order.id}`}
           className='inline-flex items-center gap-1.5 justify-self-start font-semibold text-brand-teal hover:underline sm:col-span-2 xl:col-span-1 xl:justify-self-end'
         >
-          {t('details')}{' '}
-          <ArrowRightIcon className='size-4' aria-hidden='true' />
+          Order details <ArrowRightIcon className='size-4' aria-hidden='true' />
         </Link>
       </footer>
     </article>
@@ -233,32 +222,30 @@ const OrdersSection = ({
   totalPages: number;
   stats: { total: number; inProgress: number; totalSpent: string };
 }) => {
-  const t = useTranslations('account.orders');
   return (
     <AccountCard
       id='orders'
       icon={PackageIcon}
-      title={t('title')}
-      description={t('description')}
+      title='My orders'
+      description='Track your orders and their payment and delivery status.'
     >
       <div className='mb-6 grid grid-cols-3 gap-2 sm:gap-3'>
-        <Stat label={t('stats.orders')} value={String(stats.total)} />
-        <Stat label={t('stats.inProgress')} value={String(stats.inProgress)} />
-        <Stat
-          label={t('stats.totalPaid')}
-          value={formatCurrency(stats.totalSpent)}
-        />
+        <Stat label='Orders' value={String(stats.total)} />
+        <Stat label='In progress' value={String(stats.inProgress)} />
+        <Stat label='Total paid' value={formatCurrency(stats.totalSpent)} />
       </div>
 
       {orders.length === 0 ? (
         <div className='flex flex-col items-center gap-4 rounded-xl border border-dashed border-brand-line px-6 py-12 text-center'>
           <PackageIcon className='size-10 text-brand-gray' aria-hidden='true' />
           <div>
-            <p className='font-semibold text-brand-ink'>{t('empty')}</p>
-            <p className='text-sm text-brand-body'>{t('emptyHint')}</p>
+            <p className='font-semibold text-brand-ink'>No orders yet</p>
+            <p className='text-sm text-brand-body'>
+              When you place an order, it will show up here.
+            </p>
           </div>
           <Link href='/search' className={primaryButtonClass}>
-            {t('startShopping')}
+            Start shopping
           </Link>
         </div>
       ) : (

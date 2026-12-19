@@ -1,7 +1,5 @@
 import 'server-only';
 
-import { localizeAgeRange } from '@/features/age-ranges/localize';
-import { getLocale } from 'next-intl/server';
 import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
 import { z } from 'zod';
@@ -30,24 +28,17 @@ const getCachedStoreAgeRanges = unstable_cache(
         id: true,
         label: true,
         unit: true,
-        unitSi: true,
         slug: true,
         image: true,
       },
     }),
-  // v2: rows carry unitSi
-  ['store-age-ranges-v2'],
+  ['store-age-ranges-v3'],
   { tags: [AGE_RANGES_CACHE_TAG], revalidate: AGE_RANGES_CACHE_SECONDS }
 );
 
-// Units in the shopper's language (both languages share one cache entry)
-export const getStoreAgeRanges = cache(async (): Promise<StoreAgeRange[]> => {
-  const [ranges, locale] = await Promise.all([
-    getCachedStoreAgeRanges(),
-    getLocale(),
-  ]);
-  return ranges.map((range) => localizeAgeRange(range, locale));
-});
+export const getStoreAgeRanges = cache(
+  (): Promise<StoreAgeRange[]> => getCachedStoreAgeRanges()
+);
 
 // Every age range with its product count, for /admin/age-ranges
 export async function getAllAgeRangesForAdmin() {

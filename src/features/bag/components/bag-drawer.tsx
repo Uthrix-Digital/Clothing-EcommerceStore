@@ -1,8 +1,6 @@
 'use client';
-
-import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import { ShoppingBag, XIcon } from 'lucide-react';
 import {
   Drawer,
@@ -21,7 +19,7 @@ import {
 } from '@/features/bag/components/bag-table';
 import { lineKey } from '@/features/bag/lines';
 import { Bag } from '@/features/bag/types';
-import { cn, formatCurrency, round2 } from '@/lib/utils';
+import { cn, formatCurrency, round2, pluralize } from '@/lib/utils';
 import {
   headerBadgeClass,
   headerIconClass,
@@ -30,8 +28,6 @@ import {
 // Header bag icon that opens the bag in a panel on the right, like the
 // category drawer on the left. The full bag page stays one click away.
 const BagDrawer = ({ bag }: { bag?: Bag }) => {
-  const t = useTranslations('bag');
-  const tCommon = useTranslations('common');
   const items = bag?.items ?? [];
   const count = items.reduce((sum, item) => sum + item.qty, 0);
 
@@ -39,14 +35,14 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
     <Drawer swipeDirection='right'>
       {/* "Cart" pill joined to a ringed circle with the bag, from the design */}
       <DrawerTrigger
-        aria-label={t('bagCount', { count })}
+        aria-label={`Bag (${pluralize(count, 'item')})`}
         className='group flex items-center focus-visible:outline-none'
       >
         <span
           aria-hidden='true'
           className='hidden h-[50px] items-center rounded-full bg-brand-ink pl-6 pr-8 text-sm font-medium tracking-[0.08em] text-white transition-colors group-hover:bg-black lg:flex'
         >
-          {tCommon('tabs.bag')}
+          Bag
         </span>
         <span
           className={cn(
@@ -64,15 +60,15 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
         <DrawerHeader className='flex-row items-start justify-between gap-4 px-6 pb-4 pt-4 text-left'>
           <div className='grid gap-1.5'>
             <DrawerTitle className='display-title text-2xl'>
-              {t('yourBag')}
+              Your bag
             </DrawerTitle>
             <DrawerDescription>
-              {count === 0 ? t('empty') : tCommon('items', { count })}
+              {count === 0 ? 'Your bag is empty' : pluralize(count, 'item')}
             </DrawerDescription>
           </div>
           <DrawerClose className='inline-flex size-10 shrink-0 items-center justify-center border border-brand-line text-brand-ink transition-colors hover:border-brand-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
             <XIcon className='size-5' />
-            <span className='sr-only'>{t('closeBag')}</span>
+            <span className='sr-only'>Close bag</span>
           </DrawerClose>
         </DrawerHeader>
 
@@ -82,12 +78,12 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
               className='size-12 text-brand-gray'
               strokeWidth={1.25}
             />
-            <p className='text-brand-gray'>{t('findSomething')}</p>
+            <p className='text-brand-gray'>Find something you love.</p>
             <DrawerClose
               render={<Link href='/search' className='btn-pill-dark' />}
               nativeButton={false}
             >
-              {t('startShopping')}
+              Start shopping
             </DrawerClose>
           </div>
         ) : (
@@ -149,13 +145,13 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
         {bag && items.length > 0 && (
           <DrawerFooter className='gap-4 border-t border-brand-line px-6 pb-6 pt-4'>
             <div className='flex justify-between font-semibold text-brand-ink'>
-              <span>{t('subtotal')}</span>
+              <span>Subtotal</span>
               <span className='font-price'>
                 {formatCurrency(bag.itemsPrice)}
               </span>
             </div>
             <p className='-mt-2 text-sm text-brand-gray'>
-              {t('shippingAtCheckout')}
+              Shipping is added at checkout.
             </p>
             <DrawerClose
               render={
@@ -163,7 +159,7 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
               }
               nativeButton={false}
             >
-              {t('viewBag')}
+              View bag
             </DrawerClose>
           </DrawerFooter>
         )}

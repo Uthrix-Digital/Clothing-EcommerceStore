@@ -1,7 +1,5 @@
 'use client';
-
-import { useTranslations } from 'next-intl';
-import { useRouter } from '@/i18n/navigation';
+import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { useTransition } from 'react';
 import {
@@ -30,17 +28,46 @@ import { cn } from '@/lib/utils';
 type FormValues = CheckoutDetailsInput;
 
 // Field layout from the "Delivery info" design (also used on the account
-// page). Labels and placeholders: checkout.fields.<name>
+// page)
 export const ADDRESS_FIELDS: {
   name: 'fullName' | 'streetAddress' | 'city' | 'postalCode' | 'country';
+  label: string;
+  placeholder: string;
   autoComplete: string;
   half?: boolean;
 }[] = [
-  { name: 'fullName', autoComplete: 'name' },
-  { name: 'streetAddress', autoComplete: 'street-address' },
-  { name: 'city', autoComplete: 'address-level2', half: true },
-  { name: 'postalCode', autoComplete: 'postal-code', half: true },
-  { name: 'country', autoComplete: 'country-name' },
+  {
+    name: 'fullName',
+    label: 'Full name',
+    placeholder: 'Your full name',
+    autoComplete: 'name',
+  },
+  {
+    name: 'streetAddress',
+    label: 'Street address',
+    placeholder: 'Address',
+    autoComplete: 'street-address',
+  },
+  {
+    name: 'city',
+    label: 'Town / City',
+    placeholder: 'City',
+    autoComplete: 'address-level2',
+    half: true,
+  },
+  {
+    name: 'postalCode',
+    label: 'ZIP code',
+    placeholder: 'Zip code',
+    autoComplete: 'postal-code',
+    half: true,
+  },
+  {
+    name: 'country',
+    label: 'Country',
+    placeholder: 'Country',
+    autoComplete: 'country-name',
+  },
 ];
 
 // 16px text below md: iOS zooms into any field with smaller text
@@ -57,7 +84,6 @@ const ShippingAddressForm = ({
   phoneNumber: string | null;
   phoneNumberVerified: boolean;
 }) => {
-  const t = useTranslations('checkout');
   const router = useRouter();
   const { toast } = useToast();
 
@@ -90,7 +116,7 @@ const ShippingAddressForm = ({
   };
 
   return (
-    <CheckoutCard title={t('deliveryInfo')}>
+    <CheckoutCard title='Delivery info'>
       <Form {...form}>
         <form
           method='post'
@@ -108,13 +134,13 @@ const ShippingAddressForm = ({
                     className={cn('space-y-2', !f.half && 'sm:col-span-2')}
                   >
                     <FormLabel className='text-xs font-normal uppercase tracking-[0.08em] text-brand-ink'>
-                      {t(`fields.${f.name}.label`)} *
+                      {f.label} *
                     </FormLabel>
                     <FormControl>
                       <input
                         {...field}
                         value={field.value ?? ''}
-                        placeholder={t(`fields.${f.name}.placeholder`)}
+                        placeholder={f.placeholder}
                         autoComplete={f.autoComplete}
                         className={checkoutInputClass}
                       />
@@ -130,7 +156,7 @@ const ShippingAddressForm = ({
               render={({ field }) => (
                 <FormItem className='space-y-2 sm:col-span-2'>
                   <FormLabel className='text-xs font-normal uppercase tracking-[0.08em] text-brand-ink'>
-                    {t('phone')} *
+                    Phone number *
                   </FormLabel>
                   <div className='relative'>
                     <FormControl>
@@ -150,7 +176,10 @@ const ShippingAddressForm = ({
                       />
                     )}
                   </div>
-                  <p className='text-xs text-brand-gray'>{t('phoneHint')}</p>
+                  <p className='text-xs text-brand-gray'>
+                    Our courier calls this number to deliver and collect the
+                    cash.
+                  </p>
                   <FormMessage />
                 </FormItem>
               )}
@@ -162,7 +191,7 @@ const ShippingAddressForm = ({
             className='flex h-12 items-center justify-center gap-2 bg-brand-teal md:h-11 font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-70'
           >
             {isPending && <Loader className='size-4 animate-spin' />}
-            {t('continueToPayment')}
+            Continue to payment
           </button>
         </form>
       </Form>

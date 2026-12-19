@@ -1,5 +1,4 @@
-import { useTranslations } from 'next-intl';
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { LongArrow } from '@/features/home/components/long-arrow';
 
@@ -13,13 +12,12 @@ const GoToShop = ({
   href?: string;
   label?: string;
 }) => {
-  const t = useTranslations('home.hero');
   return (
     <Link
       href={href}
       className={cn('btn-pill group h-10 justify-between px-6', className)}
     >
-      {label ?? t('goToShop')}
+      {label ?? 'Go To Shop'}
       <LongArrow className='transition-transform group-hover:translate-x-1' />
     </Link>
   );

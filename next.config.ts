@@ -1,5 +1,4 @@
 import type { NextConfig } from 'next';
-import createNextIntlPlugin from 'next-intl/plugin';
 // Next's own list of bots that get metadata in the first HTML response
 import { HTML_LIMITED_BOT_UA_RE_STRING } from 'next/dist/shared/lib/router/utils/is-bot';
 import { AI_SEARCH_BOTS, AI_TRAINING_BOTS } from './src/config/crawlers';
@@ -18,9 +17,11 @@ const nextConfig: NextConfig = {
   // don't run JavaScript. Next's list has no AI crawlers: add them, or they
   // read pages without titles and descriptions.
   htmlLimitedBots: new RegExp(
-    [HTML_LIMITED_BOT_UA_RE_STRING, ...AI_SEARCH_BOTS, ...AI_TRAINING_BOTS].join(
-      '|'
-    ),
+    [
+      HTML_LIMITED_BOT_UA_RE_STRING,
+      ...AI_SEARCH_BOTS,
+      ...AI_TRAINING_BOTS,
+    ].join('|'),
     'i'
   ),
   experimental: {
@@ -57,7 +58,10 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: '/cart', destination: '/bag', permanent: true },
-      { source: '/si/cart', destination: '/si/bag', permanent: true },
+      // The store had Sinhala pages under /si until Dec 2026: old links
+      // (search results, shares) open the same page in English
+      { source: '/si', destination: '/', permanent: true },
+      { source: '/si/:path*', destination: '/:path*', permanent: true },
     ];
   },
   async headers() {
@@ -92,7 +96,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-// next-intl reads its per-request config (locale + messages) from here
-const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
-
-export default withNextIntl(nextConfig);
+export default nextConfig;

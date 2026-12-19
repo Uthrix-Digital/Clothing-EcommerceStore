@@ -1,8 +1,7 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState, useTransition } from 'react';
-import { useRouter } from '@/i18n/navigation';
+import { useRouter } from 'next/navigation';
 import {
   CheckCircle2,
   FileText,
@@ -15,6 +14,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import BankDetails from '@/features/checkout/components/bank-details';
 import {
   PAYMENT_SLIP_ACCEPT,
+  PAYMENT_SLIP_ERRORS,
   paymentSlipError,
   type PaymentSlipError,
 } from '@/features/checkout/bank-transfer';
@@ -71,7 +71,6 @@ const BankTransferPayment = ({
   hasSlip: boolean;
   sentOnWhatsApp: boolean;
 }) => {
-  const t = useTranslations('orders.slip');
   const router = useRouter();
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
@@ -138,32 +137,34 @@ const BankTransferPayment = ({
     <div className='flex flex-col gap-6'>
       {/* The admin matches a WhatsApp slip to this order by its number */}
       <div className=' border border-brand-green/40 bg-brand-green/5 px-4 py-3'>
-        <p className='text-sm text-brand-ink2'>{t('orderNumber')}</p>
+        <p className='text-sm text-brand-ink2'>Your order number</p>
         <p className='font-mono text-2xl font-bold tracking-wider text-brand-ink'>
           {orderRef}
         </p>
       </div>
 
-      <Step n={1} title={t('step1')}>
+      <Step n={1} title='Transfer the exact amount'>
         {accounts.length > 0 ? (
           <BankDetails accounts={accounts} amount={amount} />
         ) : (
-          <p className='text-sm text-brand-ink2'>{t('contactForBank')}</p>
+          <p className='text-sm text-brand-ink2'>
+            Contact us on WhatsApp for our bank details.
+          </p>
         )}
       </Step>
 
-      <Step n={2} title={t('step2')}>
+      <Step n={2} title='Send us the payment slip'>
         {hasSlip && !file && (
           <p className='flex items-center gap-2 text-sm font-semibold text-brand-green'>
             <CheckCircle2 className='size-4' />
-            {t('received')}{' '}
+            Slip received.{' '}
             <a
               href={`/api/orders/${orderId}/payment-slip`}
               target='_blank'
               rel='noopener noreferrer'
               className='text-brand-teal hover:underline'
             >
-              {t('view')}
+              View
             </a>
           </p>
         )}
@@ -176,7 +177,7 @@ const BankTransferPayment = ({
           onChange={onFileChange}
           disabled={isPending}
           className='sr-only'
-          aria-label={t('inputLabel')}
+          aria-label='Payment slip (JPG, PNG, WebP or PDF, up to 4 MB)'
           aria-invalid={!!error}
           aria-describedby={error ? `${inputId}-error` : undefined}
         />
@@ -189,7 +190,7 @@ const BankTransferPayment = ({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={previewUrl}
-                  alt={t('preview')}
+                  alt='Payment slip preview'
                   className='size-12 shrink-0 rounded-md border border-brand-line object-cover'
                 />
               ) : (
@@ -207,7 +208,7 @@ const BankTransferPayment = ({
                 type='button'
                 onClick={() => setFile(null)}
                 disabled={isPending}
-                aria-label={t('removeChosen')}
+                aria-label='Remove chosen slip'
                 className='inline-flex size-9 shrink-0 items-center justify-center rounded-md text-brand-ink2 hover:bg-brand-red/10 hover:text-brand-red disabled:opacity-50'
               >
                 <X className='size-4' />
@@ -220,7 +221,7 @@ const BankTransferPayment = ({
               className='flex h-12 items-center justify-center gap-2 bg-brand-teal font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-70 md:h-11'
             >
               {isPending && <Loader className='size-4 animate-spin' />}
-              {hasSlip ? t('replace') : t('upload')}
+              {hasSlip ? 'Replace slip' : 'Upload slip'}
             </button>
           </div>
         ) : (
@@ -231,23 +232,25 @@ const BankTransferPayment = ({
             className='flex h-12 items-center justify-center gap-2 border border-dashed border-brand-teal font-bold text-brand-teal transition-colors hover:bg-brand-teal/5 disabled:opacity-50 md:h-11'
           >
             <Upload className='size-4' />
-            {hasSlip ? t('uploadDifferent') : t('uploadPayment')}
+            {hasSlip ? 'Upload a different slip' : 'Upload payment slip'}
           </button>
         )}
-        <p className='text-xs text-brand-ink2'>{t('formats')}</p>
+        <p className='text-xs text-brand-ink2'>
+          JPG, PNG, WebP or PDF, up to 4 MB.
+        </p>
         {error && (
           <p
             id={`${inputId}-error`}
             role='alert'
             className='text-sm font-medium text-brand-red'
           >
-            {t(`errors.${error}`)}
+            {PAYMENT_SLIP_ERRORS[error]}
           </p>
         )}
 
         {whatsappHref && (
           <>
-            <p className='text-center text-sm text-brand-ink2'>{t('or')}</p>
+            <p className='text-center text-sm text-brand-ink2'>or</p>
             <a
               href={whatsappHref}
               target='_blank'
@@ -255,7 +258,7 @@ const BankTransferPayment = ({
               className='flex h-12 items-center justify-center gap-2 border border-brand-green font-bold text-brand-green transition-colors hover:bg-brand-green/10 md:h-11'
             >
               <MessageCircle className='size-4' />
-              {t('whatsapp')}
+              Send slip on WhatsApp
             </a>
             <div className='flex items-start gap-3'>
               <Checkbox
@@ -269,14 +272,18 @@ const BankTransferPayment = ({
                 htmlFor={checkboxId}
                 className='cursor-pointer text-sm leading-snug text-brand-ink'
               >
-                {t('sentOnWhatsApp')}
+                {"I've sent the payment slip on WhatsApp"}
               </label>
             </div>
           </>
         )}
       </Step>
 
-      <p className='text-sm text-brand-ink2'>{t('confirmNote')}</p>
+      <p className='text-sm text-brand-ink2'>
+        {
+          "We'll confirm your payment once the money reaches our account, then ship your order."
+        }
+      </p>
     </div>
   );
 };

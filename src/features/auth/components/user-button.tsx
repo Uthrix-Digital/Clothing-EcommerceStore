@@ -1,6 +1,4 @@
-import { getTranslations } from 'next-intl/server';
-import NextLink from 'next/link';
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import {
   HeartIcon,
   LayoutDashboardIcon,
@@ -26,14 +24,12 @@ const menuItemClass = 'cursor-pointer gap-3 px-3 py-2.5';
 
 const UserButton = async () => {
   const session = await getSession();
-  const t = await getTranslations('header.user');
-
   if (!session) {
     return (
       <Link
         href='/sign-in'
-        aria-label={t('signIn')}
-        title={t('signIn')}
+        aria-label='Sign in'
+        title='Sign in'
         className={headerIconClass}
       >
         <UserIcon className='size-[18px]' strokeWidth={1.9} />
@@ -47,7 +43,7 @@ const UserButton = async () => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={t('menu')}
+        aria-label='Account menu'
         className={cn(
           headerIconClass,
           'overflow-hidden data-popup-open:ring-2 data-popup-open:ring-brand-ink data-popup-open:ring-offset-2'
@@ -68,7 +64,7 @@ const UserButton = async () => {
               <p className='truncate text-sm font-bold'>{name}</p>
               {isAdmin && (
                 <span className='shrink-0 bg-brand-ink px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white'>
-                  {t('admin')}
+                  Admin
                 </span>
               )}
             </div>
@@ -84,21 +80,21 @@ const UserButton = async () => {
             className={menuItemClass}
           >
             <UserIcon />
-            {t('profile')}
+            My profile
           </DropdownMenuItem>
           <DropdownMenuItem
             render={<Link href='/user/profile?tab=orders' />}
             className={menuItemClass}
           >
             <PackageIcon />
-            {t('orders')}
+            My orders
           </DropdownMenuItem>
           <DropdownMenuItem
             render={<Link href='/watchlist' />}
             className={menuItemClass}
           >
             <HeartIcon />
-            {t('watchlist')}
+            Watchlist
           </DropdownMenuItem>
         </DropdownMenuGroup>
 
@@ -106,11 +102,11 @@ const UserButton = async () => {
           <>
             <DropdownMenuSeparator className='my-2' />
             <DropdownMenuItem
-              render={<NextLink href='/admin/overview' />}
+              render={<Link href='/admin/overview' />}
               className={menuItemClass}
             >
               <LayoutDashboardIcon />
-              {t('adminDashboard')}
+              Admin dashboard
             </DropdownMenuItem>
           </>
         )}
@@ -127,7 +123,7 @@ const UserButton = async () => {
             )}
           >
             <LogOutIcon />
-            {t('signOut')}
+            Sign out
           </DropdownMenuItem>
         </form>
       </DropdownMenuContent>

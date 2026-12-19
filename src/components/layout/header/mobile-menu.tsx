@@ -2,7 +2,6 @@
 
 import { useRef, useState } from 'react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 import { headerPlainIconClass } from '@/components/layout/header/styles';
 import { HamburgerIcon } from '@/components/layout/header/hamburger-icon';
@@ -17,7 +16,6 @@ const MobileMenu = ({
   className?: string;
   children: React.ReactNode;
 }) => {
-  const t = useTranslations('common');
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -36,7 +34,7 @@ const MobileMenu = ({
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
         className={cn(headerPlainIconClass, '-ml-1.5')}
-        aria-label={t('openMenu')}
+        aria-label='Open menu'
       >
         <HamburgerIcon />
       </SheetTrigger>

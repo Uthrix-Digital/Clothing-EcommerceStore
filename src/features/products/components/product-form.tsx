@@ -1,7 +1,5 @@
 'use client';
 
-import { missingSinhala } from '@/i18n/localized';
-import { SinhalaCard } from '@/components/admin/sinhala-card';
 import { useToast } from '@/hooks/use-toast';
 import { productDefaultValues } from '@/features/products/defaults';
 import {
@@ -70,9 +68,6 @@ const RemoveImageButton = ({
 // Select value for "no subcategory" (the field itself holds null)
 const NO_SUBCATEGORY = 'none';
 
-const textOf = (html: string | null | undefined) =>
-  (html ?? '').replace(/<[^>]*>/g, '').trim();
-
 const ProductForm = ({
   type,
   product,
@@ -97,22 +92,6 @@ const ProductForm = ({
     defaultValues:
       product && type === 'Update' ? product : productDefaultValues,
   });
-
-  // Fields with English text but no Sinhala yet (badge on the Sinhala card)
-  const [name, nameSi, description, descriptionSi, full, fullSi] = form.watch([
-    'name',
-    'nameSi',
-    'description',
-    'descriptionSi',
-    'fullDescription',
-    'fullDescriptionSi',
-  ]);
-  const missing = missingSinhala({
-    name: [name, nameSi],
-    description: [description, descriptionSi],
-    // The editor holds HTML; only its words count
-    fullDescription: [textOf(full), textOf(fullSi)],
-  }).length;
 
   const onSubmit: SubmitHandler<z.infer<typeof insertProductSchema>> = async (
     values
@@ -690,68 +669,6 @@ const ProductForm = ({
           />
         </div>
 
-        <SinhalaCard missing={missing}>
-          <FormField
-            control={form.control}
-            name='nameSi'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Name in Sinhala</FormLabel>
-                <FormControl>
-                  <Input
-                    lang='si'
-                    placeholder='භාණ්ඩයේ නම'
-                    {...field}
-                    value={field.value ?? ''}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name='descriptionSi'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Short description in Sinhala</FormLabel>
-                <FormControl>
-                  <Textarea
-                    lang='si'
-                    placeholder='මිලට යටින් පෙන්වන කෙටි විස්තරය'
-                    className='min-h-24 resize-y'
-                    {...field}
-                    value={field.value ?? ''}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name='fullDescriptionSi'
-            render={({ field, fieldState }) => (
-              <FormItem>
-                <FormLabel>Full description in Sinhala</FormLabel>
-                <FormControl>
-                  <RichTextEditor
-                    value={field.value ?? ''}
-                    onChange={field.onChange}
-                    onBlur={field.onBlur}
-                    placeholder='ද්‍රව්‍ය, ප්‍රමාණ, රැකබලා ගැනීම…'
-                    aria-invalid={!!fieldState.error}
-                  />
-                </FormControl>
-                <FormDescription>
-                  Left empty, the Sinhala store shows the English full
-                  description.
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </SinhalaCard>
         <div>
           <Button
             type='submit'

@@ -1,6 +1,6 @@
 import type { LegalDocument } from '@/features/legal/types';
-import { useFormatter, useTranslations } from 'next-intl';
 import PageBanner from '@/components/shared/page-banner';
+import { formatDate } from '@/lib/utils';
 
 // Shared layout for Privacy Policy and Terms & Conditions
 const LegalPage = ({
@@ -8,32 +8,25 @@ const LegalPage = ({
 }: {
   document: LegalDocument;
 }) => {
-  const t = useTranslations();
-  const format = useFormatter();
   return (
     <>
       <PageBanner
         title={title}
-        crumbs={[{ label: t('common.home'), href: '/' }, { label: title }]}
+        crumbs={[{ label: 'Home', href: '/' }, { label: title }]}
       />
       <div className='wrapper flex flex-col gap-8 !pb-24 !pt-8 md:!pt-14'>
         <p className='w-fit bg-brand-teal-soft px-4 py-1.5 text-sm font-semibold text-brand-navy'>
-          {t('legal.lastUpdated', {
-            // A calendar date: format it as stored, in UTC
-            date: format.dateTime(new Date(updated), {
-              dateStyle: 'long',
-              timeZone: 'UTC',
-            }),
-          })}
+          Last updated:{' '}
+          {formatDate(updated, { dateStyle: 'long', timeZone: 'UTC' })}
         </p>
 
         <div className='grid grid-cols-1 items-start gap-10 lg:grid-cols-[260px_minmax(0,1fr)]'>
           <nav
-            aria-label={t('legal.onThisPage')}
+            aria-label='On this page'
             className='rounded-2xl border border-brand-line bg-white p-6 lg:sticky lg:top-6'
           >
             <p className='mb-4 text-lg font-bold text-brand-navy'>
-              {t('legal.onThisPage')}
+              On this page
             </p>
             <ol className='flex flex-col gap-2.5 text-sm'>
               {sections.map((s, i) => (

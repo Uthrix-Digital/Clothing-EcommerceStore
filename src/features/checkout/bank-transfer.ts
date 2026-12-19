@@ -20,10 +20,15 @@ export const PAYMENT_SLIP_TYPES: Record<string, string> = {
 // For <input accept>
 export const PAYMENT_SLIP_ACCEPT = Object.keys(PAYMENT_SLIP_TYPES).join(',');
 
-// Why a chosen file can't be used as a slip, or null when it can
-// What is wrong with a chosen slip, as a code: the message is
-// orders.slip.errors.<code> in the shopper's language
+// Why a chosen file can't be used as a slip, or null when it can. The code
+// is for tests and logic; PAYMENT_SLIP_ERRORS has what the customer reads.
 export type PaymentSlipError = 'type' | 'empty' | 'size';
+
+export const PAYMENT_SLIP_ERRORS: Record<PaymentSlipError, string> = {
+  type: 'The slip must be a JPG, PNG, WebP image or a PDF',
+  empty: 'The slip file is empty',
+  size: 'The slip must be 4 MB or smaller',
+};
 
 export function paymentSlipError(file: {
   type: string;

@@ -1,10 +1,8 @@
-import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import { ArrowRightIcon, CalendarDays } from 'lucide-react';
 import { formatPostDate } from '@/features/blog/content';
 import { BlogPostSummary } from '@/features/blog/types';
-import { LOCALE_TAGS } from '@/i18n/locales';
 
 const BlogCard = ({
   post,
@@ -13,7 +11,6 @@ const BlogCard = ({
   post: BlogPostSummary;
   priority?: boolean;
 }) => {
-  const t = useTranslations('blog');
   const href = `/blog/${post.slug}`;
 
   return (
@@ -42,29 +39,21 @@ const BlogCard = ({
           className='flex w-fit items-center gap-1.5 text-xs font-semibold text-brand-gray'
         >
           <CalendarDays className='size-4 text-brand-teal' />
-          {formatPostDate(post.date, post.lang)}
+          {formatPostDate(post.date)}
         </time>
         <Link href={href}>
-          {/* On the Sinhala store, posts without a Sinhala version stay
-              English */}
-          <h2
-            lang={LOCALE_TAGS[post.lang]}
-            className='text-xl font-bold leading-snug text-brand-navy transition-colors group-hover:underline md:text-2xl'
-          >
+          <h2 className='text-xl font-bold leading-snug text-brand-navy transition-colors group-hover:underline md:text-2xl'>
             {post.title}
           </h2>
         </Link>
-        <p
-          lang={LOCALE_TAGS[post.lang]}
-          className='text-[15px] leading-relaxed text-brand-body'
-        >
+        <p className='text-[15px] leading-relaxed text-brand-body'>
           {post.excerpt}
         </p>
         <Link
           href={href}
           className='mt-1 inline-flex w-fit items-center gap-1.5 text-sm font-bold text-brand-navy transition-colors hover:opacity-70'
         >
-          {t('readMore')}
+          Read more
           <ArrowRightIcon className='size-4' aria-hidden='true' />
           <span className='sr-only'>: {post.title}</span>
         </Link>

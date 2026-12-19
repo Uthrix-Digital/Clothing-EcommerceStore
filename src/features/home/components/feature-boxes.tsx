@@ -1,4 +1,3 @@
-import { useTranslations } from 'next-intl';
 import {
   BanknoteIcon,
   HeadsetIcon,
@@ -13,7 +12,6 @@ import { siteConfig } from '@/config/site';
 
 // Store promises: a quiet row of four with thin icons and dividers
 const FeatureBoxes = () => {
-  const t = useTranslations('home.promises');
   const features: {
     icon: LucideIcon;
     title: string;
@@ -21,25 +19,23 @@ const FeatureBoxes = () => {
   }[] = [
     {
       icon: TruckIcon,
-      title: t('freeShipping'),
-      text: t('freeShippingText', {
-        amount: formatCurrency(FREE_SHIPPING_THRESHOLD, { cents: false }),
-      }),
+      title: 'Free shipping',
+      text: `On orders over ${formatCurrency(FREE_SHIPPING_THRESHOLD, { cents: false })}`,
     },
     {
       icon: BanknoteIcon,
-      title: t('payYourWay'),
-      text: t('payYourWayText'),
+      title: 'Pay your way',
+      text: 'Cash on delivery or bank transfer',
     },
     {
       icon: HeadsetIcon,
-      title: t('care'),
-      text: t('careText'),
+      title: 'Customer care',
+      text: '24 hour follow up',
     },
     {
       icon: RotateCcwIcon,
-      title: t('returns'),
-      text: t('returnsText', { days: RETURN_WINDOW_DAYS }),
+      title: 'Easy returns',
+      text: `Within ${RETURN_WINDOW_DAYS} days`,
     },
   ];
 
@@ -50,7 +46,8 @@ const FeatureBoxes = () => {
     >
       {/* Keeps the outline H1 > H2 > H3: the tiles' titles are H3s */}
       <h2 id='store-promises' className='sr-only'>
-        {t('heading', { name: siteConfig.name })}
+        {'Why shop with '}
+        {siteConfig.name}
       </h2>
       <ul className='grid grid-cols-2 border-y border-brand-line lg:grid-cols-4'>
         {features.map((f, i) => {

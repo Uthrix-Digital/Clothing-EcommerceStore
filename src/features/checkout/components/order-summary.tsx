@@ -1,10 +1,8 @@
-import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import CheckoutCard from '@/features/checkout/components/checkout-card';
 import { formatCurrency, round2 } from '@/lib/utils';
 import { describeSelection } from '@/features/products/options';
-import { useSelectionLabels } from '@/features/bag/use-selection-labels';
 
 type SummaryItem = {
   name: string;
@@ -34,11 +32,9 @@ const OrderSummary = ({
   title?: string;
   children?: React.ReactNode;
 }) => {
-  const t = useTranslations('checkout');
-  const labels = useSelectionLabels();
   return (
     <CheckoutCard
-      title={title ?? t('yourOrder')}
+      title={title ?? 'Your order'}
       className='gap-2 lg:sticky lg:top-6'
     >
       <ul>
@@ -67,13 +63,14 @@ const OrderSummary = ({
               >
                 {item.name}
               </Link>
-              {describeSelection(item, labels) && (
+              {describeSelection(item) && (
                 <span className='text-brand-gray'>
-                  {describeSelection(item, labels)}
+                  {describeSelection(item)}
                 </span>
               )}
               <span className='text-brand-body'>
-                {t('qty', { qty: item.qty })}
+                {'Qty: '}
+                {item.qty}
               </span>
             </div>
             <span className='text-sm text-brand-ink'>
@@ -84,23 +81,23 @@ const OrderSummary = ({
       </ul>
       <dl className='flex flex-col gap-4 border-b border-brand-line px-2 py-5 text-sm text-brand-body'>
         <div className='flex justify-between'>
-          <dt>{t('subtotal')}</dt>
+          <dt>Subtotal</dt>
           <dd className='font-price text-brand-ink'>
             {formatCurrency(itemsPrice)}
           </dd>
         </div>
         <div className='flex justify-between'>
-          <dt>{t('shipping')}</dt>
+          <dt>Shipping</dt>
           <dd className='font-price text-brand-ink'>
             {Number(shippingPrice) === 0
-              ? t('free')
+              ? 'Free'
               : formatCurrency(shippingPrice)}
           </dd>
         </div>
         {/* No tax is charged now; only older orders carry one */}
         {Number(taxPrice) > 0 && (
           <div className='flex justify-between'>
-            <dt>{t('tax')}</dt>
+            <dt>Tax</dt>
             <dd className='font-price text-brand-ink'>
               {formatCurrency(taxPrice)}
             </dd>
@@ -108,7 +105,7 @@ const OrderSummary = ({
         )}
       </dl>
       <div className='flex justify-between px-2 py-3 text-lg uppercase text-brand-ink'>
-        <span>{t('total')}</span>
+        <span>Total</span>
         <span className='normal-case'>{formatCurrency(totalPrice)}</span>
       </div>
       {children && <div className='flex flex-col gap-3 pt-2'>{children}</div>}

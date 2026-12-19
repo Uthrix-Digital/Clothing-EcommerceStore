@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import BagLink from '@/components/layout/header/bag-link';
 import WatchlistDrawer from '@/features/watchlist/components/watchlist-drawer';
 import { getHeaderBag } from '@/components/layout/header-bag';
@@ -13,7 +13,6 @@ import UserButton from '@/features/auth/components/user-button';
 import { getSession } from '@/lib/auth/guards';
 import { signOutUser } from '@/features/auth/actions';
 import { LogOutIcon } from 'lucide-react';
-import { getTranslations } from 'next-intl/server';
 
 // Right side of the header: watchlist, bag ("Cart" pill + circle) and
 // account. Phones show search, watchlist and account here; the bag also
@@ -37,17 +36,12 @@ const Menu = async () => {
 // Phones and tablets: the hamburger opens this sheet with search, the links,
 // the categories and the account links.
 export const MenuSheet = async () => {
-  const [session, t] = await Promise.all([
-    getSession(),
-    getTranslations('common'),
-  ]);
+  const session = await getSession();
 
   return (
     <MobileMenu className='flex flex-col gap-6'>
-      <SheetTitle className='display-title text-2xl'>{t('menu')}</SheetTitle>
-      <SheetDescription className='sr-only'>
-        {t('siteNavigation')}
-      </SheetDescription>
+      <SheetTitle className='display-title text-2xl'>Menu</SheetTitle>
+      <SheetDescription className='sr-only'>Site navigation</SheetDescription>
       <Search />
       <Suspense>
         <NavLinks
@@ -56,7 +50,7 @@ export const MenuSheet = async () => {
             <CategoryDrawer
               trigger={
                 <button className='py-2 text-left text-lg font-medium uppercase tracking-[0.06em] [font-stretch:112%] hover:opacity-60'>
-                  {t('categories')}
+                  Categories
                 </button>
               }
             />
@@ -66,7 +60,7 @@ export const MenuSheet = async () => {
       {session ? (
         <div className='mt-auto flex flex-col gap-1 border-t border-brand-line pt-4 text-sm uppercase tracking-[0.06em]'>
           <Link href='/user/profile' className='py-2.5'>
-            {t('myAccount')}
+            My account
           </Link>
           <form action={signOutUser}>
             <button
@@ -74,14 +68,14 @@ export const MenuSheet = async () => {
               className='flex items-center gap-2 py-2.5 uppercase text-destructive'
             >
               <LogOutIcon className='size-4' />
-              {t('signOut')}
+              Sign out
             </button>
           </form>
         </div>
       ) : (
         <div className='mt-auto flex gap-6 border-t border-brand-line pt-4 text-sm uppercase tracking-[0.06em]'>
-          <Link href='/sign-in'>{t('login')}</Link>
-          <Link href='/sign-up'>{t('register')}</Link>
+          <Link href='/sign-in'>Login</Link>
+          <Link href='/sign-up'>Register</Link>
         </div>
       )}
     </MobileMenu>

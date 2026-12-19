@@ -1,7 +1,5 @@
-import { LOCALE_TAGS, localePath } from '@/i18n/locales';
-import { getLocale, getTranslations } from 'next-intl/server';
 import Image from 'next/image';
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import { CheckIcon, Search as SearchIcon } from 'lucide-react';
 import SidebarCard from '@/features/products/components/shop/sidebar-card';
 import { getBlogSidebar } from '@/features/blog/queries';
@@ -17,27 +15,23 @@ const BlogSidebar = async ({
   category?: string;
   tag?: string;
 }) => {
-  const [{ recent, categories, tags }, t, locale] = await Promise.all([
-    getBlogSidebar(),
-    getTranslations('blog'),
-    getLocale(),
-  ]);
+  const { recent, categories, tags } = await getBlogSidebar();
 
   return (
     <aside className='flex w-full shrink-0 flex-col gap-8 lg:w-[245px] lg:gap-6'>
       {/* Search */}
-      <form action={localePath(locale, '/blog')} method='GET'>
+      <form action='/blog' method='GET'>
         <div className='relative flex h-11 items-center border border-brand-line bg-white transition-colors focus-within:border-brand-teal'>
           <input
             name='q'
             defaultValue={q}
-            placeholder={t('search')}
-            aria-label={t('searchBlog')}
+            placeholder='Search'
+            aria-label='Search the blog'
             className='h-full w-full rounded-full bg-transparent pl-5 pr-12 text-base font-medium text-brand-navy placeholder:text-brand-gray focus:outline-none md:text-sm'
           />
           <button
             type='submit'
-            aria-label={t('search')}
+            aria-label='Search'
             className='absolute right-1 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-brand-teal text-white transition-colors hover:bg-brand-teal-deep'
           >
             <SearchIcon className='size-3.5' strokeWidth={2.5} />
@@ -46,7 +40,7 @@ const BlogSidebar = async ({
       </form>
 
       {categories.length > 0 && (
-        <SidebarCard title={t('categories')}>
+        <SidebarCard title='Categories'>
           <ul className='flex flex-col gap-3.5'>
             {categories.map((c) => {
               const active = category === c;
@@ -87,7 +81,7 @@ const BlogSidebar = async ({
       )}
 
       {recent.length > 0 && (
-        <SidebarCard title={t('recent')}>
+        <SidebarCard title='Recent posts'>
           <ul className='flex flex-col gap-4'>
             {recent.map((p) => (
               <li key={p.slug}>
@@ -104,10 +98,7 @@ const BlogSidebar = async ({
                       className='object-cover'
                     />
                   </div>
-                  <span
-                    lang={LOCALE_TAGS[p.lang]}
-                    className='line-clamp-3 text-[15px] font-bold leading-snug text-brand-navy transition-colors group-hover:underline'
-                  >
+                  <span className='line-clamp-3 text-[15px] font-bold leading-snug text-brand-navy transition-colors group-hover:underline'>
                     {p.title}
                   </span>
                 </Link>
@@ -118,7 +109,7 @@ const BlogSidebar = async ({
       )}
 
       {tags.length > 0 && (
-        <SidebarCard title={t('tags')}>
+        <SidebarCard title='Popular tags'>
           <ul className='flex flex-wrap gap-2'>
             {tags.map((t) => {
               const active = tag === t;
@@ -147,14 +138,16 @@ const BlogSidebar = async ({
       {/* Promo banner */}
       <div className='flex min-h-[320px] flex-col justify-end gap-3 bg-brand-ink p-6 text-white'>
         <p className='font-display text-2xl font-black uppercase leading-[0.95] [font-stretch:125%]'>
-          {t('promoTitle')}
+          New styles every week
         </p>
-        <p className='text-sm text-white/75'>{t('promoText')}</p>
+        <p className='text-sm text-white/75'>
+          Fresh drops for men, women and kids
+        </p>
         <Link
           href='/search'
           className='mt-3 inline-flex h-10 w-fit items-center bg-white px-5 text-xs uppercase tracking-[0.1em] text-brand-ink transition-colors hover:bg-[#D9D9D7]'
         >
-          {t('shopNow')}
+          Shop now
         </Link>
       </div>
     </aside>

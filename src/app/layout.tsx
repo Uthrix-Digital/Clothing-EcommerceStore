@@ -41,9 +41,8 @@ export const viewport: Viewport = {
 };
 
 // The <html> element is rendered by the two root layouts below this one:
-// app/[locale]/layout.tsx (the store, in English or Sinhala) and
-// app/(admin)/layout.tsx (the admin, English only). This layout only holds
-// the metadata both share.
+// app/(store)/layout.tsx (the store) and app/(admin)/layout.tsx (the
+// admin). This layout only holds the metadata both share.
 export default function RootLayout({
   children,
 }: Readonly<{

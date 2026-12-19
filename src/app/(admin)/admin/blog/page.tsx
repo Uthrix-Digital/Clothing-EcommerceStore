@@ -17,7 +17,6 @@ import { requireAdmin } from '@/lib/auth/guards';
 import { getBlogPostsForAdmin } from '@/features/blog/queries';
 import { deleteBlogPost } from '@/features/blog/actions';
 import { formatPostDate } from '@/features/blog/content';
-import { SinhalaMissingBadge } from '@/components/admin/sinhala-card';
 import PublishToggle from '@/features/blog/components/admin/publish-toggle';
 
 export const metadata: Metadata = {
@@ -105,12 +104,6 @@ const AdminBlogPage = async (props: {
                   <div className='text-xs text-muted-foreground'>
                     /blog/{post.slug}
                   </div>
-                  {/* No Sinhala page until the title and content are in */}
-                  {!post.hasSinhala && (
-                    <div className='mt-1'>
-                      <SinhalaMissingBadge count={1} />
-                    </div>
-                  )}
                 </TableCell>
                 <TableCell>{post.category}</TableCell>
                 <TableCell className='whitespace-nowrap'>

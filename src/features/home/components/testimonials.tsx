@@ -1,6 +1,4 @@
 'use client';
-
-import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import Image from 'next/image';
 import { ChevronLeftIcon, ChevronRightIcon, QuoteIcon } from 'lucide-react';
@@ -27,7 +25,6 @@ const arrowClass = 'arrow-square';
 // Customer reviews an admin picked in /admin/reviews. With none picked the
 // section is left out.
 const Testimonials = ({ reviews }: { reviews: FeaturedReview[] }) => {
-  const t = useTranslations('home.testimonials');
   const [api, setApi] = useState<CarouselApi>();
 
   if (reviews.length === 0) return null;
@@ -39,15 +36,15 @@ const Testimonials = ({ reviews }: { reviews: FeaturedReview[] }) => {
     <section className='wrapper flex flex-col gap-10 !pb-0 !pt-20 md:gap-12 md:!pt-32'>
       <SectionHeading
         align='left'
-        title={t('title')}
-        subtitle={t('subtitle')}
+        title='What our customers say'
+        subtitle='Customer reviews'
         aside={
           reviews.length > 1 && (
             <div className='hidden gap-2 md:flex'>
               <button
                 type='button'
                 onClick={() => api?.scrollPrev()}
-                aria-label={t('previous')}
+                aria-label='Previous review'
                 className={arrowClass}
               >
                 <ChevronLeftIcon className='size-4' strokeWidth={1.5} />
@@ -55,7 +52,7 @@ const Testimonials = ({ reviews }: { reviews: FeaturedReview[] }) => {
               <button
                 type='button'
                 onClick={() => api?.scrollNext()}
-                aria-label={t('next')}
+                aria-label='Next review'
                 className={arrowClass}
               >
                 <ChevronRightIcon className='size-4' strokeWidth={1.5} />
@@ -79,7 +76,8 @@ const Testimonials = ({ reviews }: { reviews: FeaturedReview[] }) => {
                 <div>
                   <Rating value={review.rating} />
                   <span className='sr-only'>
-                    {t('stars', { rating: review.rating })}
+                    {review.rating}
+                    {' out of 5 stars'}
                   </span>
                 </div>
                 <blockquote className='line-clamp-4 flex-1 text-[15px] leading-relaxed tracking-[0.01em] text-brand-ink/80'>

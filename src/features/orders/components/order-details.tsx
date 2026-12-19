@@ -1,5 +1,5 @@
-import { usePaymentMethodLabel } from '@/features/checkout/use-payment-method-label';
-import { useFormatter, useTranslations } from 'next-intl';
+import { formatDate } from '@/lib/utils';
+import { paymentMethodLabel } from '@/features/checkout/payment-methods';
 import { formatOrderRef } from '@/features/orders/reference';
 import { Order } from '@/features/orders/types';
 import CheckoutCard from '@/features/checkout/components/checkout-card';
@@ -49,11 +49,8 @@ const OrderDetails = ({
     paymentSlip,
     slipSentOnWhatsApp,
   } = order;
-  const t = useTranslations('orders.details');
-  const format = useFormatter();
-  const methodLabel = usePaymentMethodLabel();
   const dateTime = (date: Date) =>
-    format.dateTime(new Date(date), {
+    formatDate(date, {
       dateStyle: 'medium',
       timeStyle: 'short',
     });
@@ -73,33 +70,29 @@ const OrderDetails = ({
         {status === 'CANCELLED' && (
           <p className=' bg-brand-red/10 px-4 py-3 text-sm font-semibold text-brand-red'>
             {cancelledAt
-              ? t('cancelledOn', {
-                  date: format.dateTime(new Date(cancelledAt), {
-                    dateStyle: 'medium',
-                  }),
-                })
-              : t('cancelled')}
+              ? `This order was cancelled on ${formatDate(cancelledAt, { dateStyle: 'medium' })}.`
+              : 'This order was cancelled.'}
           </p>
         )}
-        <CheckoutCard title={t('payment')}>
+        <CheckoutCard title='Payment'>
           <div className='flex flex-col gap-3'>
             <p className='font-semibold text-brand-ink'>
-              {methodLabel(paymentMethod)}
+              {paymentMethodLabel(paymentMethod)}
             </p>
             {statusPill(
               isPaid,
-              isPaid ? t('paidAt', { date: dateTime(paidAt!) }) : '',
+              isPaid ? `Paid at ${dateTime(paidAt!)}` : '',
               !awaitingTransfer
-                ? t('notPaid')
+                ? 'Not paid'
                 : paymentSlip || slipSentOnWhatsApp
-                  ? t('awaitingCheck')
-                  : t('awaitingPayment')
+                  ? 'Awaiting payment check'
+                  : 'Awaiting payment'
             )}
             {/* After payment: what the customer sent, for their records */}
             {bankTransfer && !awaitingTransfer && (
               <ul className='flex flex-col gap-1 text-sm text-brand-ink2'>
                 <li>
-                  {t('slip')}{' '}
+                  Payment slip:{' '}
                   {paymentSlip ? (
                     <a
                       href={`/api/orders/${id}/payment-slip`}
@@ -107,13 +100,13 @@ const OrderDetails = ({
                       rel='noopener noreferrer'
                       className='font-semibold text-brand-teal hover:underline'
                     >
-                      {t('viewSlip')}
+                      View uploaded slip
                     </a>
                   ) : (
-                    t('notUploaded')
+                    'not uploaded'
                   )}
                 </li>
-                {slipSentOnWhatsApp && <li>{t('sentOnWhatsApp')}</li>}
+                {slipSentOnWhatsApp && <li>You sent the slip on WhatsApp.</li>}
               </ul>
             )}
             {awaitingTransfer && (
@@ -129,15 +122,13 @@ const OrderDetails = ({
             )}
           </div>
         </CheckoutCard>
-        <CheckoutCard title={t('delivery')}>
+        <CheckoutCard title='Delivery info'>
           <div className='flex flex-col gap-3'>
             <AddressBlock address={shippingAddress} />
             {statusPill(
               isDelivered,
-              isDelivered
-                ? t('deliveredAt', { date: dateTime(deliveredAt!) })
-                : '',
-              t('notDelivered')
+              isDelivered ? `Delivered at ${dateTime(deliveredAt!)}` : '',
+              'Not delivered'
             )}
           </div>
         </CheckoutCard>
@@ -149,7 +140,7 @@ const OrderDetails = ({
         shippingPrice={shippingPrice}
         taxPrice={taxPrice}
         totalPrice={totalPrice}
-        title={t('orderRef', { ref: formatOrderRef(id) })}
+        title={`Order ${formatOrderRef(id)}`}
       />
     </div>
   );

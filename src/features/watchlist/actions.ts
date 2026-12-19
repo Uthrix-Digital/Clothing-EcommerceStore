@@ -1,8 +1,6 @@
 'use server';
 
-import { TranslatableError } from '@/i18n/translatable-error';
-import { localizedError } from '@/i18n/errors';
-import { getTranslations } from 'next-intl/server';
+import { formatError } from '@/lib/utils';
 import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/db/prisma';
 import { getSession } from '@/lib/auth/guards';
@@ -15,14 +13,13 @@ export async function setWatched(data: {
   watched: boolean;
 }) {
   try {
-    const t = await getTranslations('watchlist');
     const { productId, watched } = setWatchedSchema.parse(data);
 
     const userId = (await getSession())?.user?.id;
     if (!userId) {
       return {
         success: false,
-        message: t('signInToSave'),
+        message: 'Sign in to save products to your watchlist',
       };
     }
 
@@ -31,7 +28,7 @@ export async function setWatched(data: {
         where: { id: productId },
         select: { name: true },
       });
-      if (!product) throw new TranslatableError('reviews.productNotFound');
+      if (!product) throw new Error('Product not found');
 
       await prisma.watchlistItem.createMany({
         data: [{ userId, productId }],
@@ -40,14 +37,14 @@ export async function setWatched(data: {
       revalidatePath('/watchlist');
       return {
         success: true,
-        message: t('saved', { name: product.name }),
+        message: `${product.name} saved to your watchlist`,
       };
     }
 
     await prisma.watchlistItem.deleteMany({ where: { userId, productId } });
     revalidatePath('/watchlist');
-    return { success: true, message: t('removed') };
+    return { success: true, message: 'Removed from your watchlist' };
   } catch (error) {
-    return { success: false, message: await localizedError(error) };
+    return { success: false, message: formatError(error) };
   }
 }

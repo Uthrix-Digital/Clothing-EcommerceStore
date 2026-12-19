@@ -1,6 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { absoluteUrl, languageAlternates } from '@/lib/metadata';
-import { LOCALES, localePath } from '@/i18n/locales';
+import { absoluteUrl } from '@/lib/metadata';
 
 // Pure, so it is unit-tested; app/sitemap.ts feeds it from the database.
 
@@ -45,8 +44,7 @@ export function buildSitemap({
   posts,
 }: {
   products: SitemapProduct[];
-  // hasSinhala: the post has its own Sinhala page (/si/blog/slug)
-  posts: { slug: string; date: string; hasSinhala?: boolean }[];
+  posts: { slug: string; date: string }[];
 }): MetadataRoute.Sitemap {
   const newest = latest(products.map((p) => p.updatedAt));
 
@@ -63,49 +61,33 @@ export function buildSitemap({
   }
 
   return [
-    ...translated('/', { lastModified: newest }),
-    ...translated('/search', { lastModified: newest }),
-    ...[...categories].flatMap(([path, dates]) =>
-      translated(path, { lastModified: latest(dates) })
+    entry('/', { lastModified: newest }),
+    entry('/search', { lastModified: newest }),
+    ...[...categories].map(([path, dates]) =>
+      entry(path, { lastModified: latest(dates) })
     ),
-    ...products.flatMap((p) =>
-      translated(`/product/${p.slug}`, {
+    ...products.map((p) =>
+      entry(`/product/${p.slug}`, {
         lastModified: p.updatedAt,
         // Image sitemap: product photos can show in Google Images
         images: p.images.map((src) => absoluteUrl(src)),
       })
     ),
-    // A post with a Sinhala version is listed in both languages; one
-    // without has only its English URL
-    ...posts.flatMap((post) => {
-      const path = `/blog/${post.slug}`;
-      const lastModified = new Date(`${post.date}T00:00:00Z`);
-      return post.hasSinhala
-        ? translated(path, { lastModified })
-        : [{ url: absoluteUrl(path), lastModified }];
-    }),
-    ...FIXED_PAGES.flatMap((path) => translated(path)),
+    ...posts.map((post) =>
+      entry(`/blog/${post.slug}`, {
+        lastModified: new Date(`${post.date}T00:00:00Z`),
+      })
+    ),
+    ...FIXED_PAGES.map((path) => entry(path)),
   ];
 }
 
 type SitemapEntry = MetadataRoute.Sitemap[number];
 
-// A page in every store language (English unprefixed, Sinhala under /si),
-// each entry listing all versions as hreflang alternates. Next writes <loc>
-// and the alternates' hrefs as given, so the & between params is escaped.
-function translated(
+// Next writes <loc> as given, so the & between params is escaped
+function entry(
   path: string,
-  fields: Omit<SitemapEntry, 'url' | 'alternates'> = {}
-): SitemapEntry[] {
-  const languages = Object.fromEntries(
-    Object.entries(languageAlternates(path)).map(([tag, href]) => [
-      tag,
-      xmlEscape(absoluteUrl(href)),
-    ])
-  );
-  return LOCALES.map((locale) => ({
-    url: xmlEscape(absoluteUrl(localePath(locale, path))),
-    ...fields,
-    alternates: { languages },
-  }));
+  fields: Omit<SitemapEntry, 'url'> = {}
+): SitemapEntry {
+  return { url: xmlEscape(absoluteUrl(path)), ...fields };
 }

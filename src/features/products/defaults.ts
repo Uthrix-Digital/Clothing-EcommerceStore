@@ -23,7 +23,4 @@ export const productDefaultValues = {
   hasSizeChart: false,
   sizeChart: null,
   videos: [],
-  nameSi: null,
-  descriptionSi: null,
-  fullDescriptionSi: null,
 } satisfies z.input<typeof insertProductSchema>;

@@ -1,4 +1,3 @@
-import { useTranslations } from 'next-intl';
 import { Crumb } from '@/components/shared/breadcrumbs';
 import PageBanner from '@/components/shared/page-banner';
 import CheckoutSteps from '@/features/checkout/components/checkout-steps';
@@ -15,18 +14,11 @@ const CheckoutShell = ({
   step?: number;
   children: React.ReactNode;
 }) => {
-  const t = useTranslations('checkout');
-  const tCommon = useTranslations('common');
   return (
     <>
       <PageBanner
-        title={title ?? t('checkOut')}
-        crumbs={
-          crumbs ?? [
-            { label: tCommon('home'), href: '/' },
-            { label: t('checkoutCrumb') },
-          ]
-        }
+        title={title ?? 'Check out'}
+        crumbs={crumbs ?? [{ label: 'Home', href: '/' }, { label: 'Checkout' }]}
       />
       <div className='wrapper flex flex-col gap-8 !pb-20 !pt-8 md:!pt-12'>
         {step !== undefined && (

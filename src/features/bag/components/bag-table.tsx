@@ -1,6 +1,5 @@
 'use client';
-import { useTranslations } from 'next-intl';
-import { useRouter } from '@/i18n/navigation';
+import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { useTransition } from 'react';
 import {
@@ -11,25 +10,23 @@ import {
 import { lineKey, toLine } from '@/features/bag/lines';
 import { Loader, Minus, Plus, Trash2, X } from 'lucide-react';
 import { Bag, BagItem } from '@/features/bag/types';
-import { Link } from '@/i18n/navigation';
+import Link from 'next/link';
 import Image from 'next/image';
-import { cn, formatCurrency, round2 } from '@/lib/utils';
+import { cn, formatCurrency, round2, pluralize } from '@/lib/utils';
 import { describeSelection } from '@/features/products/options';
 import MobileActionBar from '@/components/mobile/mobile-action-bar';
 import { track } from '@/features/analytics/track';
-import { useSelectionLabels } from '@/features/bag/use-selection-labels';
 
 // NOTE: Each button keeps its own transition so loaders show independently
 // for each item in the bag
 function AddButton({ item }: { item: BagItem }) {
-  const t = useTranslations('bag');
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
   return (
     <button
       disabled={isPending}
       type='button'
-      aria-label={t('addOneOf', { name: item.name })}
+      aria-label={`Add one ${item.name}`}
       className='flex w-9 items-center justify-center text-brand-ink transition-colors hover:bg-brand-ink hover:text-white disabled:opacity-60'
       onClick={() =>
         startTransition(async () => {
@@ -54,14 +51,13 @@ function AddButton({ item }: { item: BagItem }) {
 }
 
 function RemoveButton({ item }: { item: BagItem }) {
-  const t = useTranslations('bag');
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
   return (
     <button
       disabled={isPending}
       type='button'
-      aria-label={t('removeOneOf', { name: item.name })}
+      aria-label={`Remove one ${item.name}`}
       className='flex w-9 items-center justify-center text-brand-ink transition-colors hover:bg-brand-ink hover:text-white disabled:opacity-60'
       onClick={() =>
         startTransition(async () => {
@@ -94,14 +90,13 @@ export function DeleteButton({
   item: BagItem;
   icon?: 'x' | 'trash';
 }) {
-  const t = useTranslations('bag');
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
   return (
     <button
       disabled={isPending}
       type='button'
-      aria-label={t('removeFromBag', { name: item.name })}
+      aria-label={`Remove ${item.name} from bag`}
       className='flex size-9 items-center justify-center text-brand-ink transition-colors hover:text-brand-rose disabled:opacity-60'
       onClick={() =>
         startTransition(async () => {
@@ -132,8 +127,7 @@ export const BagItemOptions = ({
   item: BagItem;
   className?: string;
 }) => {
-  const labels = useSelectionLabels();
-  const text = describeSelection(item, labels);
+  const text = describeSelection(item);
   return text ? (
     <span className={cn('block text-sm text-brand-gray', className)}>
       {text}
@@ -163,17 +157,16 @@ const QuantityStepperVertical = ({ item }: { item: BagItem }) => (
 );
 
 const BagTable = ({ bag }: { bag?: Bag }) => {
-  const t = useTranslations('bag');
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   if (!bag || bag.items.length === 0) {
     return (
       <div className='flex flex-col items-center gap-4 border border-dashed border-brand-ink/25 px-6 py-16 text-center'>
-        <p className='text-2xl font-bold text-brand-navy'>{t('empty')}</p>
-        <p className='text-brand-gray'>{t('findSomething')}</p>
+        <p className='text-2xl font-bold text-brand-navy'>Your bag is empty</p>
+        <p className='text-brand-gray'>Find something you love.</p>
         <Link href='/search' className='btn-pill'>
-          {t('startShopping')}
+          Start shopping
         </Link>
       </div>
     );
@@ -203,7 +196,7 @@ const BagTable = ({ bag }: { bag?: Bag }) => {
           picked options, the remove button and the quantity beside each */}
       <div className='flex flex-col gap-6'>
         <h2 className='flex items-center gap-3 border-b border-brand-line pb-4 text-sm uppercase tracking-[0.08em] text-brand-ink'>
-          {t('metaTitle')}
+          Shopping bag
           <span className='text-brand-accent'>({itemCount})</span>
         </h2>
         <ul className='grid grid-cols-1 gap-x-10 gap-y-10 sm:grid-cols-2'>
@@ -245,7 +238,7 @@ const BagTable = ({ bag }: { bag?: Bag }) => {
                 <BagItemOptions item={item} className='text-xs' />
                 {item.qty > 1 && (
                   <span className='text-xs text-brand-gray'>
-                    {t('priceLabel')}
+                    {'Price: '}
                     {formatCurrency(item.price)}
                   </span>
                 )}
@@ -255,7 +248,7 @@ const BagTable = ({ bag }: { bag?: Bag }) => {
         </ul>
         <div className='border-t border-brand-line pt-6'>
           <Link href='/search' className='btn-pill-light h-11 w-fit uppercase'>
-            {t('continueShopping')}
+            Continue shopping
           </Link>
         </div>
       </div>
@@ -263,23 +256,23 @@ const BagTable = ({ bag }: { bag?: Bag }) => {
       {/* Totals */}
       <section className='flex flex-col gap-6 border border-brand-line px-6 py-8 md:px-10 md:py-12 lg:sticky lg:top-6'>
         <h2 className='text-base font-medium uppercase tracking-[0.06em] text-brand-ink [font-stretch:112%]'>
-          {t('totals')}
+          Bag totals
         </h2>
         <dl className='flex flex-col gap-2 text-sm text-brand-ink'>
           <div className='flex justify-between gap-4'>
-            <dt>{t('subtotalItems', { count: itemCount })}</dt>
+            <dt>Subtotal ({pluralize(itemCount, 'item')})</dt>
             <dd>{formatCurrency(bag.itemsPrice)}</dd>
           </div>
           <div className='flex justify-between gap-4'>
-            <dt>{t('shipping')}</dt>
+            <dt>Shipping</dt>
             <dd>
               {Number(bag.shippingPrice) === 0
-                ? t('free')
+                ? 'Free'
                 : formatCurrency(bag.shippingPrice)}
             </dd>
           </div>
           <div className='mt-4 flex justify-between gap-4 border-t border-brand-line pt-6 text-lg uppercase text-brand-ink'>
-            <dt>{t('total')}</dt>
+            <dt>Total</dt>
             <dd className='normal-case'>{formatCurrency(bag.totalPrice)}</dd>
           </div>
         </dl>
@@ -291,14 +284,14 @@ const BagTable = ({ bag }: { bag?: Bag }) => {
           className='btn-pill hidden h-11 w-full uppercase md:flex'
         >
           {isPending && <Loader className='size-5 animate-spin' />}
-          {t('proceedToCheckout')}
+          Proceed to checkout
         </button>
       </section>
 
       <MobileActionBar className='flex items-center justify-between gap-4'>
         <div className='flex flex-col'>
           <span className='text-xs text-brand-gray'>
-            {t('totalItems', { count: itemCount })}
+            Total ({pluralize(itemCount, 'item')})
           </span>
           <span className='text-base text-brand-ink'>
             {formatCurrency(bag.totalPrice)}
@@ -311,7 +304,7 @@ const BagTable = ({ bag }: { bag?: Bag }) => {
           className='btn-pill h-12 shrink-0 uppercase'
         >
           {isPending && <Loader className='size-5 animate-spin' />}
-          {t('checkout')}
+          Checkout
         </button>
       </MobileActionBar>
     </div>

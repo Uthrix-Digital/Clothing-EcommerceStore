@@ -29,13 +29,6 @@ jest.mock('next/navigation', () => ({
   },
 }));
 
-// Store redirects keep the shopper's language; here they are plain paths
-jest.mock('@/i18n/server', () => ({
-  localizedRedirect: (href: string) => {
-    throw new Error(`REDIRECT ${href}`);
-  },
-}));
-
 import {
   requireAdmin,
   requireOrderOwner,

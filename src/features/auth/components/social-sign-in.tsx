@@ -1,4 +1,3 @@
-import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { signInWithSocial } from '@/features/auth/actions';
 import type { SocialProvider } from '@/features/auth/social';
@@ -17,7 +16,6 @@ const SocialSignIn = ({
   providers: SocialProvider[];
   callbackUrl: string;
 }) => {
-  const t = useTranslations('auth');
   if (providers.length === 0) return null;
 
   return (
@@ -30,15 +28,15 @@ const SocialSignIn = ({
             <Button type='submit' variant='outline' className='w-full'>
               {provider === 'google' ? <GoogleIcon /> : <FacebookIcon />}
               {provider === 'google'
-                ? t('continueWithGoogle')
-                : t('continueWithFacebook')}
+                ? 'Continue with Google'
+                : 'Continue with Facebook'}
             </Button>
           </form>
         ))}
       </div>
       <div className='flex items-center gap-3 text-xs uppercase text-muted-foreground'>
         <span className='h-px flex-1 bg-border' />
-        {t('or')}
+        or
         <span className='h-px flex-1 bg-border' />
       </div>
     </div>

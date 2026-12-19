@@ -1,4 +1,3 @@
-import { LOCALES } from '@/i18n/locales';
 import { z } from 'zod';
 import { PAYMENT_METHODS } from '@/features/checkout/payment-methods';
 import { currency } from '@/lib/validation';
@@ -34,8 +33,6 @@ export const insertOrderSchema = z.object({
   // the slip on WhatsApp. Cash on delivery orders have neither.
   paymentSlip: z.string().nullable().default(null),
   slipSentOnWhatsApp: z.boolean().default(false),
-  // The store language the order was placed in: the receipt's language
-  locale: z.enum(LOCALES).default('en'),
 });
 
 // Schema for inserting an order item

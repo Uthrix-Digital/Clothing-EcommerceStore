@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
-import { usePathname } from '@/i18n/navigation';
+import { usePathname } from 'next/navigation';
 import { Share, SquarePlus, X } from 'lucide-react';
 import {
   Drawer,
@@ -11,7 +11,6 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from '@/components/ui/drawer';
-import { useTranslations } from 'next-intl';
 import { siteConfig } from '@/config/site';
 import { isTrackingEnabled } from '@/config/analytics';
 import { useConsent } from '@/features/analytics/consent';
@@ -66,7 +65,6 @@ function countVisit() {
 // on a first visit, on pages with their own bottom bar, and for 30 days after
 // it is closed. Mounted in the storefront layout (never in checkout).
 const InstallPrompt = () => {
-  const t = useTranslations('pwa');
   const pathname = usePathname();
   const deferred = useSyncExternalStore(
     installPromptStore.subscribe,
@@ -138,7 +136,7 @@ const InstallPrompt = () => {
       {visible && (
         <div
           role='region'
-          aria-label={t('installRegion')}
+          aria-label='Install the app'
           className='fixed inset-x-3 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom)+0.75rem)] z-30 flex items-center gap-3 rounded-2xl border border-brand-line bg-white p-3 shadow-[0_8px_30px_rgba(0,0,0,0.12)] animate-in fade-in slide-in-from-bottom-4 md:hidden'
         >
           <Image
@@ -150,10 +148,10 @@ const InstallPrompt = () => {
           />
           <div className='min-w-0 flex-1'>
             <p className='truncate font-bold leading-tight text-brand-ink'>
-              {t('getTheApp')}
+              Get the app
             </p>
             <p className='text-xs leading-snug text-brand-body'>
-              {t('shopFaster')}
+              Shop faster, right from your home screen.
             </p>
           </div>
           <button
@@ -161,12 +159,12 @@ const InstallPrompt = () => {
             onClick={install}
             className='h-9 shrink-0 bg-brand-teal px-4 text-sm font-bold text-white'
           >
-            {t('install')}
+            Install
           </button>
           <button
             type='button'
             onClick={dismiss}
-            aria-label={t('notNow')}
+            aria-label='Not now'
             className='-ml-1 flex size-8 shrink-0 items-center justify-center rounded-full text-brand-gray'
           >
             <X className='size-4' />
@@ -179,9 +177,13 @@ const InstallPrompt = () => {
         <DrawerContent>
           <DrawerHeader className='text-left!'>
             <DrawerTitle className='font-heading text-2xl'>
-              {t('iosTitle', { name: siteConfig.name })}
+              {'Add '}
+              {siteConfig.name}
+              {' to your home screen'}
             </DrawerTitle>
-            <DrawerDescription>{t('iosDescription')}</DrawerDescription>
+            <DrawerDescription>
+              It opens full screen, like an app.
+            </DrawerDescription>
           </DrawerHeader>
           <ol className='flex flex-col gap-4 px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-brand-ink'>
             <li className='flex items-center gap-3'>
@@ -189,9 +191,9 @@ const InstallPrompt = () => {
                 <Share className='size-5' />
               </span>
               <span>
-                {t.rich('iosStep1', {
-                  strong: (chunks) => <strong>{chunks}</strong>,
-                })}
+                {'Tap '}
+                <strong>Share</strong>
+                {" in Safari's toolbar."}
               </span>
             </li>
             <li className='flex items-center gap-3'>
@@ -199,9 +201,10 @@ const InstallPrompt = () => {
                 <SquarePlus className='size-5' />
               </span>
               <span>
-                {t.rich('iosStep2', {
-                  strong: (chunks) => <strong>{chunks}</strong>,
-                })}
+                {'Choose '}
+                <strong>Add to Home Screen</strong>
+                {', then tap '}
+                <strong>Add</strong>.
               </span>
             </li>
           </ol>

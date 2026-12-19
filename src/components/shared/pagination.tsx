@@ -1,5 +1,4 @@
 'use client';
-import { useTranslations } from 'next-intl';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { formUrlQuery } from '@/lib/utils';
@@ -32,7 +31,6 @@ const Pagination = ({
   urlParamName,
   hash,
 }: PaginationProps) => {
-  const t = useTranslations('common');
   const router = useRouter();
   const searchParams = useSearchParams();
   const current = Number(page);
@@ -48,10 +46,10 @@ const Pagination = ({
   };
 
   return (
-    <nav aria-label={t('pagination')} className='flex items-center gap-2'>
+    <nav aria-label='Pagination' className='flex items-center gap-2'>
       <button
         type='button'
-        aria-label={t('previousPage')}
+        aria-label='Previous page'
         disabled={current <= 1}
         onClick={() => goTo(current - 1)}
         className='arrow-square disabled:cursor-not-allowed'
@@ -67,7 +65,7 @@ const Pagination = ({
           <button
             key={p}
             type='button'
-            aria-label={t('pageN', { page: p })}
+            aria-label={`Page ${p}`}
             aria-current={p === current ? 'page' : undefined}
             onClick={() => p !== current && goTo(p)}
             className={cn(
@@ -83,7 +81,7 @@ const Pagination = ({
       )}
       <button
         type='button'
-        aria-label={t('nextPage')}
+        aria-label='Next page'
         disabled={current >= totalPages}
         onClick={() => goTo(current + 1)}
         className='arrow-square disabled:cursor-not-allowed'

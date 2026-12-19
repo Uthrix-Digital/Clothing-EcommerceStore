@@ -18,12 +18,7 @@ import {
 } from '@react-email/components';
 import { ReceiptOrder } from '@/features/orders/types';
 import { formatOrderRef } from '@/features/orders/reference';
-import {
-  isOfferedPaymentMethod,
-  paymentMethodLabel,
-} from '@/features/checkout/payment-methods';
-import { emailTranslator } from '@/lib/email/translator';
-import { localePath } from '@/i18n/locales';
+import { paymentMethodLabel } from '@/features/checkout/payment-methods';
 import { siteConfig, emailHref } from '@/config/site';
 import { describeSelection } from '@/features/products/options';
 import { formatCurrency } from '@/lib/utils';
@@ -33,7 +28,6 @@ PurchaseReceiptEmail.PreviewProps = {
   order: {
     id: '875f87b7-c657-4c47-8187-78f4836e5ebe',
     userId: '123',
-    locale: 'en',
     user: {
       name: 'John Doe',
       email: 'test@test.com',
@@ -79,8 +73,7 @@ PurchaseReceiptEmail.PreviewProps = {
   },
 } satisfies PurchaseReceiptEmailProps;
 
-const dateFormatter = (locale: string) =>
-  new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
+const DATE_FORMAT = new Intl.DateTimeFormat('en', { dateStyle: 'medium' });
 
 // Brand colours (tailwind.config.ts / globals.css), written out because mail
 // clients don't get the site's CSS variables.
@@ -107,37 +100,32 @@ export default function PurchaseReceiptEmail({
   order,
   imageSrc,
 }: PurchaseReceiptEmailProps) {
-  const t = emailTranslator(order.locale);
-  const selectionLabels = {
-    size: (size: string) => t('receipt.size', { size }),
-    color: (color: string) => t('receipt.color', { color }),
-  };
-  const lang = order.locale === 'si' ? 'si' : 'en';
   const ref = formatOrderRef(order.id);
   const firstName = order.user.name.split(' ')[0] || order.user.name;
   const address = order.shippingAddress;
   const totals = [
-    { name: t('receipt.subtotal'), price: order.itemsPrice },
+    { name: 'Subtotal', price: order.itemsPrice },
     // No tax is charged now; only older orders carry one
     ...(Number(order.taxPrice) > 0
-      ? [{ name: t('receipt.tax'), price: order.taxPrice }]
+      ? [{ name: 'Tax', price: order.taxPrice }]
       : []),
     {
-      name: t('receipt.shipping'),
+      name: 'Shipping',
       price: order.shippingPrice,
       free: Number(order.shippingPrice) === 0,
     },
   ];
 
   return (
-    <Html lang={lang}>
+    <Html lang='en'>
       <Head />
       <Preview>
-        {t('receipt.preview', {
-          name: siteConfig.name,
-          ref,
-          total: formatCurrency(order.totalPrice),
-        })}
+        {'Your '}
+        {siteConfig.name}
+        {' receipt for order '}
+        {ref}
+        {' – '}
+        {formatCurrency(order.totalPrice)}
       </Preview>
       <Tailwind>
         <Body
@@ -156,7 +144,7 @@ export default function PurchaseReceiptEmail({
                 </Text>
               </Link>
               <Text className='m-0 mt-1 text-sm text-white opacity-80'>
-                {t('receipt.tagline')}
+                Wear it your way.
               </Text>
             </Section>
 
@@ -167,17 +155,20 @@ export default function PurchaseReceiptEmail({
                 className='m-0 text-2xl font-bold'
                 style={{ color: '#1f2937' }}
               >
-                {t('receipt.thanks', { name: firstName })}
+                {'Thank you for your order, '}
+                {firstName}!
               </Heading>
               <Text className='mx-auto mb-0 mt-3 max-w-[440px] text-[15px] leading-6 text-gray-600'>
-                {t('receipt.received')}
+                {
+                  "We've received your payment. Here's your purchase receipt; keep it for your records."
+                }
               </Text>
               <Section
                 className='mx-auto mt-6 w-auto rounded-lg px-6 py-3'
                 style={{ backgroundColor: ACCENT }}
               >
                 <Text className='m-0 text-xs font-semibold uppercase tracking-widest text-gray-500'>
-                  {t('receipt.orderNumber')}
+                  Order number
                 </Text>
                 <Text
                   className='m-0 mt-1 text-[28px] font-bold leading-9 tracking-wider'
@@ -193,25 +184,23 @@ export default function PurchaseReceiptEmail({
               <Row>
                 <Column className='w-1/3 align-top'>
                   <Text className='m-0 text-xs uppercase tracking-wide text-gray-500'>
-                    {t('receipt.orderDate')}
+                    Order date
                   </Text>
                   <Text className='m-0 mt-1 text-sm font-semibold text-gray-800'>
-                    {dateFormatter(lang).format(order.createdAt)}
+                    {DATE_FORMAT.format(order.createdAt)}
                   </Text>
                 </Column>
                 <Column className='w-1/3 align-top'>
                   <Text className='m-0 text-xs uppercase tracking-wide text-gray-500'>
-                    {t('receipt.payment')}
+                    Payment
                   </Text>
                   <Text className='m-0 mt-1 text-sm font-semibold text-gray-800'>
-                    {isOfferedPaymentMethod(order.paymentMethod)
-                      ? t(`methods.${order.paymentMethod}`)
-                      : paymentMethodLabel(order.paymentMethod)}
+                    {paymentMethodLabel(order.paymentMethod)}
                   </Text>
                 </Column>
                 <Column className='w-1/3 align-top' align='right'>
                   <Text className='m-0 text-xs uppercase tracking-wide text-gray-500'>
-                    {t('receipt.amountPaid')}
+                    Amount paid
                   </Text>
                   <Text className='m-0 mt-1 text-sm font-semibold text-gray-800'>
                     {formatCurrency(order.totalPrice)}
@@ -223,7 +212,7 @@ export default function PurchaseReceiptEmail({
             {/* Items */}
             <Section className='px-8 pt-6'>
               <Text className='m-0 mb-2 text-base font-bold text-gray-800'>
-                {t('receipt.itemsOrdered')}
+                Items ordered
               </Text>
               <Hr className='m-0 border-gray-200' />
               {order.orderitems.map((item) => {
@@ -257,21 +246,21 @@ export default function PurchaseReceiptEmail({
                       </Column>
                       <Column className='align-middle'>
                         <Link
-                          href={`${siteConfig.url}${localePath(lang, `/product/${item.slug}`)}`}
+                          href={`${siteConfig.url}/product/${item.slug}`}
                           className='text-sm font-semibold text-gray-800 no-underline'
                         >
                           {item.name}
                         </Link>
-                        {describeSelection(item, selectionLabels) && (
+                        {describeSelection(item) && (
                           <Text className='m-0 mt-1 text-[13px] text-gray-500'>
-                            {describeSelection(item, selectionLabels)}
+                            {describeSelection(item)}
                           </Text>
                         )}
                         <Text className='m-0 mt-1 text-[13px] text-gray-500'>
-                          {t('receipt.qty', {
-                            qty: item.qty,
-                            price: formatCurrency(item.price),
-                          })}
+                          {'Qty '}
+                          {item.qty}
+                          {' × '}
+                          {formatCurrency(item.price)}
                         </Text>
                       </Column>
                       <Column
@@ -300,7 +289,7 @@ export default function PurchaseReceiptEmail({
                   </Column>
                   <Column align='right'>
                     <Text className='m-0 py-1 text-sm text-gray-800'>
-                      {free ? t('receipt.free') : formatCurrency(price)}
+                      {free ? 'Free' : formatCurrency(price)}
                     </Text>
                   </Column>
                 </Row>
@@ -309,7 +298,7 @@ export default function PurchaseReceiptEmail({
               <Row>
                 <Column>
                   <Text className='m-0 text-base font-bold text-gray-800'>
-                    {t('receipt.total')}
+                    Total
                   </Text>
                 </Column>
                 <Column align='right'>
@@ -327,7 +316,7 @@ export default function PurchaseReceiptEmail({
             <Section className='px-8 pt-8'>
               <Section className='rounded-lg border border-solid border-gray-200 px-5 py-4'>
                 <Text className='m-0 text-xs uppercase tracking-wide text-gray-500'>
-                  {t('receipt.shippingTo')}
+                  Shipping to
                 </Text>
                 <Text className='m-0 mt-2 text-sm leading-6 text-gray-800'>
                   <strong>{address.fullName}</strong>
@@ -350,11 +339,11 @@ export default function PurchaseReceiptEmail({
             {/* Call to action */}
             <Section className='px-8 py-8 text-center'>
               <Button
-                href={`${siteConfig.url}${localePath(lang, `/order/${order.id}`)}`}
+                href={`${siteConfig.url}/order/${order.id}`}
                 className='rounded-lg px-6 py-3 text-sm font-semibold text-white'
                 style={{ backgroundColor: BRAND }}
               >
-                {t('receipt.viewOrder')}
+                View your order
               </Button>
             </Section>
 
@@ -364,17 +353,17 @@ export default function PurchaseReceiptEmail({
               style={{ backgroundColor: '#f9fafb' }}
             >
               <Text className='m-0 text-[13px] leading-5 text-gray-500'>
-                {t('receipt.questions')}{' '}
+                Questions about your order? Contact us at{' '}
                 <Link href={emailHref} style={{ color: BRAND }}>
                   {siteConfig.contact.email}
                 </Link>{' '}
                 · {siteConfig.contact.phone}
                 <br />
-                {t('receipt.mentionRef')} <strong>{ref}</strong>
+                Please mention your order number on reference details.{' '}
+                <strong>{ref}</strong>
               </Text>
               <Text className='m-0 mt-4 text-xs text-gray-400'>
-                © {new Date().getFullYear()} {siteConfig.name}.{' '}
-                {t('receipt.country')}.
+                © {new Date().getFullYear()} {siteConfig.name}. Sri Lanka.
               </Text>
             </Section>
           </Container>

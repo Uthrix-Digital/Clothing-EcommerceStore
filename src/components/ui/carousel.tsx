@@ -1,6 +1,4 @@
 'use client';
-
-import { useTranslations } from 'next-intl';
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 import useEmblaCarousel, {
@@ -180,8 +178,6 @@ function CarouselPrevious({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { orientation, scrollPrev, canScrollPrev } = useCarousel();
-  const t = useTranslations('common');
-
   return (
     <Button
       data-slot='carousel-previous'
@@ -199,7 +195,7 @@ function CarouselPrevious({
       {...props}
     >
       <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2} />
-      <span className='sr-only'>{t('carousel.previous')}</span>
+      <span className='sr-only'>Previous slide</span>
     </Button>
   );
 }
@@ -211,8 +207,6 @@ function CarouselNext({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { orientation, scrollNext, canScrollNext } = useCarousel();
-  const t = useTranslations('common');
-
   return (
     <Button
       data-slot='carousel-next'
@@ -230,7 +224,7 @@ function CarouselNext({
       {...props}
     >
       <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} />
-      <span className='sr-only'>{t('carousel.next')}</span>
+      <span className='sr-only'>Next slide</span>
     </Button>
   );
 }

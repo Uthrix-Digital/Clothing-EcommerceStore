@@ -1,5 +1,4 @@
 // Client-safe helpers for post content and dates.
-import type { Locale } from '@/i18n/locales';
 
 // Post content is rich text (HTML from RichTextEditor or the drafts API).
 // Posts written before that are plain text: a blank line starts a new
@@ -63,20 +62,12 @@ export function parseTags(value: string) {
 export const toDbDate = (date: string) => new Date(`${date}T00:00:00Z`);
 export const fromDbDate = (date: Date) => date.toISOString().slice(0, 10);
 
-// "March 24, 2024" in English; Sinhala posts show the Sinhala date
-const POST_DATE_LOCALES: Record<Locale, string> = {
-  en: 'en-US',
-  si: 'si-LK',
-};
-
-export function formatPostDate(date: string, locale: Locale = 'en') {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString(
-    POST_DATE_LOCALES[locale],
-    {
-      month: 'long',
-      day: 'numeric',
-      year: 'numeric',
-      timeZone: 'UTC',
-    }
-  );
+// "March 24, 2024"
+export function formatPostDate(date: string) {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 }

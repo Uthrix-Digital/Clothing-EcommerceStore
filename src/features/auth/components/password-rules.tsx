@@ -1,11 +1,9 @@
-import { useTranslations } from 'next-intl';
 import { CheckIcon, CircleIcon } from 'lucide-react';
 import { PASSWORD_RULES } from '@/features/auth/schemas';
 import { cn } from '@/lib/utils';
 
 // Live checklist of the new-password rules: each turns green once met
 const PasswordRules = ({ value, id }: { value: string; id?: string }) => {
-  const t = useTranslations('auth.rules');
   return (
     <ul id={id} className='mt-1.5 space-y-0.5 text-xs' aria-live='polite'>
       {PASSWORD_RULES.map((rule) => {
@@ -23,8 +21,8 @@ const PasswordRules = ({ value, id }: { value: string; id?: string }) => {
             ) : (
               <CircleIcon className='size-2 mx-[3px]' />
             )}
-            {t(rule.key)}
-            <span className='sr-only'>{met ? t('done') : t('notYet')}</span>
+            {rule.label}
+            <span className='sr-only'>{met ? '(done)' : '(not yet)'}</span>
           </li>
         );
       })}
@@ -44,7 +42,6 @@ export const PasswordMatch = ({
   mismatch: boolean;
   matched: boolean;
 }) => {
-  const t = useTranslations('auth');
   return (
     <p
       id={id}
@@ -54,11 +51,11 @@ export const PasswordMatch = ({
         mismatch ? 'text-destructive' : 'text-brand-teal'
       )}
     >
-      {mismatch && t('passwordsDontMatch')}
+      {mismatch && "Passwords don't match"}
       {matched && (
         <>
           <CheckIcon className='size-3.5' />
-          {t('passwordsMatch')}
+          Passwords match
         </>
       )}
     </p>

@@ -1,4 +1,5 @@
 import { currencyConfig } from '@/config/currency';
+import { businessConfig } from '@/config/business';
 
 // Format number with decimal places
 export function formatNumberWithDecimal(num: number): string {
@@ -50,6 +51,23 @@ export function formatNumber(number: number) {
 // Shorten UUID
 export function formatId(id: string) {
   return `..${id.substring(id.length - 6)}`;
+}
+
+// "1 item", "3 items"
+export function pluralize(count: number, one: string, other = `${one}s`) {
+  return `${count} ${count === 1 ? one : other}`;
+}
+
+// A date for customers, in the store's time zone so the server and the
+// browser print the same text: formatDate(d, { dateStyle: 'medium' })
+export function formatDate(
+  date: Date | string,
+  options: Intl.DateTimeFormatOptions
+) {
+  return new Intl.DateTimeFormat('en', {
+    timeZone: businessConfig.timeZone,
+    ...options,
+  }).format(new Date(date));
 }
 
 // Format date and times
