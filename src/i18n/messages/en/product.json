@@ -1,6 +1,7 @@
 {
   "topPick": "Top pick",
   "soldOut": "Sold out",
+  "moreColors": "+{count}",
   "rated": "Rated {value} out of 5",
   "description": "Description",
   "reviewsCount": "Reviews ({count})",

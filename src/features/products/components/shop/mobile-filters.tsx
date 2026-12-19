@@ -32,18 +32,18 @@ const MobileFilters = ({
 
   return (
     <Drawer open={open} onOpenChange={setOpen} showSwipeHandle>
-      <DrawerTrigger className='flex h-9 items-center gap-2 rounded-full border border-brand-line bg-white px-3.5 text-sm font-bold text-brand-navy md:hidden'>
+      <DrawerTrigger className='flex h-9 items-center gap-2 px-0.5 text-[15px] font-bold uppercase tracking-[0.08em] text-brand-ink [font-stretch:112%] md:hidden'>
         <SlidersHorizontal className='size-4' />
         {t('filters')}
         {activeCount > 0 && (
-          <span className='flex size-5 items-center justify-center rounded-full bg-brand-teal text-[11px] text-white'>
+          <span className='flex size-5 items-center justify-center rounded-full bg-brand-accent text-[11px] font-medium tracking-normal text-white'>
             {activeCount}
           </span>
         )}
       </DrawerTrigger>
-      <DrawerContent className='max-h-[85dvh]'>
+      <DrawerContent className='max-h-[85dvh] rounded-none bg-[#F1F1EF]'>
         <DrawerHeader className='text-left!'>
-          <DrawerTitle className='font-heading text-2xl'>
+          <DrawerTitle className='display-title text-2xl'>
             {t('filters')}
           </DrawerTitle>
           <DrawerDescription className='sr-only'>

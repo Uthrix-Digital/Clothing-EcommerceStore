@@ -18,7 +18,7 @@
   "receipt": {
     "subject": "Your {name} receipt for order {ref}",
     "preview": "Your {name} receipt for order {ref} – {total}",
-    "tagline": "Little things, big joy.",
+    "tagline": "Wear it your way.",
     "thanks": "Thank you for your order, {name}!",
     "received": "We've received your payment. Here's your purchase receipt; keep it for your records.",
     "orderNumber": "Order number",

@@ -159,7 +159,7 @@ const InstallPrompt = () => {
           <button
             type='button'
             onClick={install}
-            className='h-9 shrink-0 rounded-full bg-brand-teal px-4 text-sm font-bold text-white'
+            className='h-9 shrink-0 bg-brand-teal px-4 text-sm font-bold text-white'
           >
             {t('install')}
           </button>

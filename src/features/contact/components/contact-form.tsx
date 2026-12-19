@@ -6,7 +6,7 @@ import { SendIcon } from 'lucide-react';
 import { siteConfig } from '@/config/site';
 
 const inputClass =
-  'w-full rounded-[22px] border border-brand-line bg-white px-5 text-base text-brand-navy placeholder:text-brand-gray focus:border-brand-teal focus:outline-none focus:ring-2 focus:ring-brand-teal/15';
+  'w-full border border-brand-line bg-white px-5 text-base text-brand-navy placeholder:text-brand-gray focus:border-brand-teal focus:outline-none focus:ring-2 focus:ring-brand-teal/15';
 
 // No contact backend yet: "Send" opens the visitor's email app with the
 // message pre-filled and addressed to the store's support email.

@@ -15,7 +15,7 @@ const VerifiedBadge = ({
   return verified ? (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full bg-brand-green/10 px-2 py-0.5 text-[11px] font-bold text-[#1b8a09]',
+        'inline-flex items-center gap-1 bg-brand-green/10 px-2 py-0.5 text-[11px] font-bold text-[#1b8a09]',
         className
       )}
     >
@@ -25,7 +25,7 @@ const VerifiedBadge = ({
   ) : (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800',
+        'inline-flex items-center gap-1 bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800',
         className
       )}
     >

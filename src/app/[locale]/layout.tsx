@@ -11,7 +11,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 import { routing } from '@/i18n/routing';
 import { LOCALE_TAGS, OG_LOCALES } from '@/i18n/locales';
 import { clientMessages } from '@/i18n/client-messages';
-import { notoSansSinhala, quicksand } from '@/lib/fonts';
+import { notoSansSinhala, archivo } from '@/lib/fonts';
 import { baseOpenGraph } from '@/lib/metadata';
 import { siteConfig } from '@/config/site';
 import { cn } from '@/lib/utils';
@@ -58,10 +58,12 @@ export default async function LocaleLayout({ children, params }: Props) {
   const messages = await getMessages();
 
   return (
-    <html lang={LOCALE_TAGS[locale]} className='font-sans'>
+    // `store`: the storefront's square corners and paper background
+    // (globals.css). The admin has its own root layout without it.
+    <html lang={LOCALE_TAGS[locale]} className='store font-sans'>
       <body
         className={cn(
-          quicksand.variable,
+          archivo.variable,
           // Sinhala pages only: English pages never load this font (the
           // switcher's "සිං" label has its own 1 KB subset, sinhalaLabel)
           locale === 'si' && notoSansSinhala.variable,

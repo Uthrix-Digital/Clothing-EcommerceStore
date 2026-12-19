@@ -1,15 +1,39 @@
 {
-  "metaTitle": "{name} | Toys & Thoughtful Gifts for Kids in Sri Lanka",
+  "metaTitle": "{name} | Branded Clothing Online in Sri Lanka",
   "hero": {
-    "badge": "Toys for every little milestone",
-    "title": "Play, learn<br></br>& grow!",
-    "text": "Crafting smiles with every toy, made for learning, fun, and growth.",
-    "imageAlt": "Smiling baby playing with a wooden activity board"
+    "title": "New<br></br>collection",
+    "season": "Season<br></br>{year}",
+    "categories": "Shop by category",
+    "label": "New collection",
+    "goToShop": "Go To Shop",
+    "previous": "Previous products",
+    "next": "Next products"
   },
   "shopNow": "Shop now",
-  "viewAll": "View all",
+  "viewAll": "See all",
+  "newThisWeek": {
+    "title": "New<br></br>this week",
+    "label": "New this week",
+    "seeAll": "See All",
+    "previous": "Previous products",
+    "next": "Next products"
+  },
+  "collections": {
+    "title": "{name}<br></br>collections<br></br>{years}",
+    "tabs": "Collections",
+    "all": "All",
+    "filters": "Filters (+)",
+    "sort": "Sort",
+    "priceLow": "Less to more",
+    "priceHigh": "More to less",
+    "more": "More"
+  },
+  "approach": {
+    "title": "Our approach to fashion design",
+    "text": "At {name}, we blend creativity with craftsmanship to make clothing that outlasts trends. Every piece is chosen for its fabric, fit and finish, so it looks as good on the hundredth wear as on the first."
+  },
   "promises": {
-    "heading": "Why parents shop with {name}",
+    "heading": "Why shop with {name}",
     "freeShipping": "Free shipping",
     "freeShippingText": "On orders over {amount}",
     "payYourWay": "Pay your way",
@@ -19,76 +43,42 @@
     "returns": "Easy returns",
     "returnsText": "Within {days} days"
   },
-  "categories": {
-    "title": "Shop by category",
-    "subtitle": "Find the perfect toy for every age, stage and little personality."
-  },
   "ages": {
-    "title": "Shop by age",
-    "subtitle": "Toys and gifts picked for every stage, from first cuddles to big-kid adventures.",
+    "title": "Kids by age",
+    "subtitle": "Kidswear picked for every stage, from first outfits to big-kid style.",
     "shopAges": "Shop ages {range}"
   },
-  "topPicks": {
-    "title": "Top picks for your little ones",
-    "lists": "Product lists",
-    "featured": "Featured",
-    "bestRated": "Best rated",
-    "newArrivals": "New arrivals"
-  },
-  "popular": {
-    "title": "Customer loves",
-    "subtitle": "Popular products"
-  },
   "grid": {
-    "empty": "No toys here yet. Check back soon!"
-  },
-  "offer": {
-    "title": "Free island-wide delivery on orders over <amount></amount>",
-    "text": "Pay cash when it arrives, or by bank transfer. Easy, safe and made for busy parents.",
-    "imageAlt": "Two toddlers playing with musical toys"
+    "empty": "Nothing here yet. Check back soon!"
   },
   "testimonials": {
-    "title": "Hear from other happy parents",
-    "subtitle": "Customer testimonials",
-    "previous": "Previous testimonial",
-    "next": "Next testimonial",
+    "title": "What our customers say",
+    "subtitle": "Customer reviews",
+    "previous": "Previous review",
+    "next": "Next review",
     "stars": "{rating} out of 5 stars"
   },
-  "gallery": {
-    "title": "Recent photoshoots",
-    "subtitle": "Little ones enjoying their favourite toys.",
-    "photo1": "Baby crawling to a toy car",
-    "photo2": "Girl building with blocks",
-    "photo3": "Baby with stacking rings",
-    "photo4": "Two toddlers playing music"
-  },
   "newsletter": {
-    "title": "Join our newsletter",
-    "text": "Get 15% off your first purchase! Plus, be the first to know about sales, new product launches, and exclusive offers.",
+    "title": "Join the list",
+    "text": "Get 15% off your first order, and be the first to hear about new drops, sales and exclusive offers.",
     "placeholder": "Enter your email address",
     "email": "Email address",
     "join": "Join",
     "soon": "Newsletter sign-up is coming soon. Thanks for your interest!"
   },
-  "promo": {
-    "joyTitle": "Discover the Joy of Play",
-    "ecoTitle": "Eco - Friendly Toys",
-    "ecoText": "Natural, sustainable toys that are gentle on little hands and on the planet"
-  },
   "about": {
-    "title": "Toys and thoughtful gifts for little ones in Sri Lanka",
-    "intro": "{name} is an online toy and gift shop for babies, toddlers and young children. We pick toys that help little ones play, learn and grow, from cot mobiles for the nursery to eco-friendly toys for curious hands, plus thoughtful gifts for birthdays and new arrivals.",
+    "title": "Branded clothing for men, women and kids in Sri Lanka",
+    "intro": "{name} is an online clothing store for men, women and kids. We pick branded pieces for their fabric, fit and finish, from everyday T-shirts and jeans to shirts and jackets for going out, with new styles every week.",
     "delivery": "Island-wide delivery across Sri Lanka, free on orders over {amount}.",
     "payment": "Pay by cash on delivery or bank transfer.",
     "returns": "Returns within {days} days of delivery if something isn't right.",
     "help": "Friendly help {days}, {time}, by phone, WhatsApp or email.",
-    "links": "<shop>Browse all toys and gifts</shop> or <contact>contact the {name} team</contact>.",
-    "questions": "Questions parents ask",
+    "links": "<shop>Browse the whole collection</shop> or <contact>contact the {name} team</contact>.",
+    "questions": "Questions customers ask",
     "allFaqs": "Read all frequently asked questions"
   },
   "carousel": {
     "label": "Featured offers",
-    "h1": "{name}: toys and thoughtful gifts for little ones in Sri Lanka",
     "position": "{n} of {total}",
     "previous": "Previous slide",
     "next": "Next slide",

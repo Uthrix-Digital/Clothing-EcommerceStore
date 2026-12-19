@@ -41,9 +41,9 @@ const PriceFilter = () => {
     <div className='flex flex-col items-end gap-5'>
       <div className='flex w-full flex-col gap-4'>
         <div className='price-range relative h-[22px] w-full'>
-          <div className='absolute inset-x-[10px] top-[8px] h-1.5 rounded-full bg-brand-line' />
+          <div className='absolute inset-x-[10px] top-[10px] h-0.5 bg-brand-ink/15' />
           <div
-            className='absolute top-[8px] h-1.5 rounded-full bg-brand-teal'
+            className='absolute top-[10px] h-0.5 bg-brand-ink'
             style={{
               left: `calc(10px + (100% - 20px) * ${left / 100})`,
               right: `calc(10px + (100% - 20px) * ${1 - right / 100})`,
@@ -72,7 +72,7 @@ const PriceFilter = () => {
             }
           />
         </div>
-        <div className='flex justify-between text-sm font-semibold text-brand-body'>
+        <div className='flex justify-between text-sm text-brand-body'>
           <span>{formatCurrency(lo)}</span>
           <span>{formatCurrency(hi)}</span>
         </div>
@@ -85,7 +85,7 @@ const PriceFilter = () => {
               setRange([MIN, MAX]);
               go('all');
             }}
-            className='text-sm font-semibold text-brand-gray hover:text-brand-teal'
+            className='text-sm font-semibold text-brand-gray hover:opacity-70'
           >
             {t('reset')}
           </button>
@@ -93,7 +93,7 @@ const PriceFilter = () => {
         <button
           type='button'
           onClick={() => go(`${lo}-${hi}`)}
-          className='btn-pill h-10 px-6'
+          className='btn-pill h-10 px-6 uppercase'
         >
           {t('apply')}
         </button>

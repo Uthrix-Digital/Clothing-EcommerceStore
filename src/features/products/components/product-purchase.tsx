@@ -182,9 +182,10 @@ export function ProductGallery({
   );
 }
 
-const optionLabelClass = 'text-sm font-bold text-brand-navy';
+const optionLabelClass = 'text-sm tracking-[0.08em] text-brand-body';
 
-// Size pills, colour dots and the size chart link, as in the design
+// Colour squares, size boxes and the size chart link, as in the design:
+// each list under its label, colour first
 export function ProductOptionPicker() {
   const {
     options,
@@ -210,9 +211,9 @@ export function ProductOptionPicker() {
       className='flex scroll-mt-24 flex-col gap-4'
       data-testid='product-options'
     >
-      <div className='flex flex-wrap items-start gap-x-10 gap-y-4'>
+      <div className='flex flex-col-reverse gap-4'>
         {sizes.length > 0 && (
-          <div className='flex flex-wrap items-center gap-3'>
+          <div className='flex flex-col gap-2'>
             <span id='size-label' className={optionLabelClass}>
               {t('sizeLabel')}
             </span>
@@ -220,7 +221,7 @@ export function ProductOptionPicker() {
               role='radiogroup'
               aria-labelledby='size-label'
               aria-invalid={sizeMissing || undefined}
-              className='flex flex-wrap gap-2'
+              className='flex flex-wrap gap-1'
             >
               {sizes.map((option) => {
                 const selected = option === size;
@@ -235,7 +236,7 @@ export function ProductOptionPicker() {
                       'flex h-9 min-w-9 items-center justify-center rounded-lg border px-2.5 text-xs font-semibold uppercase transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                       selected
                         ? 'border-brand-teal bg-brand-teal-soft text-brand-teal'
-                        : 'border-brand-line text-brand-body hover:border-brand-teal hover:text-brand-teal',
+                        : 'border-brand-line text-brand-body hover:border-brand-teal hover:opacity-70',
                       sizeMissing && 'border-brand-rose'
                     )}
                   >
@@ -248,20 +249,18 @@ export function ProductOptionPicker() {
         )}
 
         {colors.length > 0 && (
-          <div className='flex flex-wrap items-center gap-3'>
+          <div className='flex flex-col gap-2'>
             <span id='color-label' className={optionLabelClass}>
               {t('colorLabel')}
               {color && (
-                <span className='ml-1.5 font-semibold text-brand-body'>
-                  {color.name}
-                </span>
+                <span className='ml-1.5 text-brand-ink'>{color.name}</span>
               )}
             </span>
             <div
               role='radiogroup'
               aria-labelledby='color-label'
               aria-invalid={colorMissing || undefined}
-              className='flex flex-wrap gap-1.5'
+              className='flex flex-wrap gap-1'
             >
               {colors.map((option) => {
                 const selected = option.name === color?.name;
@@ -274,15 +273,15 @@ export function ProductOptionPicker() {
                     aria-label={option.name}
                     title={option.name}
                     onClick={() => setColor(selected ? null : option)}
-                    // 36px touch target around a small dot
-                    className='group flex size-9 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                    // Square swatch, 36px touch target
+                    className='group flex size-9 items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
                   >
                     <span
                       className={cn(
-                        'block size-5 rounded-full border border-black/10 transition-shadow',
+                        'block size-9 border border-black/10 transition-shadow',
                         selected
-                          ? 'ring-2 ring-brand-teal ring-offset-2'
-                          : 'group-hover:ring-2 group-hover:ring-brand-line group-hover:ring-offset-2',
+                          ? 'ring-1 ring-brand-ink ring-offset-2 ring-offset-[#F1F1EF]'
+                          : 'group-hover:ring-1 group-hover:ring-brand-ink/40 group-hover:ring-offset-2 group-hover:ring-offset-[#F1F1EF]',
                         colorMissing &&
                           !selected &&
                           'ring-2 ring-brand-rose/60 ring-offset-1'
@@ -299,12 +298,12 @@ export function ProductOptionPicker() {
 
       {sizeChart && (
         <Dialog>
-          <DialogTrigger className='flex w-fit items-center gap-1.5 text-sm font-semibold text-brand-teal underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
-            <Ruler className='size-4' aria-hidden='true' />
+          <DialogTrigger className='flex w-fit items-center gap-1.5 text-[11px] uppercase tracking-[0.06em] text-brand-body underline-offset-4 hover:text-brand-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
+            <Ruler className='size-3.5' aria-hidden='true' />
             {t('sizeChart')}
           </DialogTrigger>
           <DialogContent className='max-w-3xl p-3'>
-            <DialogTitle className='px-1 text-lg font-bold text-brand-navy'>
+            <DialogTitle className='display-title px-1 text-lg'>
               {t('sizeChart')}
             </DialogTitle>
             <div className='relative max-h-[75vh] w-full overflow-auto'>
@@ -314,7 +313,7 @@ export function ProductOptionPicker() {
                 width={1200}
                 height={900}
                 sizes='768px'
-                className='h-auto w-full rounded-lg object-contain'
+                className='h-auto w-full object-contain'
               />
             </div>
           </DialogContent>

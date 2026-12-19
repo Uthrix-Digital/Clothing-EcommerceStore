@@ -12,7 +12,7 @@ const PopularProducts = ({ products }: { products: Product[] }) => {
             href={`/product/${p.slug}`}
             className='group flex items-center gap-3'
           >
-            <div className='relative size-[72px] shrink-0 overflow-hidden rounded-xl bg-muted'>
+            <div className='relative h-[84px] w-[68px] shrink-0 overflow-hidden border border-brand-line bg-brand-photo'>
               <Image
                 src={p.images[0]}
                 alt={p.name}
@@ -22,10 +22,10 @@ const PopularProducts = ({ products }: { products: Product[] }) => {
               />
             </div>
             <div className='flex flex-col gap-1'>
-              <span className='line-clamp-2 text-[15px] font-bold leading-snug text-brand-navy transition-colors group-hover:text-brand-teal'>
+              <span className='line-clamp-2 text-sm font-medium leading-snug text-brand-ink underline-offset-4 group-hover:underline'>
                 {p.name}
               </span>
-              <span className='text-sm font-bold text-brand-teal'>
+              <span className='text-sm text-brand-ink'>
                 {formatCurrency(p.price)}
               </span>
             </div>

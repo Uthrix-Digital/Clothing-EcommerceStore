@@ -41,7 +41,7 @@ const ProductTabs = ({
               '-mb-px border-b-2 pb-3 text-lg font-bold transition-colors md:text-xl',
               tab === item.id
                 ? 'border-brand-teal text-brand-teal'
-                : 'border-transparent text-brand-navy hover:text-brand-teal'
+                : 'border-transparent text-brand-navy hover:opacity-70'
             )}
           >
             {item.label}

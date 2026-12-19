@@ -45,7 +45,7 @@ const PlaceOrderForm = ({ paymentMethod }: { paymentMethod: string }) => {
           while offline (it could not reach the store) */}
       <button
         disabled={isPending || offline}
-        className='flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-teal font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-70 md:h-11'
+        className='flex h-12 w-full items-center justify-center gap-2 bg-brand-teal font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-70 md:h-11'
       >
         {isPending && <Loader className='size-4 animate-spin' />}
         {offline && !isPending && <WifiOff className='size-4' />}

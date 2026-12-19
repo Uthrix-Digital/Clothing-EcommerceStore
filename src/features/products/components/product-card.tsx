@@ -7,57 +7,59 @@ import AddToBag from '@/features/bag/components/add-to-bag';
 import WatchlistButton from '@/features/watchlist/components/watchlist-button';
 import Rating from '@/features/products/components/rating';
 import { cn, formatCurrency } from '@/lib/utils';
-import { requiresOptions } from '@/features/products/options';
+import { productOptions, requiresOptions } from '@/features/products/options';
 
-// Compact listing card. At rest: photo, heart, name, price and stars (only
-// once the product has reviews). Pass `withAddToBag` (and the visitor's bag)
-// for the Add to bag button:
-// - with a mouse it stays hidden; on hover or keyboard focus the details
-//   slide up over the photo as a tinted panel with the button under them,
-//   all inside the card, which keeps its size (nothing overlaps the grid);
-// - on touch screens (no hover) it sits in the card, always in reach.
-// Products that need a size or colour get "Select options" (product page).
+// Listing card from the Figma design: the photo in a thin frame on a pale
+// backdrop, a small square "+" (Add to bag) at the bottom of the photo, then
+// the brand with the first colour swatch, and the name with the price.
+// Pass `withAddToBag` (and the visitor's bag) for the "+" button; products
+// that need a size or colour link to the product page instead.
 const ProductCard = ({
   product,
   withAddToBag = false,
   bag,
+  sizes = '(min-width: 1280px) 300px, (min-width: 640px) 30vw, 45vw',
+  priority = false,
 }: {
   product: Product;
   withAddToBag?: boolean;
   bag?: Bag;
+  sizes?: string;
+  priority?: boolean;
 }) => {
   const t = useTranslations('product');
   const inStock = product.stock > 0;
   const href = `/product/${product.slug}`;
   const rating = Number(product.rating);
   const hasAction = withAddToBag && inStock;
+  const { colors } = productOptions(product);
 
   return (
-    // overflow-hidden keeps the hover panel inside the card's border
-    <div className='group relative flex w-full flex-col overflow-hidden rounded-2xl border border-brand-line bg-white transition-[border-color,box-shadow] duration-300 hover:border-brand-teal/25 hover:shadow-[0_18px_40px_-14px_rgba(17,55,66,0.28)] has-[:focus-visible]:border-brand-teal/25'>
-      <div className='relative p-1.5 sm:p-2'>
+    <div className='group @container relative flex w-full flex-col gap-3'>
+      <div className='relative overflow-hidden border border-brand-line bg-brand-photo'>
         <Link
           href={href}
           tabIndex={-1}
           aria-hidden='true'
-          className='relative block aspect-square overflow-hidden rounded-xl bg-muted'
+          className='relative block aspect-[4/5]'
         >
           <Image
             src={product.images[0]}
             alt={product.name}
             fill
-            sizes='(min-width: 1280px) 230px, (min-width: 640px) 30vw, 45vw'
-            className='object-cover transition-transform duration-500 motion-safe:group-hover:scale-105'
+            sizes={sizes}
+            {...(priority && { loading: 'eager' as const })}
+            className={cn(
+              'object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.03]',
+              !inStock && 'opacity-70 grayscale'
+            )}
           />
         </Link>
         {(!inStock || product.isFeatured) && (
           <span
             className={cn(
-              'pointer-events-none absolute left-3 top-3 rounded-full px-2 py-1 text-[10px] font-bold uppercase leading-none tracking-wide sm:left-4 sm:top-4 sm:text-[11px]',
-              // Both pairs pass WCAG AA contrast at this small size
-              inStock
-                ? 'bg-brand-orange text-brand-navy'
-                : 'bg-brand-navy text-white'
+              'pointer-events-none absolute left-2 top-2 px-2 py-1 text-[10px] font-medium uppercase leading-none tracking-[0.1em]',
+              inStock ? 'bg-white/90 text-brand-ink' : 'bg-brand-ink text-white'
             )}
           >
             {inStock ? t('topPick') : t('soldOut')}
@@ -66,59 +68,13 @@ const ProductCard = ({
         <WatchlistButton
           productId={product.id}
           productName={product.name}
-          className='absolute right-3 top-3 size-8 shadow-soft sm:right-4 sm:top-4'
+          className='absolute right-2 top-2 size-8'
         />
-      </div>
-
-      {/* With a mouse, on hover or keyboard focus, the details slide up
-          over the bottom of the photo as a tinted panel, making room for
-          Add to bag underneath. The card keeps its size. */}
-      <div
-        className={cn(
-          'relative z-10 flex flex-1 flex-col gap-1 bg-white px-2.5 pb-2.5 pt-1 sm:px-3 sm:pb-3',
-          hasAction &&
-            'can-hover:transition-[transform,background-color,border-radius,padding] can-hover:duration-300 can-hover:ease-out can-hover:group-hover:-translate-y-12 can-hover:group-hover:rounded-t-2xl can-hover:group-hover:bg-brand-teal-soft can-hover:group-hover:pt-2.5 can-hover:group-has-[:focus-visible]:-translate-y-12 can-hover:group-has-[:focus-visible]:rounded-t-2xl can-hover:group-has-[:focus-visible]:bg-brand-teal-soft can-hover:group-has-[:focus-visible]:pt-2.5'
-        )}
-      >
-        <Link
-          href={href}
-          className='rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
-        >
-          <h3 className='line-clamp-1 text-sm font-bold leading-snug text-brand-navy transition-colors group-hover:text-brand-teal sm:text-[15px]'>
-            {product.name}
-          </h3>
-        </Link>
-        <p
-          className={cn(
-            'text-sm font-bold leading-snug sm:text-[15px]',
-            inStock ? 'text-brand-teal' : 'text-brand-gray'
-          )}
-        >
-          {formatCurrency(product.price)}
-        </p>
-        {product.numReviews > 0 && rating > 0 && (
-          <Rating
-            value={rating}
-            size={13}
-            caption={`(${product.numReviews})`}
-          />
-        )}
-
         {hasAction && (
-          <div
-            className={cn(
-              // Touch: in the card, under the details
-              'mt-auto pt-1.5',
-              // Mouse: hidden under the details; shows in the room they
-              // leave at the bottom of the card when they slide up
-              'can-hover:invisible can-hover:absolute can-hover:inset-x-0 can-hover:top-full can-hover:mt-0 can-hover:h-12 can-hover:bg-brand-teal-soft can-hover:px-2.5 can-hover:pt-0 can-hover:opacity-0 can-hover:transition-opacity can-hover:duration-300 sm:can-hover:px-3',
-              'can-hover:group-hover:visible can-hover:group-hover:opacity-100',
-              'can-hover:group-has-[:focus-visible]:visible can-hover:group-has-[:focus-visible]:opacity-100'
-            )}
-          >
+          <div className='absolute inset-x-0 bottom-0 flex justify-center pb-0'>
             <AddToBag
               bag={bag}
-              size='sm'
+              size='icon'
               optionsHref={requiresOptions(product) ? href : undefined}
               item={{
                 productId: product.id,
@@ -130,6 +86,51 @@ const ProductCard = ({
               }}
             />
           </div>
+        )}
+      </div>
+
+      <div className='flex flex-col gap-1'>
+        <div className='flex min-w-0 items-center gap-2 text-xs text-brand-gray'>
+          <span className='truncate'>{product.brand}</span>
+          {colors.length > 0 && (
+            <span className='flex shrink-0 items-center gap-1'>
+              <span
+                aria-hidden='true'
+                className='size-3 border border-brand-ink/20'
+                style={{ backgroundColor: colors[0].hex }}
+              />
+              {colors.length > 1 && (
+                <span className='text-[10px]'>
+                  {t('moreColors', { count: colors.length - 1 })}
+                </span>
+              )}
+            </span>
+          )}
+        </div>
+        <div className='flex flex-col gap-0.5 @[15rem]:flex-row @[15rem]:items-start @[15rem]:justify-between @[15rem]:gap-3'>
+          <Link
+            href={href}
+            className='min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+          >
+            <h3 className='line-clamp-1 text-sm font-medium leading-snug text-brand-ink underline-offset-4 group-hover:underline sm:text-[15px]'>
+              {product.name}
+            </h3>
+          </Link>
+          <p
+            className={cn(
+              'shrink-0 text-sm leading-snug sm:text-[15px]',
+              inStock ? 'text-brand-ink' : 'text-brand-gray'
+            )}
+          >
+            {formatCurrency(product.price)}
+          </p>
+        </div>
+        {product.numReviews > 0 && rating > 0 && (
+          <Rating
+            value={rating}
+            size={12}
+            caption={`(${product.numReviews})`}
+          />
         )}
       </div>
     </div>

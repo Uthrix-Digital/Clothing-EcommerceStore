@@ -35,7 +35,7 @@ const CategoryDrawer = async ({
           )
         }
       />
-      <DrawerContent className='h-full w-full max-w-sm rounded-none rounded-r-[10px] [--drawer-inset:0px]'>
+      <DrawerContent className='h-full w-full max-w-sm rounded-none [--drawer-inset:0px]'>
         {/* Same close button as the mobile menu sheet, so the drawer can be
             dismissed without picking a category */}
         <DrawerClose className='absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2'>

@@ -22,7 +22,7 @@ import {
 import { productOptions } from '@/features/products/options';
 import { getMyBag } from '@/features/bag/queries';
 import ReviewList from '@/features/reviews/components/review-list';
-import PageBanner from '@/components/shared/page-banner';
+import Breadcrumbs from '@/components/shared/breadcrumbs';
 import MobileActionBar from '@/components/mobile/mobile-action-bar';
 import { Product } from '@/features/products/types';
 import { getSession } from '@/lib/auth/guards';
@@ -91,7 +91,7 @@ const PaymentMethodPills = ({ methods }: { methods: string[] }) => {
       {methods.map((m) => (
         <li
           key={m}
-          className='flex items-center gap-1.5 rounded-full bg-brand-teal-soft px-3 py-1.5 text-xs font-bold text-brand-navy'
+          className='flex items-center gap-1.5 bg-brand-teal-soft px-3 py-1.5 text-xs font-bold text-brand-navy'
         >
           <Banknote className='size-4 text-brand-teal' />
           {methodLabel(m)}
@@ -175,55 +175,79 @@ const ProductDetailsPage = async (props: {
           ],
         }}
       />
-      {/* The product name is the page's h1 below, so the banner shows the
-          category as a plain heading */}
-      <PageBanner
-        as='p'
-        title={product.category.name}
-        crumbs={[
+      {/* Just the trail: the product name below is the page's h1 */}
+      <Breadcrumbs
+        items={[
           { label: t('common.home'), href: '/' },
           { label: t('product.shop'), href: '/search' },
+          {
+            label: product.category.name,
+            href: categoryPath(product.category.slug),
+          },
           { label: product.name },
         ]}
+        className='!pt-2'
       />
 
       <ProductSelection options={options}>
         <div className='wrapper flex flex-col gap-16 !pb-20 !pt-8 max-md:!pb-28 md:gap-20 md:!pt-14'>
-          <section className='grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-14'>
+          <section className='grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-16 xl:px-16'>
             {/* Gallery */}
             <ProductGallery
               images={product.images}
               videos={product.videos}
               name={product.name}
-              action={
-                <WatchlistButton
-                  productId={product.id}
-                  productName={product.name}
-                />
-              }
             />
 
-            {/* Details */}
-            <div className='flex flex-col gap-7'>
-              <div className='flex flex-col gap-4'>
-                <h1 className='text-[28px] font-bold leading-tight tracking-tight text-brand-navy md:text-[34px]'>
-                  {product.name}
-                </h1>
-                <a href='#reviews' className='flex w-fit items-center gap-2'>
-                  <Rating value={Number(product.rating)} />
-                  <span className='text-sm font-medium text-brand-body hover:text-brand-teal'>
-                    {t('product.reviewCount', { count: product.numReviews })}
-                  </span>
-                </a>
-                <p className='text-[28px] font-bold text-brand-teal md:text-[32px]'>
-                  {formatCurrency(product.price)}
-                </p>
-                <p className='line-clamp-6 whitespace-pre-line text-[15px] leading-relaxed text-brand-body'>
+            {/* Details: the bordered buy card from the design (name, price,
+                text, colour, size, Add), then share and the details */}
+            <div className='flex flex-col gap-8 lg:pt-0'>
+              <div className='relative flex flex-col gap-7 border border-brand-line px-5 py-8 md:px-10 md:py-10'>
+                <div className='absolute right-0 top-0'>
+                  <WatchlistButton
+                    productId={product.id}
+                    productName={product.name}
+                    className='size-9 bg-white/80'
+                  />
+                </div>
+                <div className='flex flex-col gap-3 pr-8'>
+                  <h1 className='text-lg font-medium uppercase leading-snug tracking-[0.04em] text-brand-ink [font-stretch:112%] md:text-xl'>
+                    {product.name}
+                  </h1>
+                  <p className='text-lg text-brand-ink'>
+                    {formatCurrency(product.price)}
+                  </p>
+                  {product.numReviews > 0 && (
+                    <a
+                      href='#reviews'
+                      className='flex w-fit items-center gap-2'
+                    >
+                      <Rating value={Number(product.rating)} size={14} />
+                      <span className='text-xs text-brand-body underline-offset-4 hover:underline'>
+                        {t('product.reviewCount', {
+                          count: product.numReviews,
+                        })}
+                      </span>
+                    </a>
+                  )}
+                </div>
+                <p className='line-clamp-6 whitespace-pre-line text-sm leading-relaxed tracking-[0.02em] text-brand-ink'>
                   {product.description}
                 </p>
-              </div>
 
-              <ProductOptionPicker />
+                <ProductOptionPicker />
+
+                {inStock ? (
+                  // Phones use the buy bar at the bottom instead
+                  <div className='hidden w-full md:block'>
+                    <ProductAddToBag bag={bag} item={bagItem} />
+                  </div>
+                ) : (
+                  <span className='w-full bg-brand-ink py-3 text-center text-xs uppercase tracking-[0.1em] text-white'>
+                    {t('product.outOfStock')}
+                  </span>
+                )}
+              </div>
 
               <ProductShare
                 productId={product.id}
@@ -239,36 +263,23 @@ const ProductDetailsPage = async (props: {
                 }
               />
 
-              <div className='flex flex-col gap-2'>
-                {inStock ? (
-                  // Phones use the buy bar at the bottom instead
-                  <div className='hidden w-full max-w-[260px] md:block'>
-                    <ProductAddToBag bag={bag} item={bagItem} />
-                  </div>
-                ) : (
-                  <span className='w-fit rounded-full bg-brand-navy px-4 py-1.5 text-sm font-bold text-white'>
-                    {t('product.outOfStock')}
-                  </span>
-                )}
-              </div>
-
               <div className='flex flex-col gap-4 border-t border-brand-line pt-6'>
                 <h2 className='sr-only'>{t('product.details')}</h2>
                 <dl className='grid grid-cols-1 gap-x-6 gap-y-3 text-sm text-brand-body sm:grid-cols-2'>
                   <div>
-                    <dt className='inline font-bold text-brand-navy'>
+                    <dt className='inline text-brand-ink'>
                       {t('product.brand')}{' '}
                     </dt>
                     <dd className='inline'>{product.brand}</dd>
                   </div>
                   <div>
-                    <dt className='inline font-bold text-brand-navy'>
+                    <dt className='inline text-brand-ink'>
                       {t('product.category')}{' '}
                     </dt>
                     <dd className='inline'>
                       <Link
                         href={categoryPath(product.category.slug)}
-                        className='hover:text-brand-teal'
+                        className='hover:opacity-70'
                       >
                         {product.category.name}
                       </Link>
@@ -280,7 +291,7 @@ const ProductDetailsPage = async (props: {
                               product.category.slug,
                               product.subcategory.slug
                             )}
-                            className='hover:text-brand-teal'
+                            className='hover:opacity-70'
                           >
                             {product.subcategory.name}
                           </Link>
@@ -290,7 +301,7 @@ const ProductDetailsPage = async (props: {
                   </div>
                   {product.ageRanges.length > 0 && (
                     <div>
-                      <dt className='inline font-bold text-brand-navy'>
+                      <dt className='inline text-brand-ink'>
                         {t('product.ages')}{' '}
                       </dt>
                       <dd className='inline'>
@@ -299,7 +310,7 @@ const ProductDetailsPage = async (props: {
                             {i > 0 && ', '}
                             <Link
                               href={`/search?age=${encodeURIComponent(range.slug)}`}
-                              className='hover:text-brand-teal'
+                              className='hover:opacity-70'
                             >
                               {ageRangeName(range)}
                             </Link>
@@ -309,7 +320,7 @@ const ProductDetailsPage = async (props: {
                     </div>
                   )}
                   <div>
-                    <dt className='inline font-bold text-brand-navy'>
+                    <dt className='inline text-brand-ink'>
                       {t('product.availability')}{' '}
                     </dt>
                     <dd
@@ -323,7 +334,7 @@ const ProductDetailsPage = async (props: {
                     </dd>
                   </div>
                   <div>
-                    <dt className='inline font-bold text-brand-navy'>
+                    <dt className='inline text-brand-ink'>
                       {t('product.code')}{' '}
                     </dt>
                     <dd className='inline uppercase'>{formatId(product.id)}</dd>
@@ -331,8 +342,8 @@ const ProductDetailsPage = async (props: {
                 </dl>
               </div>
 
-              <div className='relative rounded-2xl border border-brand-line px-5 pb-5 pt-6'>
-                <h2 className='absolute -top-2.5 left-4 bg-white px-2 text-sm font-bold leading-5 text-brand-navy'>
+              <div className='relative border border-brand-line px-5 pb-5 pt-6'>
+                <h2 className='absolute -top-2.5 left-4 bg-[#F1F1EF] px-2 text-xs uppercase leading-5 tracking-[0.1em] text-brand-ink'>
                   {t('product.safeCheckout')}
                 </h2>
                 <PaymentMethodPills methods={paymentMethods} />
@@ -359,9 +370,7 @@ const ProductDetailsPage = async (props: {
 
           {relatedProducts.length > 0 && (
             <section className='flex flex-col gap-8 md:gap-10'>
-              <h2 className='section-title text-center'>
-                {t('product.related')}
-              </h2>
+              <h2 className='section-title'>{t('product.related')}</h2>
               <div className='product-showcase'>
                 {relatedProducts.map((p) => (
                   <ProductCard key={p.id} product={p} bag={bag} withAddToBag />
@@ -377,7 +386,7 @@ const ProductDetailsPage = async (props: {
             <span className='truncate text-xs text-brand-gray'>
               {product.name}
             </span>
-            <span className='text-lg font-bold text-brand-teal'>
+            <span className='text-base text-brand-ink'>
               {formatCurrency(product.price)}
             </span>
           </div>
@@ -386,7 +395,7 @@ const ProductDetailsPage = async (props: {
               <ProductAddToBag bag={bag} item={bagItem} size='lg' />
             </div>
           ) : (
-            <span className='shrink-0 rounded-full bg-brand-navy px-4 py-1.5 text-sm font-bold text-white'>
+            <span className='shrink-0 bg-brand-ink px-4 py-2 text-xs uppercase tracking-[0.1em] text-white'>
               {t('product.outOfStock')}
             </span>
           )}

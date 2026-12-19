@@ -111,7 +111,7 @@ const AccountSidebar = ({
                       : 'bg-brand-teal text-white'
                     : id === 'delete'
                       ? 'text-destructive hover:bg-destructive/10'
-                      : 'text-brand-ink2 hover:bg-brand-teal/10 hover:text-brand-teal'
+                      : 'text-brand-ink2 hover:bg-brand-teal/10 hover:opacity-70'
                 )}
               >
                 <Icon className='size-4 shrink-0' aria-hidden='true' />
@@ -124,7 +124,7 @@ const AccountSidebar = ({
               {/* The admin is English only, outside the /si routes */}
               <NextLink
                 href='/admin/overview'
-                className='flex h-full items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] font-semibold leading-tight text-brand-ink2 transition-colors hover:bg-brand-teal/10 hover:text-brand-teal sm:text-sm lg:gap-3 lg:px-4 lg:py-3'
+                className='flex h-full items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] font-semibold leading-tight text-brand-ink2 transition-colors hover:bg-brand-teal/10 hover:opacity-70 sm:text-sm lg:gap-3 lg:px-4 lg:py-3'
               >
                 <LayoutDashboardIcon
                   className='size-4 shrink-0'
@@ -140,7 +140,7 @@ const AccountSidebar = ({
             <form action={signOutUser} className='h-full'>
               <button
                 type='submit'
-                className='flex h-full w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold leading-tight text-brand-ink2 transition-colors hover:bg-brand-teal/10 hover:text-brand-teal sm:text-sm lg:gap-3 lg:px-4 lg:py-3'
+                className='flex h-full w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold leading-tight text-brand-ink2 transition-colors hover:bg-brand-teal/10 hover:opacity-70 sm:text-sm lg:gap-3 lg:px-4 lg:py-3'
               >
                 <LogOutIcon className='size-4 shrink-0' aria-hidden='true' />
                 {t('signOut')}

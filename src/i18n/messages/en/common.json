@@ -31,8 +31,8 @@
   "logoAlt": "{name} logo",
   "search": "Search",
   "searchProducts": "Search products",
-  "searchPlaceholder": "Search for toys, gifts…",
-  "searchToys": "Search toys",
+  "searchPlaceholder": "Search shirts, jeans, dresses…",
+  "searchToys": "Search the store",
   "searchDescription": "Search the store by product name",
   "shopByCategory": "Shop by category",
   "items": "{count, plural, one {# item} other {# items}}",
@@ -72,9 +72,9 @@
   "notFound": {
     "oops": "Oops!",
     "title": "<em>Oops!</em> That page can't be found",
-    "text": "It looks like nothing was found at this address. Head back home or browse our toys instead.",
+    "text": "It looks like nothing was found at this address. Head back home or browse the collection instead.",
     "home": "Back to home",
-    "shop": "Shop toys",
+    "shop": "Shop the collection",
     "metaTitle": "Page not found"
   }
 }

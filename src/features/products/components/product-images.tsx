@@ -107,12 +107,12 @@ const ProductImages = ({
               select(at);
             }
           }}
-          className='flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-2xl bg-muted [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+          className='flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain border border-brand-line bg-brand-photo [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
         >
           {slides.map((item, i) => (
             <div
               key={item.src}
-              className='relative aspect-square w-full shrink-0 snap-center'
+              className='relative aspect-[4/5] w-full shrink-0 snap-center'
             >
               {item.type === 'video' ? (
                 <GalleryVideo
@@ -143,8 +143,8 @@ const ProductImages = ({
               <span
                 key={item.src}
                 className={cn(
-                  'h-2 rounded-full transition-all',
-                  slide === i ? 'w-5 bg-brand-teal' : 'w-2 bg-brand-ink/25'
+                  'h-0.5 transition-all',
+                  slide === i ? 'w-6 bg-brand-ink' : 'w-3 bg-brand-ink/25'
                 )}
               />
             ))}
@@ -152,8 +152,15 @@ const ProductImages = ({
         )}
       </div>
 
-      <div className='hidden flex-col gap-5 md:flex'>
-        <div className='relative aspect-square w-full overflow-hidden rounded-[24px] bg-muted'>
+      {/* Desktop: the photo with a column of thumbnails beside it */}
+      <div
+        className={cn(
+          'hidden gap-5 md:grid lg:gap-8',
+          slides.length > 1 &&
+            'md:grid-cols-[minmax(0,1fr)_72px] lg:grid-cols-[minmax(0,1fr)_64px]'
+        )}
+      >
+        <div className='relative aspect-[4/5] w-full overflow-hidden border border-brand-line bg-brand-photo'>
           {shown.type === 'video' ? (
             <>
               <GalleryVideo
@@ -177,9 +184,9 @@ const ProductImages = ({
               <Dialog>
                 <DialogTrigger
                   aria-label={t('viewLarger')}
-                  className='absolute right-5 top-5 flex size-9 items-center justify-center rounded-full border border-brand-line bg-white text-brand-navy transition-colors hover:border-brand-teal hover:text-brand-teal'
+                  className='absolute right-4 top-4 flex size-9 items-center justify-center bg-white/90 text-brand-ink transition-colors hover:bg-brand-ink hover:text-white'
                 >
-                  <Maximize2 className='size-4' strokeWidth={2} />
+                  <Maximize2 className='size-4' strokeWidth={1.5} />
                 </DialogTrigger>
                 {action && (
                   <div className='absolute right-5 top-16'>{action}</div>
@@ -192,7 +199,7 @@ const ProductImages = ({
                       alt={alt(current)}
                       fill
                       sizes='768px'
-                      className='rounded-lg object-contain'
+                      className='object-contain'
                     />
                   </div>
                 </DialogContent>
@@ -201,7 +208,7 @@ const ProductImages = ({
           )}
         </div>
         {slides.length > 1 && (
-          <div className='grid grid-cols-4 gap-3 lg:grid-cols-5'>
+          <div className='flex max-h-full flex-col gap-3 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'>
             {slides.map((item, i) => {
               const swatch = swatches?.[i];
               const n = numberOf(i);
@@ -219,10 +226,10 @@ const ProductImages = ({
                   aria-current={current === i}
                   onClick={() => select(i)}
                   className={cn(
-                    'relative aspect-square overflow-hidden rounded-xl border-2 bg-muted transition-colors',
+                    'relative aspect-[4/5] w-full shrink-0 overflow-hidden border bg-brand-photo transition-opacity',
                     current === i
-                      ? 'border-brand-teal'
-                      : 'border-brand-line hover:border-brand-teal/60'
+                      ? 'border-brand-ink'
+                      : 'border-brand-line opacity-60 hover:opacity-100'
                   )}
                 >
                   <Image
@@ -238,14 +245,14 @@ const ProductImages = ({
                         aria-hidden
                         className='absolute inset-0 flex items-center justify-center bg-brand-navy/15'
                       >
-                        <span className='flex size-9 items-center justify-center rounded-full bg-white/90 text-brand-teal shadow'>
+                        <span className='flex size-9 items-center justify-center rounded-full bg-white/90 text-brand-ink'>
                           <Play className='ml-0.5 size-4 fill-current' />
                         </span>
                       </span>
                       {item.duration > 0 && (
                         <span
                           aria-hidden
-                          className='absolute bottom-1.5 right-1.5 rounded-full bg-brand-navy/80 px-1.5 text-[11px] font-bold leading-5 text-white'
+                          className='absolute bottom-1.5 right-1.5 bg-brand-navy/80 px-1.5 text-[11px] font-bold leading-5 text-white'
                         >
                           {clockDuration(item.duration)}
                         </span>
@@ -256,7 +263,7 @@ const ProductImages = ({
                     <span
                       aria-hidden
                       title={swatch.name}
-                      className='absolute bottom-1.5 right-1.5 size-3.5 rounded-full border-2 border-white shadow'
+                      className='absolute bottom-1.5 right-1.5 size-3.5 border border-white'
                       style={{ backgroundColor: swatch.hex }}
                     />
                   )}

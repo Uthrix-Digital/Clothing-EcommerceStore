@@ -19,23 +19,23 @@ const FilterLink = ({
     href={href}
     aria-current={active ? 'page' : undefined}
     className={cn(
-      'group flex items-center gap-2.5 font-semibold leading-tight transition-colors hover:text-brand-teal',
-      nested ? 'text-sm' : 'text-[15px]',
-      active ? 'text-brand-teal' : 'text-brand-body'
+      'group flex items-center gap-3 leading-tight tracking-[0.04em] transition-colors hover:text-brand-ink',
+      nested ? 'text-[13px]' : 'text-sm',
+      active ? 'text-brand-ink' : 'text-brand-body'
     )}
   >
     <span
       aria-hidden='true'
       className={cn(
         'flex shrink-0 items-center justify-center border transition-colors',
-        nested ? 'size-4 rounded-[4px]' : 'size-[18px] rounded-[5px]',
+        nested ? 'size-4' : 'size-[22px]',
         active
-          ? 'border-brand-teal bg-brand-teal text-white'
-          : 'border-brand-line bg-white group-hover:border-brand-teal'
+          ? 'border-brand-ink bg-brand-ink text-white'
+          : 'border-brand-ink/30 bg-transparent group-hover:border-brand-ink'
       )}
     >
       {active && (
-        <CheckIcon className={nested ? 'size-2.5' : 'size-3'} strokeWidth={3} />
+        <CheckIcon className={nested ? 'size-2.5' : 'size-3'} strokeWidth={2} />
       )}
     </span>
     {label}

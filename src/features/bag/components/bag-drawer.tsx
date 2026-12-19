@@ -21,7 +21,7 @@ import {
 } from '@/features/bag/components/bag-table';
 import { lineKey } from '@/features/bag/lines';
 import { Bag } from '@/features/bag/types';
-import { formatCurrency, round2 } from '@/lib/utils';
+import { cn, formatCurrency, round2 } from '@/lib/utils';
 import {
   headerBadgeClass,
   headerIconClass,
@@ -37,26 +37,40 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
 
   return (
     <Drawer swipeDirection='right'>
+      {/* "Cart" pill joined to a ringed circle with the bag, from the design */}
       <DrawerTrigger
         aria-label={t('bagCount', { count })}
-        className={headerIconClass}
+        className='group flex items-center focus-visible:outline-none'
       >
-        <ShoppingBag className='size-5' strokeWidth={1.9} />
-        {count > 0 && (
-          <span className={headerBadgeClass}>{count > 9 ? '9+' : count}</span>
-        )}
+        <span
+          aria-hidden='true'
+          className='hidden h-[50px] items-center rounded-full bg-brand-ink pl-6 pr-8 text-sm font-medium tracking-[0.08em] text-white transition-colors group-hover:bg-black lg:flex'
+        >
+          {tCommon('tabs.bag')}
+        </span>
+        <span
+          className={cn(
+            headerIconClass,
+            'border-[5px] border-brand-ink bg-white text-brand-ink hover:bg-white group-focus-visible:ring-2 group-focus-visible:ring-ring group-focus-visible:ring-offset-2 md:size-[50px] lg:-ml-3 lg:border-[6px]'
+          )}
+        >
+          <ShoppingBag className='size-[18px]' strokeWidth={1.9} />
+          {count > 0 && (
+            <span className={headerBadgeClass}>{count > 9 ? '9+' : count}</span>
+          )}
+        </span>
       </DrawerTrigger>
-      <DrawerContent className='h-full w-full max-w-sm rounded-none rounded-l-[10px] outline-none [--drawer-inset:0px]'>
+      <DrawerContent className='h-full w-full max-w-sm rounded-none bg-[#F1F1EF] outline-none [--drawer-inset:0px]'>
         <DrawerHeader className='flex-row items-start justify-between gap-4 px-6 pb-4 pt-4 text-left'>
           <div className='grid gap-1.5'>
-            <DrawerTitle className='font-heading text-2xl'>
+            <DrawerTitle className='display-title text-2xl'>
               {t('yourBag')}
             </DrawerTitle>
             <DrawerDescription>
               {count === 0 ? t('empty') : tCommon('items', { count })}
             </DrawerDescription>
           </div>
-          <DrawerClose className='inline-flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-brand-line text-brand-ink transition-colors hover:bg-brand-teal/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
+          <DrawerClose className='inline-flex size-10 shrink-0 items-center justify-center border border-brand-line text-brand-ink transition-colors hover:border-brand-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
             <XIcon className='size-5' />
             <span className='sr-only'>{t('closeBag')}</span>
           </DrawerClose>
@@ -70,12 +84,7 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
             />
             <p className='text-brand-gray'>{t('findSomething')}</p>
             <DrawerClose
-              render={
-                <Link
-                  href='/search'
-                  className='rounded-full bg-brand-teal px-6 py-2.5 font-bold text-white'
-                />
-              }
+              render={<Link href='/search' className='btn-pill-dark' />}
               nativeButton={false}
             >
               {t('startShopping')}
@@ -92,7 +101,7 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
                   render={
                     <Link
                       href={`/product/${item.slug}`}
-                      className='relative size-20 shrink-0 overflow-hidden rounded-[10px] border border-brand-line bg-white'
+                      className='relative h-24 w-20 shrink-0 overflow-hidden border border-brand-line bg-brand-photo'
                     />
                   }
                   nativeButton={false}
@@ -112,7 +121,7 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
                         render={
                           <Link
                             href={`/product/${item.slug}`}
-                            className='line-clamp-2 font-semibold leading-tight text-brand-ink hover:text-brand-teal'
+                            className='line-clamp-2 font-medium leading-tight text-brand-ink hover:underline'
                           />
                         }
                         nativeButton={false}
@@ -150,10 +159,7 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
             </p>
             <DrawerClose
               render={
-                <Link
-                  href='/bag'
-                  className='flex h-12 items-center justify-center rounded-full bg-brand-teal font-bold text-white transition-colors hover:bg-brand-teal-deep'
-                />
+                <Link href='/bag' className='btn-pill-dark h-12 uppercase' />
               }
               nativeButton={false}
             >

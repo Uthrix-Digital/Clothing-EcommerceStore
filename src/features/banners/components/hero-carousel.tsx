@@ -14,7 +14,6 @@ import {
 } from '@/components/ui/carousel';
 import { cn } from '@/lib/utils';
 import { HERO_AUTOPLAY_MS } from '@/features/banners/constants';
-import { siteConfig } from '@/config/site';
 
 type Slide = {
   id: string;
@@ -81,9 +80,9 @@ const SlideLink = ({ slide, eager }: { slide: Slide; eager: boolean }) => {
 };
 
 const arrowClass =
-  'flex-center absolute top-1/2 z-10 size-9 -translate-y-1/2 rounded-full bg-white/80 text-brand-navy shadow-soft backdrop-blur-sm transition hover:bg-brand-teal hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal md:size-11';
+  'flex-center absolute top-1/2 z-10 size-9 -translate-y-1/2 bg-white/85 text-brand-ink backdrop-blur-sm transition hover:bg-brand-ink hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ink md:size-11';
 
-// Home page hero: admin-managed slides that advance every HERO_AUTOPLAY_MS,
+// Campaign banners under the home hero: admin-managed slides that advance every HERO_AUTOPLAY_MS,
 // pause while hovered, and keep going after a manual move.
 const HeroCarousel = ({ slides }: { slides: Slide[] }) => {
   const t = useTranslations('home.carousel');
@@ -114,11 +113,8 @@ const HeroCarousel = ({ slides }: { slides: Slide[] }) => {
     <section
       aria-roledescription='carousel'
       aria-label={t('label')}
-      className='wrapper !pb-0 !pt-4 md:!pt-8'
+      className='wrapper !pb-0 !pt-20 md:!pt-32'
     >
-      {/* Slides are images, so the page's one H1 names the store for search
-          engines and screen readers (the static Hero shows its own). */}
-      <h1 className='sr-only'>{t('h1', { name: siteConfig.name })}</h1>
       <Carousel
         setApi={setApi}
         opts={{ loop: multiple, active: multiple }}
@@ -133,7 +129,7 @@ const HeroCarousel = ({ slides }: { slides: Slide[] }) => {
               ]
             : []
         }
-        className='relative overflow-hidden rounded-[20px] bg-muted md:rounded-[32px]'
+        className='relative overflow-hidden border border-brand-line bg-brand-photo'
       >
         <CarouselContent className='ml-0'>
           {slides.map((slide, index) => (
@@ -156,7 +152,7 @@ const HeroCarousel = ({ slides }: { slides: Slide[] }) => {
               onClick={() => go(() => api?.scrollPrev())}
               className={cn(arrowClass, 'left-3 md:left-6')}
             >
-              <ChevronLeft className='size-5 md:size-6' />
+              <ChevronLeft className='size-5' strokeWidth={1.5} />
             </button>
             <button
               type='button'
@@ -164,7 +160,7 @@ const HeroCarousel = ({ slides }: { slides: Slide[] }) => {
               onClick={() => go(() => api?.scrollNext())}
               className={cn(arrowClass, 'right-3 md:right-6')}
             >
-              <ChevronRight className='size-5 md:size-6' />
+              <ChevronRight className='size-5' strokeWidth={1.5} />
             </button>
             <div className='absolute inset-x-0 bottom-2 flex justify-center gap-2 md:bottom-4'>
               {slides.map((slide, index) => (
@@ -175,8 +171,8 @@ const HeroCarousel = ({ slides }: { slides: Slide[] }) => {
                   aria-current={index === selected}
                   onClick={() => go(() => api?.scrollTo(index))}
                   className={cn(
-                    'h-2 rounded-full bg-white/70 shadow transition-all',
-                    index === selected ? 'w-6 bg-brand-teal' : 'w-2'
+                    'h-0.5 bg-white/70 transition-all',
+                    index === selected ? 'w-8 bg-brand-ink' : 'w-4'
                   )}
                 />
               ))}

@@ -1,5 +1,4 @@
 import { Link } from '@/i18n/navigation';
-import { ArrowRightIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 // Home section title. Centred by default; `align='left'` puts the title on
@@ -36,13 +35,9 @@ const SectionHeading = ({
         {action && (
           <Link
             href={action.href}
-            className='group inline-flex h-10 w-fit shrink-0 items-center gap-2 rounded-full border border-brand-line bg-white px-5 text-sm font-bold text-brand-navy transition-colors hover:border-brand-teal hover:bg-brand-teal hover:text-white'
+            className='shrink-0 pb-1 text-sm tracking-[0.04em] text-brand-gray underline-offset-4 hover:text-brand-ink hover:underline md:text-base'
           >
             {action.label}
-            <ArrowRightIcon
-              className='size-4 transition-transform group-hover:translate-x-0.5'
-              aria-hidden='true'
-            />
           </Link>
         )}
       </div>

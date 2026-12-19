@@ -1,53 +1,43 @@
 import { useTranslations } from 'next-intl';
-import React from 'react';
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const STEPS = ['signIn', 'delivery', 'payment', 'placeOrder'] as const;
 
+// The design's step tabs: upper-case names, the current one in ink, done
+// ones with a tick, the rest in grey
 const CheckoutSteps = ({ current = 0 }) => {
   const t = useTranslations('checkout.steps');
   return (
-    <ol className='flex items-center gap-x-2 sm:gap-x-3'>
+    <ol className='flex items-center gap-x-6 overflow-x-auto border-b border-brand-line pb-3 [scrollbar-width:none] sm:gap-x-10 [&::-webkit-scrollbar]:hidden'>
       {STEPS.map((step, index) => {
         const done = index < current;
         const active = index === current;
         return (
-          <React.Fragment key={step}>
-            <li
-              aria-current={active ? 'step' : undefined}
-              className={cn(
-                'flex shrink-0 items-center gap-2 text-sm font-bold',
-                active
-                  ? 'text-brand-teal'
-                  : done
-                    ? 'text-brand-navy'
-                    : 'text-brand-gray'
-              )}
-            >
-              <span
-                className={cn(
-                  'flex size-7 items-center justify-center rounded-full border-2 text-xs',
-                  active && 'border-brand-teal bg-brand-teal text-white',
-                  done &&
-                    'border-brand-teal bg-brand-teal-soft text-brand-teal',
-                  !active && !done && 'border-brand-line'
-                )}
-              >
-                {done ? <Check className='size-4' /> : index + 1}
-              </span>
-              {/* Phones: only the current step is named, so it fits a line */}
-              <span className={cn(!active && 'sr-only sm:not-sr-only')}>
-                {t(step)}
-              </span>
-            </li>
-            {index < STEPS.length - 1 && (
-              <li
-                aria-hidden
-                className='h-0.5 min-w-2 flex-1 rounded-full bg-brand-line'
-              />
+          <li
+            key={step}
+            aria-current={active ? 'step' : undefined}
+            className={cn(
+              'flex shrink-0 items-center gap-1.5 text-sm uppercase tracking-[0.04em] md:text-base',
+              active
+                ? 'text-brand-ink'
+                : done
+                  ? 'text-brand-body'
+                  : 'text-brand-gray/70'
             )}
-          </React.Fragment>
+          >
+            {done ? (
+              <Check className='size-4' aria-hidden='true' />
+            ) : (
+              <span className='text-xs tabular-nums' aria-hidden='true'>
+                0{index + 1}
+              </span>
+            )}
+            {/* Phones: only the current step is named, so it fits a line */}
+            <span className={cn(!active && 'sr-only sm:not-sr-only')}>
+              {t(step)}
+            </span>
+          </li>
         );
       })}
     </ol>

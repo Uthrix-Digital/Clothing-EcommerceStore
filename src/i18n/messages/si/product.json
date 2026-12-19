@@ -1,6 +1,7 @@
 {
   "topPick": "ජනප්‍රිය",
   "soldOut": "විකිණී අවසන්",
+  "moreColors": "+{count}",
   "rated": "5 න් {value} ක ශ්‍රේණිගත කිරීමක්",
   "description": "විස්තරය",
   "reviewsCount": "සමාලෝචන ({count})",

@@ -34,14 +34,13 @@ const WatchlistButton = ({
       }
       title={watched ? t('remove') : t('save')}
       className={cn(
-        'flex size-9 items-center justify-center rounded-full border border-brand-line bg-white text-brand-navy transition hover:border-brand-rose hover:text-brand-rose focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal',
-        watched &&
-          'border-brand-rose bg-brand-rose text-white hover:text-white',
+        'flex size-9 items-center justify-center bg-white/90 text-brand-ink transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ink',
+        watched && 'bg-brand-ink text-white hover:bg-black',
         className
       )}
     >
       <Heart
-        className={cn('size-[18px]', watched && 'fill-current')}
+        className={cn('size-4', watched && 'fill-current')}
         strokeWidth={1.75}
       />
     </button>

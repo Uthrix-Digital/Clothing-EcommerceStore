@@ -36,14 +36,14 @@ const FaqPage = async () => {
         ]}
       />
       <div className='wrapper flex flex-col gap-8 !pb-24 !pt-10 md:!pt-16'>
-        <div className='mx-auto flex w-full max-w-3xl flex-col gap-3 rounded-[24px] border border-brand-line bg-white p-4 md:gap-4 md:rounded-[32px] md:p-8'>
+        <div className='mx-auto flex w-full max-w-3xl flex-col gap-3 border border-brand-line bg-white p-4 md:gap-4 md:p-8'>
           {faqs.map((item, i) => (
             <details
               key={item.q}
               open={i === 0}
               className='group rounded-2xl border border-brand-line bg-white transition-colors open:border-brand-teal/40 open:bg-brand-teal-soft/40'
             >
-              <summary className='flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-base font-bold text-brand-navy transition-colors hover:text-brand-teal md:text-lg [&::-webkit-details-marker]:hidden'>
+              <summary className='flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-base font-bold text-brand-navy transition-colors hover:opacity-70 md:text-lg [&::-webkit-details-marker]:hidden'>
                 <span>
                   {i + 1}. {item.q}
                 </span>

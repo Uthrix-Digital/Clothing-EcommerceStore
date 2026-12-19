@@ -19,25 +19,25 @@ const ProductListItem = ({ product, bag }: { product: Product; bag?: Bag }) => {
   const rating = Number(product.rating);
 
   return (
-    <article className='group flex gap-3 rounded-2xl border border-brand-line bg-white p-2 transition duration-300 hover:border-transparent hover:shadow-card sm:gap-6 sm:p-3'>
+    <article className='group flex gap-3 border-b border-brand-line pb-4 sm:gap-6 sm:pb-6'>
       <Link
         href={href}
         tabIndex={-1}
         aria-hidden='true'
-        className='relative aspect-square w-28 shrink-0 self-start overflow-hidden rounded-xl bg-muted sm:w-[200px]'
+        className='relative aspect-[4/5] w-28 shrink-0 self-start overflow-hidden border border-brand-line bg-brand-photo sm:w-[200px]'
       >
         <Image
           src={product.images[0]}
           alt={product.name}
           fill
           sizes='(min-width: 640px) 200px, 112px'
-          className='object-cover transition-transform duration-500 motion-safe:group-hover:scale-105'
+          className='object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.03]'
         />
         {(!inStock || product.isFeatured) && (
           <span
             className={cn(
-              'absolute left-2 top-2 rounded-full px-2 py-1 text-[10px] font-bold uppercase leading-none tracking-wide text-white sm:left-3 sm:top-3 sm:text-[11px]',
-              inStock ? 'bg-brand-orange' : 'bg-brand-rose'
+              'absolute left-2 top-2 px-2 py-1 text-[10px] font-medium uppercase leading-none tracking-[0.1em]',
+              inStock ? 'bg-white/90 text-brand-ink' : 'bg-brand-ink text-white'
             )}
           >
             {inStock ? t('topPick') : t('soldOut')}
@@ -50,14 +50,14 @@ const ProductListItem = ({ product, bag }: { product: Product; bag?: Bag }) => {
           href={href}
           className='rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
         >
-          <h3 className='line-clamp-2 text-[15px] font-bold leading-snug text-brand-navy transition-colors group-hover:text-brand-teal sm:text-lg'>
+          <h3 className='line-clamp-2 text-[15px] font-medium leading-snug text-brand-ink underline-offset-4 group-hover:underline sm:text-lg'>
             {product.name}
           </h3>
         </Link>
         <p
           className={cn(
-            'text-[15px] font-bold sm:text-base',
-            inStock ? 'text-brand-teal' : 'text-brand-gray'
+            'text-[15px] sm:text-base',
+            inStock ? 'text-brand-ink' : 'text-brand-gray'
           )}
         >
           {formatCurrency(product.price)}

@@ -9,7 +9,7 @@ import type { ProductVideo } from '@/features/products/videos';
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 
 const controlClass =
-  'flex size-9 items-center justify-center rounded-full border border-brand-line bg-white/90 text-brand-navy shadow-sm transition-colors hover:border-brand-teal hover:text-brand-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+  'flex size-9 items-center justify-center rounded-full border border-brand-line bg-white/90 text-brand-navy shadow-sm transition-colors hover:border-brand-teal hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 // A product clip in the gallery: plays muted on a loop while its slide is
 // showing and pauses when it isn't. Nothing loads until the slide is first

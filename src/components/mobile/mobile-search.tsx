@@ -26,15 +26,15 @@ const MobileSearch = () => {
         className={cn(headerIconClass, 'md:hidden')}
         aria-label={t('searchProducts')}
       >
-        <SearchIcon className='size-5' strokeWidth={1.9} />
+        <SearchIcon className='size-[18px]' strokeWidth={1.9} />
       </SheetTrigger>
       <SheetContent
         side='top'
-        className='p-6 pt-safe'
+        className='bg-[#F1F1EF] p-6 pt-safe'
         onSubmit={() => setOpen(false)}
       >
         <div className='flex flex-col gap-4 pt-4'>
-          <SheetTitle className='font-heading text-xl'>
+          <SheetTitle className='display-title text-xl'>
             {t('searchToys')}
           </SheetTitle>
           <SheetDescription className='sr-only'>

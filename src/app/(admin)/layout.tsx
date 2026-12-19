@@ -3,7 +3,7 @@ import { getMessages, setRequestLocale } from 'next-intl/server';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { DEFAULT_LOCALE, LOCALE_TAGS } from '@/i18n/locales';
 import { clientMessages } from '@/i18n/client-messages';
-import { quicksand } from '@/lib/fonts';
+import { archivo } from '@/lib/fonts';
 import { Toaster } from '@/components/ui/toaster';
 import RegisterServiceWorker from '@/components/pwa/register-sw';
 import OfflineBanner from '@/features/pwa/components/offline-banner';
@@ -20,7 +20,7 @@ export default async function AdminRootLayout({
 
   return (
     <html lang={LOCALE_TAGS[DEFAULT_LOCALE]} className='font-sans'>
-      <body className={`${quicksand.variable} font-sans antialiased`}>
+      <body className={`${archivo.variable} font-sans antialiased`}>
         <NextIntlClientProvider messages={clientMessages(messages)}>
           <SpeedInsights />
           {children}

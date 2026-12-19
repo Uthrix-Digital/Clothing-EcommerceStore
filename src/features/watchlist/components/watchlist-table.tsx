@@ -41,7 +41,7 @@ const WatchlistTable = ({
 
   return (
     <div className='flex flex-col gap-4'>
-      <div className='hidden grid-cols-[minmax(0,1fr)_140px_120px_200px_80px] items-center rounded-full border border-brand-line px-5 py-3 text-sm font-bold text-brand-navy lg:grid'>
+      <div className='hidden grid-cols-[minmax(0,1fr)_140px_120px_200px_80px] items-center border border-brand-line px-5 py-3 text-sm font-bold text-brand-navy lg:grid'>
         <span>{t('columns.product')}</span>
         <span>{t('columns.price')}</span>
         <span>{t('columns.stock')}</span>
@@ -69,7 +69,7 @@ const WatchlistTable = ({
                     className='object-cover'
                   />
                 </div>
-                <span className='hidden font-bold leading-snug text-brand-navy transition-colors group-hover:text-brand-teal lg:block'>
+                <span className='hidden font-bold leading-snug text-brand-navy transition-colors group-hover:underline lg:block'>
                   {product.name}
                 </span>
               </Link>
@@ -96,7 +96,7 @@ const WatchlistTable = ({
               </p>
               <p
                 className={cn(
-                  'col-start-2 w-fit rounded-full px-2.5 py-1 text-xs font-bold lg:col-start-auto',
+                  'col-start-2 w-fit px-2.5 py-1 text-xs font-bold lg:col-start-auto',
                   inStock
                     ? 'bg-brand-mint text-brand-green'
                     : 'bg-brand-rose/10 text-brand-rose'

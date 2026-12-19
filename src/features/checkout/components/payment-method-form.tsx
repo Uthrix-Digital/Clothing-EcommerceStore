@@ -115,7 +115,7 @@ const PaymentMethodForm = ({
                         <FormItem
                           key={paymentMethod}
                           className={cn(
-                            'flex items-center gap-3 space-y-0 rounded-[10px] border px-4 py-3.5 transition-colors',
+                            'flex items-center gap-3 space-y-0 border px-4 py-3.5 transition-colors',
                             selected
                               ? 'border-brand-teal bg-brand-teal/5'
                               : 'border-brand-line'
@@ -155,7 +155,7 @@ const PaymentMethodForm = ({
           <button
             type='submit'
             disabled={isPending}
-            className='flex h-12 items-center justify-center gap-2 rounded-full bg-brand-teal md:h-11 font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-70'
+            className='flex h-12 items-center justify-center gap-2 bg-brand-teal md:h-11 font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-70'
           >
             {isPending && <Loader className='size-4 animate-spin' />}
             {t('continueToReview')}

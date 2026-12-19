@@ -139,7 +139,7 @@ const BlogPostPage = async (props: { params: Promise<{ slug: string }> }) => {
                 <li key={t}>
                   <Link
                     href={`/blog?tag=${encodeURIComponent(t)}`}
-                    className='block rounded-full border border-brand-line px-3.5 py-1.5 text-xs font-semibold text-brand-body transition-colors hover:border-brand-teal hover:text-brand-teal'
+                    className='block border border-brand-line px-3.5 py-1.5 text-xs font-semibold text-brand-body transition-colors hover:border-brand-teal hover:opacity-70'
                   >
                     {t}
                   </Link>

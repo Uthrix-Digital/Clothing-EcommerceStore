@@ -1,19 +1,21 @@
-import { Noto_Sans_Sinhala, Quicksand } from 'next/font/google';
+import { Archivo, Noto_Sans_Sinhala } from 'next/font/google';
 import localFont from 'next/font/local';
 
-// The storefront's one Latin typeface: rounded and friendly, readable at
-// small sizes. Headings, prices and body text all use it (tailwind.config.ts).
-export const quicksand = Quicksand({
+// The storefront's one Latin typeface: a clean grotesque with a width
+// axis. Body text uses the normal width; the big editorial headings use the
+// expanded cut (font-stretch 125%, `.display-title` in globals.css), as in
+// the Figma design. Variable, so every weight and width is one file.
+export const archivo = Archivo({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-quicksand',
+  axes: ['wdth'],
+  variable: '--font-archivo',
   display: 'swap',
 });
 
-// Quicksand has no Sinhala letters. Only Sinhala pages add this font's
+// Archivo has no Sinhala letters. Only Sinhala pages add this font's
 // variable (app/[locale]/layout.tsx), and it is never preloaded, so English
-// pages never download it. In the font stack it comes after Quicksand: Latin
-// text keeps Quicksand and Sinhala letters use Noto.
+// pages never download it. In the font stack it comes after Archivo: Latin
+// text keeps Archivo and Sinhala letters use Noto.
 export const notoSansSinhala = Noto_Sans_Sinhala({
   subsets: ['sinhala'],
   weight: ['400', '500', '600', '700'],

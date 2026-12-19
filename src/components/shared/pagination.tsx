@@ -54,7 +54,7 @@ const Pagination = ({
         aria-label={t('previousPage')}
         disabled={current <= 1}
         onClick={() => goTo(current - 1)}
-        className='flex size-10 items-center justify-center rounded-full border border-brand-line bg-white text-brand-navy transition-colors hover:border-brand-teal hover:bg-brand-teal hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-brand-line disabled:hover:bg-white disabled:hover:text-brand-navy'
+        className='arrow-square disabled:cursor-not-allowed'
       >
         <ChevronLeftIcon className='size-4' />
       </button>
@@ -71,10 +71,10 @@ const Pagination = ({
             aria-current={p === current ? 'page' : undefined}
             onClick={() => p !== current && goTo(p)}
             className={cn(
-              'flex size-10 items-center justify-center rounded-full border text-sm font-bold transition-colors',
+              'flex size-10 items-center justify-center border text-sm transition-colors',
               p === current
-                ? 'border-brand-teal bg-brand-teal text-white'
-                : 'border-brand-line bg-white text-brand-navy hover:border-brand-teal hover:text-brand-teal'
+                ? 'border-brand-ink bg-brand-ink text-white'
+                : 'border-brand-line text-brand-ink hover:border-brand-ink'
             )}
           >
             {p}
@@ -86,7 +86,7 @@ const Pagination = ({
         aria-label={t('nextPage')}
         disabled={current >= totalPages}
         onClick={() => goTo(current + 1)}
-        className='flex size-10 items-center justify-center rounded-full border border-brand-line bg-white text-brand-navy transition-colors hover:border-brand-teal hover:bg-brand-teal hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-brand-line disabled:hover:bg-white disabled:hover:text-brand-navy'
+        className='arrow-square disabled:cursor-not-allowed'
       >
         <ChevronRightIcon className='size-4' />
       </button>

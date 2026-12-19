@@ -1,11 +1,11 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { MenuIcon } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
-import { headerIconClass } from '@/components/layout/header/styles';
+import { headerPlainIconClass } from '@/components/layout/header/styles';
+import { HamburgerIcon } from '@/components/layout/header/hamburger-icon';
 
 // The mobile / tablet menu: a slide-in sheet whose contents come from the
 // (server) header. It closes as soon as the user picks a link or searches,
@@ -35,14 +35,15 @@ const MobileMenu = ({
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
-        className={cn(headerIconClass, 'xl:hidden')}
+        className={cn(headerPlainIconClass, '-ml-1.5')}
         aria-label={t('openMenu')}
       >
-        <MenuIcon className='size-5' />
+        <HamburgerIcon />
       </SheetTrigger>
       <SheetContent
         ref={panelRef}
-        className={cn('p-6 outline-none', className)}
+        side='left'
+        className={cn('bg-[#F1F1EF] p-6 outline-none', className)}
         // The dialog would focus the search box first, which pops up the phone
         // keyboard. Focus the panel instead; Tab still reaches the search.
         initialFocus={panelRef}

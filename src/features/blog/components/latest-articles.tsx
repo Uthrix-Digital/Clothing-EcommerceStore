@@ -15,7 +15,7 @@ const LatestArticles = ({ posts }: { posts: BlogPostSummary[] }) => {
   if (posts.length === 0) return null;
 
   return (
-    <section className='wrapper flex flex-col gap-8 pb-16! pt-12! md:gap-8 md:pb-4!'>
+    <section className='wrapper flex flex-col gap-8 !pb-0 !pt-20 md:gap-10 md:!pt-32'>
       <SectionHeading
         title={t('latestTitle')}
         subtitle={t('latestSubtitle', { name: siteConfig.name.toUpperCase() })}
@@ -35,55 +35,52 @@ const ArticleCard = ({ post }: { post: BlogPostSummary }) => {
   const href = `/blog/${post.slug}`;
 
   return (
-    <Card className='group gap-4 border border-brand-line bg-white p-3 pb-5 shadow-none ring-0 transition-shadow hover:shadow-card'>
+    <Card className='group gap-4 rounded-none bg-transparent p-0 pb-2 shadow-none ring-0'>
       <div className='relative'>
         <Link
           href={href}
           prefetch={false}
           tabIndex={-1}
           aria-hidden='true'
-          className='relative block aspect-[594/320] overflow-hidden rounded-xl bg-muted'
+          className='relative block aspect-[594/380] overflow-hidden border border-brand-line bg-brand-photo'
         >
           <Image
             src={post.image}
             alt={post.title}
             fill
             sizes='(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw'
-            className='object-cover transition-transform duration-500 group-hover:scale-105'
+            className='object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]'
           />
         </Link>
-        <span className='pointer-events-none absolute left-3 top-3 rounded-md bg-brand-teal px-2.5 py-1 text-xs font-bold text-white'>
+        <span className='pointer-events-none absolute left-3 top-3 bg-white/90 px-2 py-1 text-[10px] font-medium uppercase tracking-[0.1em] text-brand-ink'>
           {post.category}
         </span>
       </div>
-      <CardContent className='flex flex-1 flex-col gap-3 px-1.5'>
-        <div className='flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-brand-gray'>
+      <CardContent className='flex flex-1 flex-col gap-3 px-0'>
+        <div className='flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-brand-gray'>
           <time dateTime={post.date} className='flex items-center gap-1.5'>
-            <CalendarDays
-              className='size-4 text-brand-teal'
-              aria-hidden='true'
-            />
+            <CalendarDays className='size-3.5' aria-hidden='true' />
             {formatPostDate(post.date, post.lang)}
           </time>
           <span className='flex items-center gap-1.5'>
-            <UserRound className='size-4 text-brand-teal' aria-hidden='true' />
+            <UserRound className='size-3.5' aria-hidden='true' />
             {t('by', { name: siteConfig.name })}
           </span>
         </div>
         <h3
           lang={LOCALE_TAGS[post.lang]}
-          className='line-clamp-2 text-lg font-bold leading-snug text-brand-navy transition-colors group-hover:text-brand-teal'
+          className='line-clamp-2 text-base font-medium leading-snug text-brand-ink underline-offset-4 group-hover:underline'
         >
           <Link href={href} prefetch={false}>
             {post.title}
           </Link>
         </h3>
       </CardContent>
-      <CardFooter className='px-1.5'>
+      <CardFooter className='border-0 bg-transparent px-0 py-0'>
         <Link
           href={href}
           prefetch={false}
-          className='inline-flex items-center gap-1.5 text-sm font-bold text-brand-navy transition-colors hover:text-brand-teal'
+          className='inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.1em] text-brand-ink transition-colors hover:opacity-70'
         >
           {t('readMore')}
           <ArrowRightIcon className='size-4' aria-hidden='true' />

@@ -12,7 +12,7 @@ import { emailHref, phoneHref, siteConfig } from '@/config/site';
 import { FREE_SHIPPING_THRESHOLD } from '@/features/bag/pricing';
 import { formatCurrency } from '@/lib/utils';
 
-// Thin teal strip above the header: contact details, the free shipping
+// Thin black strip above the header: contact details, the free shipping
 // offer and the account links. Phones show only the offer (the tab bar has
 // sign-in).
 const Toolbar = async () => {
@@ -23,8 +23,8 @@ const Toolbar = async () => {
   ]);
 
   return (
-    <div className='w-full bg-brand-teal text-[13px] font-medium text-white'>
-      <div className='wrapper flex h-10 items-center justify-center gap-6 !py-0 md:justify-between'>
+    <div className='w-full bg-brand-ink text-[11px] uppercase tracking-[0.12em] text-white/90'>
+      <div className='wrapper flex h-9 items-center justify-center gap-6 !py-0 md:justify-between'>
         <div className='hidden items-center gap-6 lg:flex'>
           <a
             href={phoneHref}
@@ -42,12 +42,12 @@ const Toolbar = async () => {
           </a>
         </div>
         <p className='flex items-center gap-2'>
-          <TruckIcon className='size-4' aria-hidden='true' />
+          <TruckIcon className='size-3.5' aria-hidden='true' />
           <span>
             {tHeader.rich('freeShipping', {
               amount: formatCurrency(FREE_SHIPPING_THRESHOLD, { cents: false }),
               strong: (chunks) => (
-                <strong className='font-bold text-white underline decoration-brand-yellow decoration-2 underline-offset-4'>
+                <strong className='font-semibold text-white underline decoration-white/50 underline-offset-4'>
                   {chunks}
                 </strong>
               ),

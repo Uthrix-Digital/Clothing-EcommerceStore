@@ -66,7 +66,7 @@ describe('client messages', () => {
       Record<string, unknown>
     >;
     expect(picked.home.carousel).toEqual(en.home.carousel);
-    expect(picked.home.hero).toBeUndefined();
+    expect(picked.home.about).toBeUndefined();
     expect(picked.bag).toEqual(en.bag);
   });
 });

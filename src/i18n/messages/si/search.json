@@ -11,20 +11,21 @@
     "rating": "ඉහළම ශ්‍රේණිගත"
   },
   "filters": "පෙරහන්",
+  "bestSellers": "වැඩිපුරම අලෙවි",
   "filtersDescription": "කාණ්ඩය සහ මිල අනුව භාණ්ඩ පෙරන්න",
   "meta": {
     "search": "සොයන්න",
     "query": "“{q}”",
     "inCategory": "{category} තුළ",
     "price": "(මිල {price})",
-    "newArrivals": "{name} හි අලුත්ම සෙල්ලම් බඩු. {tagline}",
-    "agesTitle": "වයස {ages} සඳහා සෙල්ලම් බඩු සහ තෑගි",
-    "agesDescription": "වයස {ages} දරුවන් සඳහා සෙල්ලම් බඩු සහ තෑගි {name} වෙතින් මිලදී ගන්න. {tagline} ශ්‍රී ලංකාව පුරා බෙදාහැරීම.",
-    "subDescription": "බිළිඳුන් සහ දරුවන් සඳහා {sub} ({category}) {name} වෙතින් මිලදී ගන්න. {tagline} ශ්‍රී ලංකාව පුරා බෙදාහැරීම, Cash On Delivery හෝ Bank Transfer .",
-    "categoryTitle": "ශ්‍රී ලංකාවේ දරුවන් සඳහා {category}",
-    "categoryDescription": "බිළිඳුන් සහ දරුවන් සඳහා {category} {name} වෙතින් මිලදී ගන්න. {tagline} ශ්‍රී ලංකාව පුරා බෙදාහැරීම, Cash On Delivery හෝ Bank Transfer .",
-    "allTitle": "ශ්‍රී ලංකාවේ දරුවන් සඳහා සියලු සෙල්ලම් බඩු සහ තෑගි",
-    "allDescription": "{name} හි බිළිඳුන් සහ දරුවන් සඳහා වූ සෑම සෙල්ලම් බඩුවක්ම සහ තෑග්ගක්ම බලන්න. {tagline} ශ්‍රී ලංකාව පුරා බෙදාහැරීම, Cash On Delivery හෝ Bank Transfer ."
+    "newArrivals": "{name} හි අලුත්ම විලාසිතා. {tagline}",
+    "agesTitle": "වයස {ages} සඳහා ළමා ඇඳුම්",
+    "agesDescription": "වයස {ages} දරුවන් සඳහා ඇඳුම් {name} වෙතින් මිලදී ගන්න. {tagline} ශ්‍රී ලංකාව පුරා බෙදාහැරීම.",
+    "subDescription": "{sub} ({category}) {name} වෙතින් මිලදී ගන්න. {tagline} ශ්‍රී ලංකාව පුරා බෙදාහැරීම, Cash On Delivery හෝ Bank Transfer .",
+    "categoryTitle": "ශ්‍රී ලංකාවේ {category} ඇඳුම් මාර්ගගතව",
+    "categoryDescription": "{category} {name} වෙතින් මිලදී ගන්න. {tagline} ශ්‍රී ලංකාව පුරා බෙදාහැරීම, Cash On Delivery හෝ Bank Transfer .",
+    "allTitle": "ශ්‍රී ලංකාවේ සියලු බ්‍රෑන්ඩ් ඇඳුම් මාර්ගගතව",
+    "allDescription": "{name} හි පිරිමි, කාන්තා සහ ළමුන් සඳහා වූ සෑම විලාසිතාවක්ම බලන්න. {tagline} ශ්‍රී ලංකාව පුරා බෙදාහැරීම, Cash On Delivery හෝ Bank Transfer ."
   },
   "resultsFor": "“{q}” සඳහා ප්‍රතිඵල",
   "ages": "වයස {ages}",
@@ -43,7 +44,7 @@
   "listView": "ලැයිස්තු දසුන",
   "removeFilter": "පෙරහන ඉවත් කරන්න",
   "clearAll": "සියල්ල ඉවත් කරන්න",
-  "noToys": "සෙල්ලම් බඩු හමු නොවීය",
+  "noToys": "භාණ්ඩ හමු නොවීය",
   "noToysHint": "වෙනත් කාණ්ඩයක් හෝ වයසක් උත්සාහ කරන්න, නැතහොත් මිල පරාසය පුළුල් කරන්න.",
-  "showAll": "සියලු සෙල්ලම් බඩු පෙන්වන්න"
+  "showAll": "සියලු භාණ්ඩ පෙන්වන්න"
 }

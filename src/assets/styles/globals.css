@@ -94,25 +94,50 @@
 }
 
 @utility section-title {
-  @apply font-heading font-bold text-[26px] leading-[1.2] tracking-tight text-brand-navy md:text-[34px];
+  @apply font-heading text-[28px] font-black uppercase leading-[0.95] tracking-[-0.01em] text-brand-ink [font-stretch:125%] md:text-[44px];
 }
 
 @utility section-subtitle {
-  @apply text-[15px] font-medium leading-[1.6] text-brand-body md:text-base;
+  @apply text-[15px] leading-[1.6] tracking-[0.01em] text-brand-body md:text-base;
 }
 
-/* Shared storefront surfaces from the redesign */
+/* Big editorial headings from the Figma design: heavy, expanded, upper case */
+@utility display-title {
+  @apply font-display font-black uppercase leading-[0.92] tracking-[-0.01em] text-brand-ink [font-stretch:125%];
+}
+
+/* Small upper-case label (filters, card titles, checkout headings) */
+@utility eyebrow {
+  @apply text-xs font-medium uppercase tracking-[0.08em] text-brand-ink;
+}
+
+/* Shared storefront surfaces */
 @utility card-surface {
-  @apply rounded-2xl border border-brand-line bg-white;
+  @apply border border-brand-line bg-white/60;
 }
+/* Round black icon button in the header (heart, account, cart) */
 @utility icon-circle {
-  @apply inline-flex size-11 items-center justify-center rounded-full border border-brand-line bg-white text-brand-navy transition-colors hover:border-brand-teal hover:text-brand-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring;
+  @apply inline-flex size-11 items-center justify-center rounded-full bg-brand-ink text-white transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2;
 }
+/* Primary call to action: a flat grey block with black text that turns
+   black on hover ("Go To Shop", "Add", "Continue" in the design) */
 @utility btn-pill {
-  @apply inline-flex h-11 items-center justify-center gap-2 rounded-full bg-brand-teal px-6 text-sm font-bold text-white transition-colors hover:bg-brand-teal-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60;
+  @apply inline-flex h-11 items-center justify-center gap-3 bg-[#D9D9D7] px-6 text-sm font-medium tracking-[0.02em] text-brand-ink transition-colors hover:bg-brand-ink hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60;
+}
+/* Solid black version for the strongest action on a page */
+@utility btn-pill-dark {
+  @apply inline-flex h-11 items-center justify-center gap-3 bg-brand-ink px-6 text-sm font-medium tracking-[0.02em] text-white transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60;
 }
 @utility btn-pill-light {
-  @apply inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-brand-navy shadow-soft transition-colors hover:bg-brand-navy hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2;
+  @apply inline-flex h-11 items-center justify-center gap-3 border border-brand-ink bg-transparent px-6 text-sm font-medium tracking-[0.02em] text-brand-ink transition-colors hover:bg-brand-ink hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2;
+}
+/* Square outlined arrow buttons of the carousels */
+@utility arrow-square {
+  @apply inline-flex size-10 items-center justify-center border border-brand-ink/70 bg-transparent text-brand-ink transition-colors hover:bg-brand-ink hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:border-brand-line disabled:text-brand-gray/60;
+}
+/* Small outlined chip (sizes, category shortcuts) */
+@utility chip {
+  @apply inline-flex h-9 min-w-9 items-center justify-center border border-brand-line bg-transparent px-3 text-xs uppercase tracking-[0.04em] text-brand-body transition-colors hover:border-brand-ink hover:text-brand-ink aria-[current=page]:border-brand-ink aria-[current=page]:text-brand-ink aria-pressed:border-brand-ink aria-pressed:text-brand-ink;
 }
 
 @utility h1-bold {
@@ -250,32 +275,52 @@
 
 @layer base {
   :root {
-    /* KOKOKIDS palette (tailwind.config.ts `brand` has the hex values) */
-    --background: 0 0% 100%;
-    --foreground: 193 59% 16%; /* navy #113742 */
-    --card: 0 0% 100%;
-    --card-foreground: 193 59% 16%;
+    /* Monochrome palette (tailwind.config.ts `brand` has the hex values) */
+    --background: 60 6% 94%; /* paper #F1F1EF */
+    --foreground: 0 0% 7%; /* ink #111 */
+    --card: 60 9% 97%;
+    --card-foreground: 0 0% 7%;
     --popover: 0 0% 100%;
-    --popover-foreground: 193 59% 16%;
-    --primary: 176 100% 26%; /* teal #00857C (AA with white text) */
+    --popover-foreground: 0 0% 7%;
+    --primary: 0 0% 7%; /* ink, white text passes AAA */
     --primary-foreground: 0 0% 100%;
-    --secondary: 173 52% 94%; /* soft teal #E6F7F5 */
-    --secondary-foreground: 193 59% 16%;
-    --muted: 192 29% 97%; /* #F4F8F9 */
-    --muted-foreground: 193 13% 41%; /* #5A6F75 */
-    --accent: 173 52% 94%;
-    --accent-foreground: 193 59% 16%;
-    --destructive: 358 75% 59%; /* #E5484D */
+    --secondary: 60 3% 85%; /* button grey #D9D9D7 */
+    --secondary-foreground: 0 0% 7%;
+    --muted: 60 4% 91%;
+    --muted-foreground: 0 0% 36%;
+    --accent: 60 4% 89%;
+    --accent-foreground: 0 0% 7%;
+    --destructive: 4 71% 41%; /* #B3261E */
     --destructive-foreground: 0 0% 100%;
-    --border: 192 22% 91%; /* #E3EBED */
-    --input: 192 22% 91%;
-    --ring: 176 100% 26%;
-    --chart-1: 176 100% 26%;
-    --chart-2: 51 94% 49%;
-    --chart-3: 29 98% 52%;
-    --chart-4: 133 67% 37%;
-    --chart-5: 176 99% 37%;
+    --border: 60 3% 83%; /* #D6D6D4 */
+    --input: 60 3% 80%;
+    --ring: 0 0% 7%;
+    --chart-1: 0 0% 7%;
+    --chart-2: 235 69% 39%;
+    --chart-3: 0 0% 45%;
+    --chart-4: 132 40% 30%;
+    --chart-5: 0 0% 70%;
     --radius: 0.75rem;
+  }
+
+  /* Storefront only (class on <html> in app/[locale]/layout.tsx): square
+     corners everywhere except true circles (rounded-full), and the paper
+     background with a faint grain, as in the Figma design. The admin keeps
+     its rounded panels. */
+  .store {
+    --radius: 0rem;
+    --radius-xs: 0px;
+    --radius-sm: 0px;
+    --radius-md: 0px;
+    --radius-lg: 0px;
+    --radius-xl: 0px;
+    --radius-2xl: 0px;
+    --radius-3xl: 0px;
+    --radius-4xl: 0px;
+  }
+  .store body {
+    background-color: #f1f1ef;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 }
 

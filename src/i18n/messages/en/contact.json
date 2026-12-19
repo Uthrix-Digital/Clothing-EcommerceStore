@@ -1,13 +1,12 @@
 {
-  "metaTitle": "Contact us about orders, delivery and toys",
-  "metaDescription": "Questions about an order, delivery or a toy? Call, WhatsApp or email the {name} team, {days}, {time}, anywhere in Sri Lanka.",
+  "metaTitle": "Contact us about orders, delivery and sizing",
+  "metaDescription": "Questions about an order, delivery or sizing? Call, WhatsApp or email the {name} team, {days}, {time}, anywhere in Sri Lanka.",
   "title": "Contact us",
   "crumb": "Contact",
   "phone": "Phone number",
   "email": "Email",
   "hours": "Support hours",
   "getInTouch": "Get in touch",
-  "imageAlt": "Illustrated toys: a rocket, teddy bear, kite, rubber duck and rainbow",
   "hereToHelp": "We're here to help",
   "onlineOnly": "We're an online-only store. Send us a message and we'll get back to you soon.",
   "form": {

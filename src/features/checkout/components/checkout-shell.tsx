@@ -30,7 +30,7 @@ const CheckoutShell = ({
       />
       <div className='wrapper flex flex-col gap-8 !pb-20 !pt-8 md:!pt-12'>
         {step !== undefined && (
-          <div className='rounded-2xl border border-brand-line bg-white px-4 py-2.5 sm:rounded-full sm:px-6'>
+          <div className='rounded-2xl border border-brand-line bg-white px-4 py-2.5 sm: sm:px-6'>
             <CheckoutSteps current={step} />
           </div>
         )}

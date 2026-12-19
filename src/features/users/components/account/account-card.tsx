@@ -83,9 +83,9 @@ export const Field = ({
 );
 
 export const primaryButtonClass =
-  'inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand-teal px-5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-70';
+  'inline-flex h-10 items-center justify-center gap-2 bg-brand-teal px-5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-70';
 
 export const outlineButtonClass =
-  'inline-flex h-10 items-center justify-center gap-2 rounded-full border border-brand-line bg-white px-5 text-sm font-bold text-brand-ink transition-colors hover:border-brand-teal hover:text-brand-teal disabled:opacity-70';
+  'inline-flex h-10 items-center justify-center gap-2 border border-brand-line bg-white px-5 text-sm font-bold text-brand-ink transition-colors hover:border-brand-teal hover:opacity-70 disabled:opacity-70';
 
 export default AccountCard;

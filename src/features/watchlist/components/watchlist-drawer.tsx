@@ -25,7 +25,7 @@ import {
 } from '@/components/layout/header/styles';
 
 const footerButtonClass =
-  'flex h-12 items-center justify-center rounded-full bg-brand-teal font-bold text-white transition-colors hover:bg-brand-teal-deep';
+  'flex h-12 items-center justify-center bg-brand-teal font-bold text-white transition-colors hover:bg-brand-teal-deep';
 
 // Header heart: opens the saved products in a panel on the right, like the
 // bag drawer, with the full /watchlist page one click away.
@@ -44,15 +44,15 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
         aria-label={t('trigger', { count })}
         className={headerIconClass}
       >
-        <Heart className='size-5' strokeWidth={1.9} />
+        <Heart className='size-[18px]' strokeWidth={1.9} />
         {count > 0 && (
           <span className={headerBadgeClass}>{count > 9 ? '9+' : count}</span>
         )}
       </DrawerTrigger>
-      <DrawerContent className='h-full w-full max-w-sm rounded-none rounded-l-[10px] outline-none [--drawer-inset:0px]'>
+      <DrawerContent className='h-full w-full max-w-sm rounded-none bg-[#F1F1EF] outline-none [--drawer-inset:0px]'>
         <DrawerHeader className='flex-row items-start justify-between gap-4 px-6 pb-4 pt-4 text-left'>
           <div className='grid gap-1.5'>
-            <DrawerTitle className='font-heading text-2xl'>
+            <DrawerTitle className='display-title text-2xl'>
               {t('title')}
             </DrawerTitle>
             <DrawerDescription>
@@ -63,7 +63,7 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
                   : tc('items', { count })}
             </DrawerDescription>
           </div>
-          <DrawerClose className='inline-flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-brand-line text-brand-ink transition-colors hover:bg-brand-teal/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
+          <DrawerClose className='inline-flex size-10 shrink-0 items-center justify-center border border-brand-line text-brand-ink transition-colors hover:border-brand-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
             <XIcon className='size-5' />
             <span className='sr-only'>{t('close')}</span>
           </DrawerClose>
@@ -78,7 +78,7 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
                 render={
                   <Link
                     href={`/sign-in?callbackUrl=${encodeURIComponent(pathname)}`}
-                    className='rounded-full bg-brand-teal px-6 py-2.5 font-bold text-white'
+                    className='btn-pill-dark'
                   />
                 }
                 nativeButton={false}
@@ -87,12 +87,7 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
               </DrawerClose>
             ) : (
               <DrawerClose
-                render={
-                  <Link
-                    href='/search'
-                    className='rounded-full bg-brand-teal px-6 py-2.5 font-bold text-white'
-                  />
-                }
+                render={<Link href='/search' className='btn-pill-dark' />}
                 nativeButton={false}
               >
                 {t('startShopping')}
@@ -112,7 +107,7 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
                     render={
                       <Link
                         href={`/product/${item.slug}`}
-                        className='relative size-20 shrink-0 overflow-hidden rounded-[10px] border border-brand-line bg-white'
+                        className='relative h-24 w-20 shrink-0 overflow-hidden border border-brand-line bg-brand-photo'
                       />
                     }
                     nativeButton={false}
@@ -131,7 +126,7 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
                         render={
                           <Link
                             href={`/product/${item.slug}`}
-                            className='line-clamp-2 font-semibold leading-tight text-brand-ink hover:text-brand-teal'
+                            className='line-clamp-2 font-medium leading-tight text-brand-ink hover:underline'
                           />
                         }
                         nativeButton={false}
@@ -168,7 +163,7 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
                         render={
                           <Link
                             href={`/product/${item.slug}`}
-                            className='inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-brand-teal px-4 text-sm font-bold text-white transition-colors hover:bg-brand-teal-deep'
+                            className='inline-flex h-10 w-full items-center justify-center gap-2 bg-brand-teal px-4 text-sm font-bold text-white transition-colors hover:bg-brand-teal-deep'
                           />
                         }
                         nativeButton={false}

@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { getSession } from '@/lib/auth/guards';
 import { signOutUser } from '@/features/auth/actions';
-import { Button } from '@/components/ui/button';
+import { headerIconClass } from '@/components/layout/header/styles';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,7 +22,7 @@ import {
 import { cn } from '@/lib/utils';
 import Avatar from '@/components/shared/avatar';
 
-const menuItemClass = 'cursor-pointer gap-3 rounded-lg px-3 py-2.5';
+const menuItemClass = 'cursor-pointer gap-3 px-3 py-2.5';
 
 const UserButton = async () => {
   const session = await getSession();
@@ -30,9 +30,14 @@ const UserButton = async () => {
 
   if (!session) {
     return (
-      <Button render={<Link href='/sign-in' />} nativeButton={false}>
-        <UserIcon /> {t('signIn')}
-      </Button>
+      <Link
+        href='/sign-in'
+        aria-label={t('signIn')}
+        title={t('signIn')}
+        className={headerIconClass}
+      >
+        <UserIcon className='size-[18px]' strokeWidth={1.9} />
+      </Link>
     );
   }
 
@@ -43,7 +48,10 @@ const UserButton = async () => {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={t('menu')}
-        className='rounded-full ring-offset-2 ring-offset-background transition hover:ring-2 hover:ring-brand-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal data-popup-open:ring-2 data-popup-open:ring-brand-teal'
+        className={cn(
+          headerIconClass,
+          'overflow-hidden data-popup-open:ring-2 data-popup-open:ring-brand-ink data-popup-open:ring-offset-2'
+        )}
       >
         <Avatar name={name} image={image} size={32} />
       </DropdownMenuTrigger>
@@ -51,7 +59,7 @@ const UserButton = async () => {
       <DropdownMenuContent
         align='end'
         sideOffset={10}
-        className='w-72 rounded-xl p-2 shadow-lg'
+        className='w-72 rounded-none p-2 shadow-lg'
       >
         <div className='flex items-center gap-3 px-3 py-2.5 font-normal'>
           <Avatar name={name} image={image} size={40} />
@@ -59,7 +67,7 @@ const UserButton = async () => {
             <div className='flex items-center gap-2'>
               <p className='truncate text-sm font-bold'>{name}</p>
               {isAdmin && (
-                <span className='shrink-0 rounded-full bg-brand-teal/10 px-2 py-0.5 text-[11px] font-bold text-brand-teal'>
+                <span className='shrink-0 bg-brand-ink px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white'>
                   {t('admin')}
                 </span>
               )}

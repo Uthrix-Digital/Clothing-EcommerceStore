@@ -45,7 +45,7 @@ export const ADDRESS_FIELDS: {
 
 // 16px text below md: iOS zooms into any field with smaller text
 export const checkoutInputClass =
-  'h-12 w-full rounded-xl border border-brand-line bg-white px-4 text-base text-brand-navy md:h-11 md:text-sm placeholder:text-brand-gray focus:border-brand-teal focus:outline-none focus:ring-2 focus:ring-brand-teal/15';
+  'h-12 w-full border border-brand-ink/25 bg-transparent px-5 text-base text-brand-ink md:h-11 md:text-sm placeholder:text-brand-gray focus:border-brand-ink focus:outline-none focus:ring-1 focus:ring-brand-ink';
 
 // The address and phone are prefilled from the account; saving updates it
 const ShippingAddressForm = ({
@@ -107,7 +107,7 @@ const ShippingAddressForm = ({
                   <FormItem
                     className={cn('space-y-2', !f.half && 'sm:col-span-2')}
                   >
-                    <FormLabel className='text-base font-normal text-brand-ink'>
+                    <FormLabel className='text-xs font-normal uppercase tracking-[0.08em] text-brand-ink'>
                       {t(`fields.${f.name}.label`)} *
                     </FormLabel>
                     <FormControl>
@@ -129,7 +129,7 @@ const ShippingAddressForm = ({
               name='phone'
               render={({ field }) => (
                 <FormItem className='space-y-2 sm:col-span-2'>
-                  <FormLabel className='text-base font-normal text-brand-ink'>
+                  <FormLabel className='text-xs font-normal uppercase tracking-[0.08em] text-brand-ink'>
                     {t('phone')} *
                   </FormLabel>
                   <div className='relative'>
@@ -159,7 +159,7 @@ const ShippingAddressForm = ({
           <button
             type='submit'
             disabled={isPending}
-            className='flex h-12 items-center justify-center gap-2 rounded-full bg-brand-teal md:h-11 font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-70'
+            className='flex h-12 items-center justify-center gap-2 bg-brand-teal md:h-11 font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-70'
           >
             {isPending && <Loader className='size-4 animate-spin' />}
             {t('continueToPayment')}

@@ -24,9 +24,11 @@ export const CLIENT_NAMESPACES = [
   'contact',
   'home.carousel',
   'home.grid',
+  'home.hero',
+  'home.newThisWeek',
+  'home.collections',
   'home.newsletter',
   'home.testimonials',
-  'home.topPicks',
 ] as const;
 
 type Tree = { [key: string]: string | Tree };

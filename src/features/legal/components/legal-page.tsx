@@ -17,7 +17,7 @@ const LegalPage = ({
         crumbs={[{ label: t('common.home'), href: '/' }, { label: title }]}
       />
       <div className='wrapper flex flex-col gap-8 !pb-24 !pt-8 md:!pt-14'>
-        <p className='w-fit rounded-full bg-brand-teal-soft px-4 py-1.5 text-sm font-semibold text-brand-navy'>
+        <p className='w-fit bg-brand-teal-soft px-4 py-1.5 text-sm font-semibold text-brand-navy'>
           {t('legal.lastUpdated', {
             // A calendar date: format it as stored, in UTC
             date: format.dateTime(new Date(updated), {
@@ -40,7 +40,7 @@ const LegalPage = ({
                 <li key={s.id}>
                   <a
                     href={`#${s.id}`}
-                    className='flex gap-2 font-medium text-brand-body transition-colors hover:text-brand-teal'
+                    className='flex gap-2 font-medium text-brand-body transition-colors hover:opacity-70'
                   >
                     <span className='w-5 shrink-0 text-brand-gray'>
                       {i + 1}.

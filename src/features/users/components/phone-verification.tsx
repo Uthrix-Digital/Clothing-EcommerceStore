@@ -80,7 +80,7 @@ const PhoneVerification = ({ phone }: { phone: string }) => {
   const codeError = validationMessage(form.formState.errors.code?.message);
 
   return (
-    <div className='flex flex-col gap-4 rounded-[10px] border border-brand-line bg-[#f7f7f6] p-4'>
+    <div className='flex flex-col gap-4 border border-brand-line bg-[#f7f7f6] p-4'>
       <div className='flex items-start gap-3'>
         <MessageSquareIcon
           className='mt-0.5 size-5 shrink-0 text-brand-teal'

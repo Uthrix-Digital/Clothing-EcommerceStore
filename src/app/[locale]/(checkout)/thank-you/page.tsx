@@ -22,9 +22,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const primaryButton =
-  'flex h-12 items-center justify-center rounded-full bg-brand-teal px-8 font-bold text-white transition-colors hover:bg-brand-teal-deep md:h-11';
+  'flex h-12 items-center justify-center bg-brand-teal px-8 font-bold text-white transition-colors hover:bg-brand-teal-deep md:h-11';
 const secondaryButton =
-  'flex h-12 items-center justify-center rounded-full border border-brand-line px-8 font-bold text-brand-teal transition-colors hover:border-brand-teal md:h-11';
+  'flex h-12 items-center justify-center border border-brand-line px-8 font-bold text-brand-teal transition-colors hover:border-brand-teal md:h-11';
 
 // The signed-in customer's just-placed order (see getRecentOrderIdForUser).
 // A signed-out visitor signs in and comes back here.

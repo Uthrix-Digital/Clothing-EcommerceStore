@@ -1,90 +1,73 @@
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
-import SectionHeading from '@/features/home/components/section-heading';
+import { siteConfig } from '@/config/site';
 import { GalleryPhotoView } from '@/features/banners/types';
+import { cn } from '@/lib/utils';
 
-type Photo = GalleryPhotoView & { objectPosition?: string };
-
-type DefaultPhotoKey = `gallery.photo${1 | 2 | 3 | 4}`;
-
-// Shown until an admin makes a photo live (/admin/banners/photoshoots).
-// `alt` holds a home.* message key.
-const DEFAULT_PHOTOS: Photo[] = [
-  {
-    id: 'photo-1',
-    image: '/images/home/photo-1.jpg',
-    alt: 'gallery.photo1',
-    link: null,
-  },
-  {
-    id: 'photo-2',
-    image: '/images/home/photo-2.jpg',
-    alt: 'gallery.photo2',
-    link: null,
-  },
-  {
-    id: 'photo-3',
-    image: '/images/home/photo-3.jpg',
-    alt: 'gallery.photo3',
-    link: null,
-  },
-  {
-    id: 'photo-4',
-    image: '/images/home/photo-4.jpg',
-    alt: 'gallery.photo4',
-    link: null,
-    objectPosition: '79% center',
-  },
-];
-
-const PhotoGallery = ({ photos }: { photos: GalleryPhotoView[] }) => {
-  const t = useTranslations('home');
-  const shown: Photo[] =
-    photos.length > 0
-      ? photos
-      : DEFAULT_PHOTOS.map((photo) => ({
-          ...photo,
-          alt: t(photo.alt as DefaultPhotoKey),
-        }));
+// "Our approach to fashion design": a short statement over a staggered row
+// of photos, from the Figma design. The photos are the admin's photoshoot
+// gallery (/admin/banners/photoshoots); until one is live, `fallback` (the
+// newest product photos, linking to their products) fills the row.
+const PhotoGallery = ({
+  photos,
+  fallback,
+}: {
+  photos: GalleryPhotoView[];
+  fallback: GalleryPhotoView[];
+}) => {
+  const t = useTranslations('home.approach');
+  const shown = (photos.length > 0 ? photos : fallback).slice(0, 8);
 
   return (
-    <section className='wrapper flex flex-col gap-10 !pb-0 !pt-16 md:gap-12 md:!pt-24'>
-      <SectionHeading
-        title={t('gallery.title')}
-        subtitle={t('gallery.subtitle')}
-      />
-      <div className='grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5'>
-        {shown.map((photo) => {
-          const image = (
-            <Image
-              src={photo.image}
-              alt={photo.alt}
-              fill
-              sizes='(min-width: 1280px) 290px, (min-width: 768px) 25vw, 50vw'
-              className='object-cover transition-transform duration-500 hover:scale-105'
-              style={{ objectPosition: photo.objectPosition ?? 'center' }}
-            />
-          );
-
-          return photo.link ? (
-            <Link
-              key={photo.id}
-              href={photo.link}
-              className='relative block aspect-square overflow-hidden rounded-2xl'
-            >
-              {image}
-            </Link>
-          ) : (
-            <div
-              key={photo.id}
-              className='relative aspect-square overflow-hidden rounded-2xl'
-            >
-              {image}
-            </div>
-          );
-        })}
+    <section className='flex flex-col gap-12 overflow-hidden !pb-0 !pt-20 md:gap-24 md:!pt-32'>
+      <div className='wrapper flex flex-col items-center gap-4 !py-0 text-center'>
+        <h2 className='text-[26px] font-normal uppercase leading-[1.05] tracking-[0.01em] text-brand-ink [font-stretch:115%] md:text-5xl'>
+          {t('title')}
+        </h2>
+        <p className='max-w-2xl text-sm leading-relaxed tracking-[0.06em] text-brand-ink/80 md:text-base'>
+          {t('text', { name: siteConfig.name })}
+        </p>
       </div>
+      {shown.length > 0 && (
+        <div className='wrapper !py-0'>
+          <ul className='-mr-5 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 [scrollbar-width:none] md:mr-0 md:grid md:grid-cols-4 md:gap-9 md:overflow-visible md:pb-0 [&::-webkit-scrollbar]:hidden'>
+            {shown.map((photo, index) => {
+              const image = (
+                <Image
+                  src={photo.image}
+                  alt={photo.alt}
+                  fill
+                  sizes='(min-width: 1280px) 300px, (min-width: 768px) 25vw, 60vw'
+                  className='object-cover transition-transform duration-700 ease-out motion-safe:hover:scale-[1.03]'
+                />
+              );
+              const frame =
+                'relative block aspect-[316/388] overflow-hidden border border-brand-line bg-brand-photo';
+
+              return (
+                <li
+                  key={photo.id}
+                  className={cn(
+                    'w-[60%] shrink-0 snap-start sm:w-[40%] md:w-auto',
+                    // Staggered like the design: every other photo sits lower
+                    index % 2 === 1 && 'md:mt-[72px]',
+                    index % 4 === 3 && 'md:mt-[104px]'
+                  )}
+                >
+                  {photo.link ? (
+                    <Link href={photo.link} className={frame}>
+                      {image}
+                    </Link>
+                  ) : (
+                    <div className={frame}>{image}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
     </section>
   );
 };

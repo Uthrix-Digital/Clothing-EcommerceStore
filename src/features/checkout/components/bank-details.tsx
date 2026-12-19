@@ -67,7 +67,7 @@ const BankDetails = ({
   return (
     <div className='flex flex-col gap-3'>
       {amount && (
-        <dl className='rounded-[10px] bg-brand-teal/5 px-4 py-1 text-sm'>
+        <dl className=' bg-brand-teal/5 px-4 py-1 text-sm'>
           {/* Copy the plain number: banking apps don't accept "Rs" or commas */}
           <Row
             label={t('amount')}
@@ -82,7 +82,7 @@ const BankDetails = ({
       {accounts.map((account) => (
         <dl
           key={account.id}
-          className='flex flex-col divide-y divide-brand-line rounded-[10px] bg-brand-teal/5 px-4 py-1 text-sm'
+          className='flex flex-col divide-y divide-brand-line bg-brand-teal/5 px-4 py-1 text-sm'
         >
           <Row label={t('bank')} value={account.bankName} />
           {account.branch && <Row label={t('branch')} value={account.branch} />}

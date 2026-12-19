@@ -55,7 +55,7 @@ const StatusBadge = ({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold',
+        'inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold',
         done
           ? 'bg-brand-green/10 text-[#1b8a09]'
           : 'bg-brand-orange/10 text-[#b85d0c]'
@@ -120,7 +120,7 @@ const OrderCard = ({ order }: { order: AccountOrder }) => {
         </div>
         <div className='flex flex-wrap gap-2'>
           {order.status === 'CANCELLED' ? (
-            <span className='inline-flex items-center rounded-full bg-brand-red/10 px-3 py-1 text-xs font-bold text-brand-red'>
+            <span className='inline-flex items-center bg-brand-red/10 px-3 py-1 text-xs font-bold text-brand-red'>
               {t('cancelled')}
             </span>
           ) : (
@@ -158,7 +158,7 @@ const OrderCard = ({ order }: { order: AccountOrder }) => {
             <div className='min-w-0 flex-1'>
               <Link
                 href={`/product/${item.slug}`}
-                className='line-clamp-1 font-semibold text-brand-ink hover:text-brand-teal'
+                className='line-clamp-1 font-semibold text-brand-ink hover:opacity-70'
               >
                 {item.name}
               </Link>

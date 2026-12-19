@@ -11,25 +11,22 @@ import { Product } from '@/features/products/types';
 import { HOME_NEW_ARRIVALS_LIMIT } from '@/features/products/constants';
 import { getHeaderBag } from '@/components/layout/header-bag';
 import { convertToPlainObject } from '@/lib/utils';
-import Hero from '@/features/home/components/hero';
+import EditorialHero from '@/features/home/components/editorial-hero';
 import HeroCarousel from '@/features/banners/components/hero-carousel';
 import {
   getActiveFeaturedBanners,
   getActiveGalleryPhotos,
   getActiveHeroSlides,
 } from '@/features/banners/queries';
-import CategoryCollection from '@/features/home/components/category-collection';
+import NewThisWeek from '@/features/home/components/new-this-week';
+import CollectionsShowcase from '@/features/home/components/collections-showcase';
 import ShopByAge from '@/features/home/components/shop-by-age';
-import TopPicks from '@/features/home/components/top-picks';
 import PromoBanners from '@/features/home/components/promo-banners';
-import SectionHeading from '@/features/home/components/section-heading';
-import ProductGrid from '@/features/home/components/product-grid';
 import Testimonials from '@/features/home/components/testimonials';
 import { getFeaturedReviews } from '@/features/reviews/queries';
 import PhotoGallery from '@/features/home/components/photo-gallery';
 import FeatureBoxes from '@/features/home/components/feature-boxes';
 import Newsletter from '@/features/home/components/newsletter';
-import OfferBanner from '@/features/home/components/offer-banner';
 import LatestArticles from '@/features/blog/components/latest-articles';
 import AboutStore from '@/features/home/components/about-store';
 import { getLatestPosts } from '@/features/blog/queries';
@@ -45,8 +42,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+// Home page, following the Figma design: the "New collection" hero with
+// the newest products, "New this week", the collections with category tabs,
+// then the store's own content (campaign slides, promo banners, ages,
+// "Our approach" photos, reviews, articles, newsletter and the about/FAQ
+// block that search engines read).
 const Homepage = async () => {
-  const t = await getTranslations('home');
   const [
     slides,
     promoBanners,
@@ -81,41 +82,50 @@ const Homepage = async () => {
 
   const newArrivals = convertToPlainObject(newest.data) as Product[];
   const ratedProducts = convertToPlainObject(topRated.data) as Product[];
-  // "Customer Loves": the most-reviewed of the top-rated products
-  const popular = structuredClone(ratedProducts)
-    .sort((a, b) => b.numReviews - a.numReviews)
-    .slice(0, 5);
+
+  // "Collections": featured first, then the best rated, each product once
+  const seen = new Set<string>();
+  const collection = [...(featured as Product[]), ...ratedProducts].filter(
+    (product) => !seen.has(product.id) && !!seen.add(product.id)
+  );
 
   return (
     <>
-      {slides.length > 0 ? <HeroCarousel slides={slides} /> : <Hero />}
-      <FeatureBoxes />
-      <CategoryCollection categories={categories} />
-      <TopPicks
-        bag={bag}
-        tabs={[
-          { label: t('topPicks.featured'), products: featured as Product[] },
-          {
-            label: t('topPicks.bestRated'),
-            products: ratedProducts.slice(0, 10),
-          },
-          { label: t('topPicks.newArrivals'), products: newArrivals },
-        ]}
+      <EditorialHero
+        categories={categories}
+        products={newArrivals.map((product) => ({
+          id: product.id,
+          slug: product.slug,
+          name: product.name,
+          brand: product.brand,
+          price: product.price,
+          image: product.images[0],
+        }))}
       />
+      <NewThisWeek products={newArrivals} bag={bag} />
+      <CollectionsShowcase
+        products={collection}
+        categories={categories.map(({ id, name, slug }) => ({
+          id,
+          name,
+          slug,
+        }))}
+        bag={bag}
+      />
+      {slides.length > 0 && <HeroCarousel slides={slides} />}
       <PromoBanners banners={promoBanners} />
       <ShopByAge ageRanges={ageRanges} />
-      <section className='wrapper flex flex-col gap-8 !pb-0 !pt-16 md:gap-10 md:!pt-24'>
-        <SectionHeading
-          align='left'
-          title={t('popular.title')}
-          subtitle={t('popular.subtitle')}
-          action={{ label: t('viewAll'), href: '/search?sort=rating' }}
-        />
-        <ProductGrid products={popular} bag={bag} />
-      </section>
-      <OfferBanner />
+      <PhotoGallery
+        photos={galleryPhotos}
+        fallback={newArrivals.slice(0, 4).map((product) => ({
+          id: product.id,
+          image: product.images[1] ?? product.images[0],
+          alt: product.name,
+          link: `/product/${product.slug}`,
+        }))}
+      />
       <Testimonials reviews={reviews} />
-      <PhotoGallery photos={galleryPhotos} />
+      <FeatureBoxes />
       <LatestArticles posts={posts} />
       <Newsletter />
       <AboutStore />

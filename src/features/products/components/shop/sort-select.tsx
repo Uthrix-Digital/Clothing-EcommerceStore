@@ -23,7 +23,7 @@ const SortSelect = ({ sort }: { sort: string }) => {
           params.set('page', '1');
           router.push(`/search?${params.toString()}`);
         }}
-        className='h-9 cursor-pointer appearance-none rounded-full bg-transparent pl-1 pr-6 text-sm font-semibold text-brand-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+        className='h-9 cursor-pointer appearance-none bg-transparent pl-1 pr-6 text-sm tracking-[0.04em] text-brand-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-ring'
       >
         {SORT_OPTIONS.map((value) => (
           <option key={value} value={value}>

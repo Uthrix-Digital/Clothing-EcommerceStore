@@ -15,8 +15,8 @@ const statusPill = (ok: boolean, okText: string, noText: string) => (
   <span
     className={
       ok
-        ? 'w-fit rounded-full bg-brand-green/10 px-3 py-1 text-xs font-semibold text-brand-green'
-        : 'w-fit rounded-full bg-brand-red/10 px-3 py-1 text-xs font-semibold text-brand-red'
+        ? 'w-fit bg-brand-green/10 px-3 py-1 text-xs font-semibold text-brand-green'
+        : 'w-fit bg-brand-red/10 px-3 py-1 text-xs font-semibold text-brand-red'
     }
   >
     {ok ? okText : noText}
@@ -71,7 +71,7 @@ const OrderDetails = ({
     <div className='grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-8'>
       <div className='flex flex-col gap-10'>
         {status === 'CANCELLED' && (
-          <p className='rounded-[10px] bg-brand-red/10 px-4 py-3 text-sm font-semibold text-brand-red'>
+          <p className=' bg-brand-red/10 px-4 py-3 text-sm font-semibold text-brand-red'>
             {cancelledAt
               ? t('cancelledOn', {
                   date: format.dateTime(new Date(cancelledAt), {

@@ -8,7 +8,7 @@ import { Lock } from 'lucide-react';
 const BankTransferNote = () => {
   const t = useTranslations('checkout');
   return (
-    <div className='flex gap-3 rounded-[10px] bg-brand-teal/5 px-4 py-3 text-sm text-brand-ink2'>
+    <div className='flex gap-3 bg-brand-teal/5 px-4 py-3 text-sm text-brand-ink2'>
       <Lock className='mt-0.5 size-4 shrink-0 text-brand-teal' />
       <p>{t('bankTransferNote')}</p>
     </div>

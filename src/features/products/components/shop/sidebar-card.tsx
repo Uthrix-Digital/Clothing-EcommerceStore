@@ -1,3 +1,5 @@
+// One filter group in the shop sidebar, as in the design: a bold title and
+// its options, with a dashed line under the group.
 const SidebarCard = ({
   title,
   children,
@@ -6,8 +8,8 @@ const SidebarCard = ({
   children: React.ReactNode;
 }) => {
   return (
-    <section className='flex flex-col gap-5 rounded-2xl border border-brand-line bg-white p-5 md:p-6'>
-      <h2 className='relative pb-3 text-lg font-bold leading-tight text-brand-navy after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-10 after:rounded-full after:bg-brand-teal'>
+    <section className='flex flex-col gap-4 border-b border-dashed border-brand-ink/25 pb-6'>
+      <h2 className='text-[15px] font-bold uppercase leading-tight tracking-[0.08em] text-brand-ink [font-stretch:112%]'>
         {title}
       </h2>
       {children}

@@ -1,9 +1,9 @@
 import { Link } from '@/i18n/navigation';
-import { ArrowRightIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { LongArrow } from '@/features/home/components/long-arrow';
 
-// "Shop now" call-to-action: a pill with an arrow. `light` is the white
-// version for coloured backgrounds.
+// "Shop now" call-to-action: the design's grey block with a long arrow.
+// `light` is the outlined version.
 const PillButton = ({
   href,
   children,
@@ -21,10 +21,7 @@ const PillButton = ({
       className={cn('group', light ? 'btn-pill-light' : 'btn-pill', className)}
     >
       {children}
-      <ArrowRightIcon
-        className='size-4 transition-transform group-hover:translate-x-0.5'
-        aria-hidden='true'
-      />
+      <LongArrow className='w-9 transition-transform group-hover:translate-x-1' />
     </Link>
   );
 };

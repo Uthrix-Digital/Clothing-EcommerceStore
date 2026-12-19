@@ -15,7 +15,7 @@ import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 
 const itemClass =
-  'flex h-full flex-col items-center justify-center gap-1 text-[11px] font-bold leading-none transition-colors';
+  'flex h-full flex-col items-center justify-center gap-1 text-[10px] font-medium uppercase leading-none tracking-[0.06em] transition-colors';
 
 const TabLabel = ({
   icon: Icon,
@@ -30,9 +30,9 @@ const TabLabel = ({
 }) => (
   <>
     <span className='relative'>
-      <Icon className='size-6' strokeWidth={active ? 2.25 : 1.75} />
+      <Icon className='size-[22px]' strokeWidth={active ? 2 : 1.5} />
       {!!badge && (
-        <span className='absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-orange px-1 font-price text-[10px] font-semibold leading-none text-white'>
+        <span className='absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-accent px-1 font-price text-[10px] font-semibold leading-none text-white'>
           {badge > 9 ? '9+' : badge}
         </span>
       )}
@@ -115,7 +115,7 @@ const MobileTabBarNav = ({
         }
         className={cn(
           itemClass,
-          tab.active ? 'text-brand-teal' : 'text-brand-gray'
+          tab.active ? 'text-brand-ink' : 'text-brand-gray'
         )}
       >
         <TabLabel {...tab} />
@@ -126,7 +126,7 @@ const MobileTabBarNav = ({
   return (
     <nav
       aria-label={t('app')}
-      className='fixed inset-x-0 bottom-0 z-40 border-t border-brand-line bg-white/95 pb-safe shadow-[0_-4px_16px_rgba(0,0,0,0.05)] backdrop-blur md:hidden'
+      className='fixed inset-x-0 bottom-0 z-40 border-t border-brand-line bg-[#F1F1EF]/95 pb-safe backdrop-blur md:hidden'
     >
       <ul className='grid h-[var(--tabbar-h)] grid-cols-5'>
         {link(tabs[0])}

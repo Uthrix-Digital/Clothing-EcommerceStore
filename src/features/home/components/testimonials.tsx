@@ -16,16 +16,13 @@ import { nameInitial } from '@/features/reviews/display';
 import { FeaturedReview } from '@/features/reviews/types';
 import { cn } from '@/lib/utils';
 
-// Avatar circles without a photo cycle through the brand pastels
+// Avatar circles without a photo alternate between ink and grey
 const INITIAL_TINTS = [
-  'bg-brand-sky text-[#2E7FA8]',
-  'bg-brand-lilac text-[#8E44AD]',
-  'bg-brand-mint text-[#2F8A2A]',
-  'bg-brand-peach text-[#C2570A]',
+  'bg-brand-ink text-white',
+  'bg-[#D9D9D7] text-brand-ink',
 ];
 
-const arrowClass =
-  'flex size-10 items-center justify-center rounded-full border border-brand-line bg-white text-brand-navy transition-colors hover:border-brand-teal hover:bg-brand-teal hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+const arrowClass = 'arrow-square';
 
 // Customer reviews an admin picked in /admin/reviews. With none picked the
 // section is left out.
@@ -39,7 +36,7 @@ const Testimonials = ({ reviews }: { reviews: FeaturedReview[] }) => {
   const loop = reviews.length > 3;
 
   return (
-    <section className='wrapper flex flex-col gap-10 !pb-0 !pt-16 md:gap-12 md:!pt-24'>
+    <section className='wrapper flex flex-col gap-10 !pb-0 !pt-20 md:gap-12 md:!pt-32'>
       <SectionHeading
         align='left'
         title={t('title')}
@@ -53,7 +50,7 @@ const Testimonials = ({ reviews }: { reviews: FeaturedReview[] }) => {
                 aria-label={t('previous')}
                 className={arrowClass}
               >
-                <ChevronLeftIcon className='size-5' />
+                <ChevronLeftIcon className='size-4' strokeWidth={1.5} />
               </button>
               <button
                 type='button'
@@ -61,7 +58,7 @@ const Testimonials = ({ reviews }: { reviews: FeaturedReview[] }) => {
                 aria-label={t('next')}
                 className={arrowClass}
               >
-                <ChevronRightIcon className='size-5' />
+                <ChevronRightIcon className='size-4' strokeWidth={1.5} />
               </button>
             </div>
           )
@@ -74,10 +71,10 @@ const Testimonials = ({ reviews }: { reviews: FeaturedReview[] }) => {
               key={review.id}
               className='basis-[88%] pl-5 sm:basis-1/2 lg:basis-1/3'
             >
-              <figure className='relative flex h-full flex-col gap-5 rounded-2xl border border-brand-line bg-white p-6 transition-shadow hover:shadow-card md:p-7'>
+              <figure className='relative flex h-full flex-col gap-5 border border-brand-line bg-white/50 p-6 transition-colors hover:border-brand-ink/40 md:p-8'>
                 <QuoteIcon
                   aria-hidden='true'
-                  className='absolute right-6 top-6 size-10 fill-brand-teal-soft text-brand-teal-soft'
+                  className='absolute right-6 top-6 size-8 fill-[#DCDCDA] text-[#DCDCDA]'
                 />
                 <div>
                   <Rating value={review.rating} />
@@ -85,7 +82,7 @@ const Testimonials = ({ reviews }: { reviews: FeaturedReview[] }) => {
                     {t('stars', { rating: review.rating })}
                   </span>
                 </div>
-                <blockquote className='line-clamp-4 flex-1 text-[15px] leading-relaxed text-brand-body'>
+                <blockquote className='line-clamp-4 flex-1 text-[15px] leading-relaxed tracking-[0.01em] text-brand-ink/80'>
                   &ldquo;{review.quote}&rdquo;
                 </blockquote>
                 <figcaption className='flex items-center gap-3 border-t border-brand-line pt-5'>
@@ -101,14 +98,14 @@ const Testimonials = ({ reviews }: { reviews: FeaturedReview[] }) => {
                     <span
                       aria-hidden='true'
                       className={cn(
-                        'flex-center size-11 rounded-full text-lg font-bold',
+                        'flex-center size-11 rounded-full text-base font-medium',
                         INITIAL_TINTS[i % INITIAL_TINTS.length]
                       )}
                     >
                       {nameInitial(review.name)}
                     </span>
                   )}
-                  <span className='font-bold leading-tight text-brand-navy'>
+                  <span className='text-sm uppercase leading-tight tracking-[0.08em] text-brand-ink'>
                     {review.name}
                   </span>
                 </figcaption>

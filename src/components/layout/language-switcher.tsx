@@ -41,7 +41,7 @@ const LanguageSwitcher = ({ className }: { className?: string }) => {
     <nav
       aria-label={t('language')}
       className={cn(
-        'flex h-11 shrink-0 items-center rounded-full border-[3px] border-white bg-white p-0.5 shadow-soft md:h-12',
+        'flex h-11 shrink-0 items-center border-[3px] border-white bg-white p-0.5 shadow-soft md:h-12',
         className
       )}
     >
@@ -71,7 +71,7 @@ const LanguageSwitcher = ({ className }: { className?: string }) => {
               'flex h-full min-w-10 items-center justify-center rounded-full px-3 text-xs font-bold transition-colors',
               active
                 ? 'bg-brand-teal text-white'
-                : 'text-brand-navy hover:text-brand-teal'
+                : 'text-brand-navy hover:opacity-70'
             )}
           >
             <span className={LABEL_FONTS[locale]}>

@@ -30,7 +30,7 @@ function AddButton({ item }: { item: BagItem }) {
       disabled={isPending}
       type='button'
       aria-label={t('addOneOf', { name: item.name })}
-      className='flex w-9 items-center justify-center rounded-full text-brand-navy hover:bg-brand-teal-soft disabled:opacity-60'
+      className='flex w-9 items-center justify-center text-brand-ink transition-colors hover:bg-brand-ink hover:text-white disabled:opacity-60'
       onClick={() =>
         startTransition(async () => {
           const res = await addItemToBag(item);
@@ -62,7 +62,7 @@ function RemoveButton({ item }: { item: BagItem }) {
       disabled={isPending}
       type='button'
       aria-label={t('removeOneOf', { name: item.name })}
-      className='flex w-9 items-center justify-center rounded-full text-brand-navy hover:bg-brand-teal-soft disabled:opacity-60'
+      className='flex w-9 items-center justify-center text-brand-ink transition-colors hover:bg-brand-ink hover:text-white disabled:opacity-60'
       onClick={() =>
         startTransition(async () => {
           const res = await removeItemFromBag(toLine(item));
@@ -102,7 +102,7 @@ export function DeleteButton({
       disabled={isPending}
       type='button'
       aria-label={t('removeFromBag', { name: item.name })}
-      className='flex size-9 items-center justify-center rounded-full text-brand-gray transition-colors hover:bg-brand-rose/10 hover:text-brand-rose disabled:opacity-60'
+      className='flex size-9 items-center justify-center text-brand-ink transition-colors hover:text-brand-rose disabled:opacity-60'
       onClick={() =>
         startTransition(async () => {
           const res = await deleteBagLine(toLine(item));
@@ -118,7 +118,7 @@ export function DeleteButton({
       ) : icon === 'trash' ? (
         <Trash2 className='size-5' strokeWidth={1.5} />
       ) : (
-        <X className='size-6' strokeWidth={1.5} />
+        <X className='size-5' strokeWidth={1.25} />
       )}
     </button>
   );
@@ -142,9 +142,20 @@ export const BagItemOptions = ({
 };
 
 export const QuantityStepper = ({ item }: { item: BagItem }) => (
-  <div className='flex h-10 w-fit items-stretch gap-0.5 rounded-full border border-brand-line bg-white p-0.5'>
+  <div className='flex h-10 w-fit items-stretch gap-0.5 border border-brand-line bg-white p-0.5'>
     <RemoveButton item={item} />
     <span className='flex min-w-[32px] items-center justify-center text-sm font-bold text-brand-navy'>
+      {item.qty}
+    </span>
+    <AddButton item={item} />
+  </div>
+);
+
+// The design's narrow stepper beside a bag photo: + over the quantity over −
+const QuantityStepperVertical = ({ item }: { item: BagItem }) => (
+  <div className='flex w-7 flex-col-reverse items-stretch border border-brand-ink/40 [&>button]:h-7 [&>button]:w-full'>
+    <RemoveButton item={item} />
+    <span className='flex h-7 items-center justify-center border-y border-brand-ink/40 text-xs font-medium text-brand-ink'>
       {item.qty}
     </span>
     <AddButton item={item} />
@@ -158,7 +169,7 @@ const BagTable = ({ bag }: { bag?: Bag }) => {
 
   if (!bag || bag.items.length === 0) {
     return (
-      <div className='flex flex-col items-center gap-4 rounded-2xl border border-dashed border-brand-line bg-muted/50 px-6 py-16 text-center'>
+      <div className='flex flex-col items-center gap-4 border border-dashed border-brand-ink/25 px-6 py-16 text-center'>
         <p className='text-2xl font-bold text-brand-navy'>{t('empty')}</p>
         <p className='text-brand-gray'>{t('findSomething')}</p>
         <Link href='/search' className='btn-pill'>
@@ -187,107 +198,89 @@ const BagTable = ({ bag }: { bag?: Bag }) => {
   };
 
   return (
-    <div className='grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px]'>
-      {/* Items */}
-      <div className='flex flex-col gap-4'>
-        <div className='hidden grid-cols-[48px_minmax(0,1fr)_110px_130px_110px] items-center rounded-full border border-brand-line px-5 py-3 text-sm font-bold text-brand-navy lg:grid'>
-          <span>
-            <span className='sr-only'>{t('remove')}</span>
-          </span>
-          <span className='pl-2'>{t('product')}</span>
-          <span>{t('price')}</span>
-          <span>{t('quantity')}</span>
-          <span className='text-right'>{t('subtotal')}</span>
-        </div>
-        <ul className='flex flex-col gap-3 lg:gap-4'>
+    <div className='grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_306px] lg:gap-16 xl:gap-40'>
+      {/* Items: photo cards two to a row, as in the design, with the
+          picked options, the remove button and the quantity beside each */}
+      <div className='flex flex-col gap-6'>
+        <h2 className='flex items-center gap-3 border-b border-brand-line pb-4 text-sm uppercase tracking-[0.08em] text-brand-ink'>
+          {t('metaTitle')}
+          <span className='text-brand-accent'>({itemCount})</span>
+        </h2>
+        <ul className='grid grid-cols-1 gap-x-10 gap-y-10 sm:grid-cols-2'>
           {bag.items.map((item) => (
             <li
               key={lineKey(item)}
-              className='grid grid-cols-[80px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 rounded-2xl border border-brand-line bg-white p-3 lg:grid-cols-[48px_minmax(0,1fr)_110px_130px_110px] lg:gap-x-0 lg:px-5 lg:py-4'
+              className='grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-3'
             >
-              <div className='col-start-3 row-start-1 flex justify-end lg:col-auto lg:row-auto lg:justify-start'>
-                <DeleteButton item={item} icon='trash' />
-              </div>
               <Link
                 href={`/product/${item.slug}`}
-                className='group col-start-1 row-span-3 row-start-1 flex items-center gap-4 lg:col-auto lg:row-auto lg:pl-2 lg:pr-6'
+                className='relative block aspect-[265/312] overflow-hidden border border-brand-line bg-brand-photo'
               >
-                <div className='relative size-20 shrink-0 overflow-hidden rounded-xl bg-muted lg:size-[84px]'>
-                  <Image
-                    src={item.image}
-                    alt={item.name}
-                    fill
-                    sizes='84px'
-                    className='object-cover'
-                  />
-                </div>
-                <span className='hidden leading-snug lg:block'>
-                  <span className='block font-bold text-brand-navy transition-colors group-hover:text-brand-teal'>
-                    {item.name}
-                  </span>
-                  <BagItemOptions item={item} className='mt-1' />
-                </span>
+                <Image
+                  src={item.image}
+                  alt={item.name}
+                  fill
+                  sizes='(min-width: 640px) 280px, 70vw'
+                  className='object-cover'
+                />
               </Link>
-              {/* Mobile name */}
-              <div className='col-start-2 row-start-1 lg:hidden'>
-                <Link
-                  href={`/product/${item.slug}`}
-                  className='font-bold leading-tight text-brand-navy'
-                >
-                  {item.name}
-                </Link>
-                <BagItemOptions item={item} className='mt-0.5 text-xs' />
-              </div>
-              <span className='col-start-2 text-sm text-brand-body lg:col-auto lg:text-[15px]'>
-                <span className='text-brand-gray lg:hidden'>
-                  {t('priceLabel')}
-                </span>
-                {formatCurrency(item.price)}
-              </span>
-              <div className='col-span-2 col-start-2 flex items-center justify-between gap-3 lg:contents'>
-                <div className='lg:col-auto'>
-                  <QuantityStepper item={item} />
+              <div className='flex flex-col items-center gap-5'>
+                <div className='-mt-1.5'>
+                  <DeleteButton item={item} />
                 </div>
-                <span className='font-bold text-brand-teal lg:text-right'>
-                  {formatCurrency(round2(Number(item.price) * item.qty))}
-                </span>
+                <QuantityStepperVertical item={item} />
+              </div>
+              <div className='flex min-w-0 flex-col gap-1'>
+                <div className='flex items-start justify-between gap-3'>
+                  <Link
+                    href={`/product/${item.slug}`}
+                    className='min-w-0 text-[15px] font-medium leading-snug text-brand-ink underline-offset-4 hover:underline'
+                  >
+                    {item.name}
+                  </Link>
+                  <span className='shrink-0 text-[15px] text-brand-ink'>
+                    {formatCurrency(round2(Number(item.price) * item.qty))}
+                  </span>
+                </div>
+                <BagItemOptions item={item} className='text-xs' />
+                {item.qty > 1 && (
+                  <span className='text-xs text-brand-gray'>
+                    {t('priceLabel')}
+                    {formatCurrency(item.price)}
+                  </span>
+                )}
               </div>
             </li>
           ))}
         </ul>
-        <Link
-          href='/search'
-          className='mt-2 inline-flex h-11 w-fit items-center rounded-full border border-brand-line bg-white px-6 text-sm font-bold text-brand-navy transition-colors hover:border-brand-navy hover:bg-brand-navy hover:text-white'
-        >
-          {t('continueShopping')}
-        </Link>
+        <div className='border-t border-brand-line pt-6'>
+          <Link href='/search' className='btn-pill-light h-11 w-fit uppercase'>
+            {t('continueShopping')}
+          </Link>
+        </div>
       </div>
 
       {/* Totals */}
-      <section className='flex flex-col gap-5 rounded-2xl bg-muted p-6 lg:sticky lg:top-6'>
-        <h2 className='relative pb-3 text-lg font-bold text-brand-navy after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-10 after:rounded-full after:bg-brand-teal'>
+      <section className='flex flex-col gap-6 border border-brand-line px-6 py-8 md:px-10 md:py-12 lg:sticky lg:top-6'>
+        <h2 className='text-base font-medium uppercase tracking-[0.06em] text-brand-ink [font-stretch:112%]'>
           {t('totals')}
         </h2>
-        <dl className='flex flex-col gap-4 text-[15px] text-brand-body'>
+        <dl className='flex flex-col gap-2 text-sm text-brand-ink'>
           <div className='flex justify-between gap-4'>
             <dt>{t('subtotalItems', { count: itemCount })}</dt>
-            <dd className='font-semibold text-brand-navy'>
-              {formatCurrency(bag.itemsPrice)}
-            </dd>
+            <dd>{formatCurrency(bag.itemsPrice)}</dd>
           </div>
           <div className='flex justify-between gap-4'>
             <dt>{t('shipping')}</dt>
-            <dd className='font-semibold text-brand-navy'>
+            <dd>
               {Number(bag.shippingPrice) === 0
                 ? t('free')
                 : formatCurrency(bag.shippingPrice)}
             </dd>
           </div>
-          <div className='flex justify-between gap-4 border-t border-brand-line pt-4 text-base font-bold text-brand-navy'>
+          <div className='mt-4 flex justify-between gap-4 border-t border-brand-line pt-6 text-lg uppercase text-brand-ink'>
             <dt>{t('total')}</dt>
-            <dd className='text-brand-teal'>
-              {formatCurrency(bag.totalPrice)}
-            </dd>
+            <dd className='normal-case'>{formatCurrency(bag.totalPrice)}</dd>
           </div>
         </dl>
         {/* Phones use the checkout bar at the bottom instead */}
@@ -295,7 +288,7 @@ const BagTable = ({ bag }: { bag?: Bag }) => {
           type='button'
           disabled={isPending}
           onClick={checkout}
-          className='btn-pill hidden h-12 w-full text-base md:flex'
+          className='btn-pill hidden h-11 w-full uppercase md:flex'
         >
           {isPending && <Loader className='size-5 animate-spin' />}
           {t('proceedToCheckout')}
@@ -307,7 +300,7 @@ const BagTable = ({ bag }: { bag?: Bag }) => {
           <span className='text-xs text-brand-gray'>
             {t('totalItems', { count: itemCount })}
           </span>
-          <span className='text-lg font-bold text-brand-teal'>
+          <span className='text-base text-brand-ink'>
             {formatCurrency(bag.totalPrice)}
           </span>
         </div>
@@ -315,7 +308,7 @@ const BagTable = ({ bag }: { bag?: Bag }) => {
           type='button'
           disabled={isPending}
           onClick={checkout}
-          className='btn-pill h-12 shrink-0 text-base'
+          className='btn-pill h-12 shrink-0 uppercase'
         >
           {isPending && <Loader className='size-5 animate-spin' />}
           {t('checkout')}

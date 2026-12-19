@@ -49,7 +49,7 @@ const BlogCard = ({
               English */}
           <h2
             lang={LOCALE_TAGS[post.lang]}
-            className='text-xl font-bold leading-snug text-brand-navy transition-colors group-hover:text-brand-teal md:text-2xl'
+            className='text-xl font-bold leading-snug text-brand-navy transition-colors group-hover:underline md:text-2xl'
           >
             {post.title}
           </h2>
@@ -62,7 +62,7 @@ const BlogCard = ({
         </p>
         <Link
           href={href}
-          className='mt-1 inline-flex w-fit items-center gap-1.5 text-sm font-bold text-brand-navy transition-colors hover:text-brand-teal'
+          className='mt-1 inline-flex w-fit items-center gap-1.5 text-sm font-bold text-brand-navy transition-colors hover:opacity-70'
         >
           {t('readMore')}
           <ArrowRightIcon className='size-4' aria-hidden='true' />

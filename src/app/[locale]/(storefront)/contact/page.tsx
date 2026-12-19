@@ -1,5 +1,4 @@
 import { getTranslations } from 'next-intl/server';
-import Image from 'next/image';
 import { Metadata } from 'next';
 import { Clock, Mail, PhoneCall } from 'lucide-react';
 import PageBanner from '@/components/shared/page-banner';
@@ -52,7 +51,7 @@ const ContactPage = async () => {
         ]}
       />
       <div className='wrapper flex flex-col gap-10 !pb-24 !pt-10 md:gap-16 md:!pt-16'>
-        <div className='grid grid-cols-1 gap-8 rounded-[24px] border border-brand-line bg-white p-5 md:rounded-[32px] md:p-8 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-10 lg:p-10'>
+        <div className='grid grid-cols-1 gap-8 border border-brand-line bg-white p-5 md:p-8 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-10 lg:p-10'>
           <ul className='flex flex-col gap-6 lg:py-4'>
             {cards.map((card) => {
               const Icon = card.icon;
@@ -95,34 +94,23 @@ const ContactPage = async () => {
             })}
           </ul>
 
-          <section className='flex flex-col gap-6 rounded-2xl bg-muted p-5 md:p-8'>
-            <h2 className='text-2xl font-bold text-brand-navy md:text-[28px]'>
+          <section className='flex flex-col gap-6 border border-brand-line p-5 md:p-10'>
+            <h2 className='display-title text-2xl md:text-[28px]'>
               {t('contact.getInTouch')}
             </h2>
             <ContactForm />
           </section>
         </div>
 
-        {/* Illustration in place of a map: the store is online-only */}
-        <div className='relative flex min-h-[280px] items-center justify-center overflow-hidden rounded-[24px] md:min-h-[360px] md:rounded-[32px]'>
-          <Image
-            src='/images/home/banner-joy.jpg'
-            alt={t('contact.imageAlt')}
-            fill
-            sizes='(min-width: 1280px) 1200px, 100vw'
-            className='object-cover'
-          />
-          {/* The cloud is decoration: a CSS background, not an <img> */}
-          <div className='relative flex h-[190px] w-[340px] items-center justify-center bg-[url(/images/home/banner-joy-cloud.svg)] bg-[length:100%_100%] bg-no-repeat md:h-[230px] md:w-[420px]'>
-            <div className='relative flex w-[240px] flex-col items-center gap-2 text-center md:w-[290px]'>
-              <p className='text-[26px] font-bold leading-tight text-brand-navy md:text-[30px]'>
-                {t('contact.hereToHelp')}
-              </p>
-              <p className='text-sm font-medium text-brand-body'>
-                {t('contact.onlineOnly')}
-              </p>
-            </div>
-          </div>
+        {/* In place of a map (the store is online-only): a black band with
+            the message in the display face */}
+        <div className='flex min-h-[240px] flex-col items-start justify-end gap-3 bg-brand-ink p-8 text-white md:min-h-[320px] md:p-14'>
+          <p className='font-display text-[30px] font-black uppercase leading-[0.95] [font-stretch:125%] md:text-5xl'>
+            {t('contact.hereToHelp')}
+          </p>
+          <p className='max-w-md text-sm tracking-[0.04em] text-white/75'>
+            {t('contact.onlineOnly')}
+          </p>
         </div>
       </div>
     </>

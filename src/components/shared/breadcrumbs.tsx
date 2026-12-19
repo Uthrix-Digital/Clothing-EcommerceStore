@@ -1,7 +1,6 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Link, getPathname } from '@/i18n/navigation';
 import { Fragment } from 'react';
-import { ChevronRightIcon } from 'lucide-react';
 import JsonLd from '@/components/shared/json-ld';
 import { breadcrumbJsonLd } from '@/lib/structured-data';
 import { cn } from '@/lib/utils';
@@ -34,7 +33,7 @@ const Breadcrumbs = async ({
       className={cn('wrapper !py-3', className)}
     >
       <JsonLd data={breadcrumbJsonLd(localized)} />
-      <ol className='flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm font-semibold leading-snug'>
+      <ol className='flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm tracking-[0.04em] leading-snug'>
         {items.map((item, i) => {
           const isLast = i === items.length - 1;
           return (
@@ -53,7 +52,7 @@ const Breadcrumbs = async ({
                 ) : (
                   <Link
                     href={item.href}
-                    className='text-brand-navy transition-colors hover:text-brand-teal'
+                    className='text-brand-gray transition-colors hover:text-brand-ink'
                   >
                     {item.label}
                   </Link>
@@ -61,7 +60,7 @@ const Breadcrumbs = async ({
               </li>
               {!isLast && (
                 <li aria-hidden className='text-brand-gray'>
-                  <ChevronRightIcon className='size-3.5' />
+                  /
                 </li>
               )}
             </Fragment>

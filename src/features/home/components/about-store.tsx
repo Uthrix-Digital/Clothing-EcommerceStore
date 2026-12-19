@@ -8,7 +8,8 @@ import { getFaqs } from '@/features/faq/faqs';
 import { RETURN_WINDOW_DAYS } from '@/lib/structured-data';
 import { formatCurrency } from '@/lib/utils';
 
-const linkClass = 'font-semibold text-brand-teal hover:underline';
+const linkClass =
+  'text-brand-ink underline underline-offset-4 hover:opacity-70';
 
 // Last section of the home page, just above the footer: who the store is
 // and the questions parents ask most. Search engines and AI assistants read
@@ -24,20 +25,17 @@ const AboutStore = () => {
   return (
     <section
       aria-labelledby='about-store'
-      className='wrapper !pb-16 !pt-0 md:!pb-24'
+      className='wrapper !pb-0 !pt-20 md:!pt-32'
     >
-      <div className='grid gap-10 rounded-[24px] border border-brand-line bg-white p-6 md:rounded-[32px] md:p-10 lg:grid-cols-2 lg:gap-14'>
+      <div className='grid gap-12 border-t border-brand-line pt-10 md:pt-14 lg:grid-cols-2 lg:gap-16'>
         <div className='flex flex-col gap-4'>
-          <h2
-            id='about-store'
-            className='text-2xl font-bold leading-tight text-brand-navy md:text-[28px]'
-          >
+          <h2 id='about-store' className='display-title text-xl md:text-[26px]'>
             {t('home.about.title')}
           </h2>
           <p className='text-[15px] leading-relaxed text-brand-body'>
             {t('home.about.intro', { name })}
           </p>
-          <ul className='flex list-disc flex-col gap-1.5 pl-5 text-[15px] leading-relaxed text-brand-body marker:text-brand-teal'>
+          <ul className='flex list-disc flex-col gap-1.5 pl-5 text-[15px] leading-relaxed text-brand-body marker:text-brand-ink'>
             <li>{t('home.about.delivery', { amount: free })}</li>
             <li>{t('home.about.payment')}</li>
             <li>{t('home.about.returns', { days: RETURN_WINDOW_DAYS })}</li>
@@ -66,33 +64,33 @@ const AboutStore = () => {
         </div>
 
         <div className='flex flex-col gap-4'>
-          <h2 className='text-2xl font-bold leading-tight text-brand-navy md:text-[28px]'>
+          <h2 className='display-title text-xl md:text-[26px]'>
             {t('home.about.questions')}
           </h2>
-          <div className='flex flex-col gap-3'>
+          <div className='flex flex-col border-t border-brand-line'>
             {homeFaqs.map((item) => (
               <details
                 key={item.q}
-                className='group rounded-2xl border border-brand-line bg-white transition-colors open:border-brand-teal/40 open:bg-brand-teal-soft/40'
+                className='group border-b border-brand-line'
               >
-                <summary className='flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3.5 text-brand-navy transition-colors hover:text-brand-teal md:px-5 [&::-webkit-details-marker]:hidden'>
-                  <h3 className='text-[15px] font-bold md:text-base'>
+                <summary className='flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-brand-ink transition-opacity hover:opacity-70 [&::-webkit-details-marker]:hidden'>
+                  <h3 className='text-[15px] font-medium md:text-base'>
                     {item.q}
                   </h3>
-                  <span className='flex size-7 shrink-0 items-center justify-center rounded-full border border-brand-line bg-white group-open:border-brand-teal group-open:bg-brand-teal group-open:text-white'>
+                  <span className='flex size-7 shrink-0 items-center justify-center border border-brand-line group-open:border-brand-ink group-open:bg-brand-ink group-open:text-white'>
                     <Plus
                       className='size-3.5 group-open:hidden'
-                      strokeWidth={2.25}
+                      strokeWidth={1.5}
                       aria-hidden
                     />
                     <Minus
                       className='hidden size-3.5 group-open:block'
-                      strokeWidth={2.25}
+                      strokeWidth={1.5}
                       aria-hidden
                     />
                   </span>
                 </summary>
-                <p className='px-4 pb-4 text-[15px] leading-relaxed text-brand-body md:px-5'>
+                <p className='pb-5 text-[15px] leading-relaxed text-brand-body'>
                   {item.a}
                 </p>
               </details>

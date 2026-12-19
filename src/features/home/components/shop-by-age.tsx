@@ -17,7 +17,7 @@ import {
 const PER_ROW_LG = 5;
 
 const arrowClass =
-  'size-10 border-0 bg-brand-teal text-white shadow-md hover:bg-brand-teal-deep hover:text-white disabled:hidden max-md:hidden';
+  'arrow-square size-10 bg-[#F1F1EF] disabled:hidden max-md:hidden';
 
 // "Shop by age": each age range's photo in a coloured blob with the ages
 // underneath, linking to the shop filtered by that range. Scrolls like
@@ -28,7 +28,7 @@ const ShopByAge = ({ ageRanges }: { ageRanges: StoreAgeRange[] }) => {
   if (ageRanges.length === 0) return null;
 
   return (
-    <section className='wrapper flex flex-col gap-6 !pb-0 !pt-16 md:gap-10 md:!pt-24'>
+    <section className='wrapper flex flex-col gap-6 !pb-0 !pt-20 md:gap-10 md:!pt-32'>
       <SectionHeading title={t('title')} subtitle={t('subtitle')} />
       <Carousel opts={{ align: 'start', dragFree: true }} className='md:px-6'>
         <CarouselContent
@@ -42,7 +42,7 @@ const ShopByAge = ({ ageRanges }: { ageRanges: StoreAgeRange[] }) => {
               <Link
                 href={`/search?age=${encodeURIComponent(range.slug)}`}
                 aria-label={t('shopAges', { range: ageRangeName(range) })}
-                className='group flex flex-col items-center gap-3 rounded-2xl pt-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                className='group flex flex-col items-center gap-3 pt-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
               >
                 <AgeRangeBlob
                   id={range.id}
@@ -50,14 +50,16 @@ const ShopByAge = ({ ageRanges }: { ageRanges: StoreAgeRange[] }) => {
                   label={range.label}
                   alt=''
                   index={i}
-                  className='max-w-[190px] transition-transform duration-300 group-hover:-translate-y-1.5'
+                  className='max-w-[190px] transition-transform duration-300 group-hover:-translate-y-1'
                 />
-                <span className='flex flex-col items-center leading-tight text-brand-navy transition-colors group-hover:text-brand-teal'>
-                  <span className='text-xl font-bold md:text-2xl'>
+                <span className='flex flex-col items-center leading-tight text-brand-ink transition-opacity group-hover:opacity-60'>
+                  <span className='text-lg font-medium tracking-[0.04em] md:text-xl'>
                     {range.label}
                   </span>
                   {range.unit && (
-                    <span className='text-sm font-bold'>{range.unit}</span>
+                    <span className='text-xs uppercase tracking-[0.1em] text-brand-gray'>
+                      {range.unit}
+                    </span>
                   )}
                 </span>
               </Link>

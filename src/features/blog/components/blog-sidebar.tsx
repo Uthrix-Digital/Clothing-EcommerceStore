@@ -4,7 +4,6 @@ import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import { CheckIcon, Search as SearchIcon } from 'lucide-react';
 import SidebarCard from '@/features/products/components/shop/sidebar-card';
-import PillButton from '@/features/home/components/pill-button';
 import { getBlogSidebar } from '@/features/blog/queries';
 import { cn } from '@/lib/utils';
 
@@ -28,7 +27,7 @@ const BlogSidebar = async ({
     <aside className='flex w-full shrink-0 flex-col gap-8 lg:w-[245px] lg:gap-6'>
       {/* Search */}
       <form action={localePath(locale, '/blog')} method='GET'>
-        <div className='relative flex h-11 items-center rounded-full border border-brand-line bg-white transition-colors focus-within:border-brand-teal'>
+        <div className='relative flex h-11 items-center border border-brand-line bg-white transition-colors focus-within:border-brand-teal'>
           <input
             name='q'
             defaultValue={q}
@@ -61,14 +60,14 @@ const BlogSidebar = async ({
                     }
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'group flex items-center gap-2.5 text-[15px] font-semibold transition-colors hover:text-brand-teal',
+                      'group flex items-center gap-2.5 text-[15px] font-semibold transition-colors hover:opacity-70',
                       active ? 'text-brand-teal' : 'text-brand-body'
                     )}
                   >
                     <span
                       aria-hidden='true'
                       className={cn(
-                        'flex size-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-colors',
+                        'flex size-[18px] shrink-0 items-center justify-center border transition-colors',
                         active
                           ? 'border-brand-teal bg-brand-teal text-white'
                           : 'border-brand-line bg-white group-hover:border-brand-teal'
@@ -107,7 +106,7 @@ const BlogSidebar = async ({
                   </div>
                   <span
                     lang={LOCALE_TAGS[p.lang]}
-                    className='line-clamp-3 text-[15px] font-bold leading-snug text-brand-navy transition-colors group-hover:text-brand-teal'
+                    className='line-clamp-3 text-[15px] font-bold leading-snug text-brand-navy transition-colors group-hover:underline'
                   >
                     {p.title}
                   </span>
@@ -130,10 +129,10 @@ const BlogSidebar = async ({
                       active ? '/blog' : `/blog?tag=${encodeURIComponent(t)}`
                     }
                     className={cn(
-                      'block rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors',
+                      'block border px-3.5 py-1.5 text-xs font-semibold transition-colors',
                       active
                         ? 'border-brand-teal bg-brand-teal text-white'
-                        : 'border-brand-line text-brand-body hover:border-brand-teal hover:text-brand-teal'
+                        : 'border-brand-line text-brand-body hover:border-brand-teal hover:opacity-70'
                     )}
                   >
                     {t}
@@ -146,23 +145,17 @@ const BlogSidebar = async ({
       )}
 
       {/* Promo banner */}
-      <div className='relative flex min-h-[420px] flex-col items-center overflow-hidden rounded-2xl bg-gradient-to-b from-[#f6a6c1] to-[#f9c6d6] px-5 pt-14 text-center'>
-        <p className='text-2xl font-bold leading-tight text-brand-navy'>
+      <div className='flex min-h-[320px] flex-col justify-end gap-3 bg-brand-ink p-6 text-white'>
+        <p className='font-display text-2xl font-black uppercase leading-[0.95] [font-stretch:125%]'>
           {t('promoTitle')}
         </p>
-        <p className='mt-3 text-sm font-medium text-brand-navy'>
-          {t('promoText')}
-        </p>
-        <PillButton href='/search' className='mt-6 w-fit'>
+        <p className='text-sm text-white/75'>{t('promoText')}</p>
+        <Link
+          href='/search'
+          className='mt-3 inline-flex h-10 w-fit items-center bg-white px-5 text-xs uppercase tracking-[0.1em] text-brand-ink transition-colors hover:bg-[#D9D9D7]'
+        >
           {t('shopNow')}
-        </PillButton>
-        <Image
-          src='/images/home/cat-stuffed.svg'
-          alt=''
-          width={172}
-          height={130}
-          className='mt-auto translate-y-4'
-        />
+        </Link>
       </div>
     </aside>
   );

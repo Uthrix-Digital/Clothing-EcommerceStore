@@ -83,7 +83,7 @@ export default function SeasonalSnowfall() {
           'max-md:[body:has([data-mobile-action-bar])_&]:bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom)+9rem)]',
           snowing
             ? 'bg-brand-teal text-white hover:bg-brand-teal-deep'
-            : 'bg-white text-brand-navy/60 hover:text-brand-teal'
+            : 'bg-white text-brand-navy/60 hover:opacity-70'
         )}
       >
         <SnowflakeIcon className='size-5' aria-hidden='true' />

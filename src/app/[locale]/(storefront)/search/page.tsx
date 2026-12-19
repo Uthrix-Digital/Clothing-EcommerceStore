@@ -12,6 +12,7 @@ import PopularProducts from '@/features/products/components/shop/popular-product
 import ProductListItem from '@/features/products/components/shop/product-list-item';
 import { Crumb } from '@/components/shared/breadcrumbs';
 import PageBanner from '@/components/shared/page-banner';
+import Search from '@/components/layout/header/search';
 import Pagination from '@/components/shared/pagination';
 import { getAllProducts } from '@/features/products/queries';
 import {
@@ -331,6 +332,33 @@ const SearchPage = async (props: {
 
   const firstIndex = (Number(page) - 1) * PAGE_SIZE + 1;
 
+  // Quick links above the products: new in, best sellers, then every
+  // category and subcategory
+  const shortcuts: { label: string; href: string; active: boolean }[] = [
+    {
+      label: newArrivalsLabel,
+      href: getFilterUrl({ c: NEW_ARRIVALS_CATEGORY }),
+      active: isNewArrivals,
+    },
+    {
+      label: t('bestSellers'),
+      href: getFilterUrl({ s: 'rating' }),
+      active: sort === 'rating',
+    },
+    ...categories.flatMap((x) => [
+      {
+        label: x.name,
+        href: getFilterUrl({ c: x.slug }),
+        active: category === x.slug && !hasSub,
+      },
+      ...x.subcategories.map((y) => ({
+        label: y.name,
+        href: getFilterUrl({ c: x.slug, sb: y.slug }),
+        active: category === x.slug && hasSub && sub === y.slug,
+      })),
+    ]),
+  ];
+
   // Shown in the sidebar from md up, and in the Filters sheet on phones
   const filters = (
     <>
@@ -425,9 +453,12 @@ const SearchPage = async (props: {
           <JsonLd data={itemListJsonLd(title, items, locale)} />
         )}
       <PageBanner title={title} crumbs={crumbs} />
-      <div className='wrapper flex flex-col gap-10 !pb-20 !pt-8 max-md:gap-6 md:!pt-14 lg:flex-row lg:gap-8'>
+      <div className='wrapper flex flex-col gap-10 !pb-20 !pt-0 max-md:gap-6 lg:flex-row lg:gap-10 xl:gap-10'>
         {/* Sidebar */}
-        <aside className='hidden w-full shrink-0 flex-col gap-6 md:flex lg:w-[280px]'>
+        <aside className='hidden w-full shrink-0 flex-col gap-6 md:flex lg:w-[265px]'>
+          <p className='text-lg font-bold uppercase tracking-[0.08em] text-brand-ink [font-stretch:112%]'>
+            {t('filters')}
+          </p>
           {filters}
 
           {popularItems.length > 0 && (
@@ -441,9 +472,36 @@ const SearchPage = async (props: {
 
         {/* Products */}
         <section className='flex min-w-0 flex-1 flex-col gap-6 max-md:gap-5'>
+          {/* Search and quick links (new in, best sellers, the categories),
+              as in the design */}
+          <div className='flex flex-col gap-4 xl:flex-row xl:items-start xl:gap-10'>
+            <Search
+              defaultValue={hasQuery ? q : undefined}
+              className='xl:w-[367px] xl:shrink-0'
+            />
+            <nav
+              aria-label={t('categories')}
+              className='-mx-5 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden'
+            >
+              <ul className='grid w-max grid-flow-col grid-rows-2 gap-x-3.5 gap-y-1.5'>
+                {shortcuts.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      aria-current={link.active ? 'page' : undefined}
+                      className='chip h-[26px] w-[100px] truncate px-2 text-[11px] text-brand-body'
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </div>
+
           {/* Toolbar: result count, filters (phones), sort and view */}
-          <div className='flex items-center justify-between gap-3 rounded-full border border-brand-line bg-white py-1.5 pl-1.5 pr-2 sm:pl-5'>
-            <p className='hidden truncate text-sm font-semibold text-brand-body sm:block'>
+          <div className='flex items-center justify-between gap-3 border-b border-brand-line pb-2'>
+            <p className='hidden truncate text-sm tracking-[0.04em] text-brand-body sm:block'>
               {items.length > 0
                 ? t('showing', {
                     from: firstIndex,
@@ -462,10 +520,10 @@ const SearchPage = async (props: {
                   aria-label={t('gridView')}
                   aria-current={!isList ? 'true' : undefined}
                   className={cn(
-                    'flex size-9 items-center justify-center rounded-full transition-colors',
+                    'flex size-9 items-center justify-center transition-colors',
                     !isList
-                      ? 'bg-brand-teal text-white'
-                      : 'text-brand-navy hover:bg-brand-teal-soft'
+                      ? 'bg-brand-ink text-white'
+                      : 'text-brand-ink hover:bg-brand-ink/10'
                   )}
                 >
                   <LayoutGridIcon className='size-4' />
@@ -475,10 +533,10 @@ const SearchPage = async (props: {
                   aria-label={t('listView')}
                   aria-current={isList ? 'true' : undefined}
                   className={cn(
-                    'flex size-9 items-center justify-center rounded-full transition-colors',
+                    'flex size-9 items-center justify-center transition-colors',
                     isList
-                      ? 'bg-brand-teal text-white'
-                      : 'text-brand-navy hover:bg-brand-teal-soft'
+                      ? 'bg-brand-ink text-white'
+                      : 'text-brand-ink hover:bg-brand-ink/10'
                   )}
                 >
                   <ListIcon className='size-4' />
@@ -493,7 +551,7 @@ const SearchPage = async (props: {
                 <Link
                   key={chip.label}
                   href={chip.href}
-                  className='flex items-center gap-1 rounded-full bg-brand-teal-soft px-3 py-1.5 text-sm font-semibold text-brand-navy transition-colors hover:bg-brand-teal hover:text-white'
+                  className='flex items-center gap-1.5 border border-brand-ink/30 px-3 py-1.5 text-xs uppercase tracking-[0.06em] text-brand-ink transition-colors hover:bg-brand-ink hover:text-white'
                 >
                   {chip.label}
                   <X className='size-3.5' aria-label={t('removeFilter')} />
@@ -501,7 +559,7 @@ const SearchPage = async (props: {
               ))}
               <Link
                 href='/search'
-                className='px-2 text-sm font-semibold text-brand-teal hover:underline'
+                className='px-2 text-xs uppercase tracking-[0.06em] text-brand-ink underline underline-offset-4 hover:opacity-70'
               >
                 {t('clearAll')}
               </Link>
@@ -509,10 +567,8 @@ const SearchPage = async (props: {
           )}
 
           {items.length === 0 ? (
-            <div className='flex flex-col items-center gap-4 rounded-2xl border border-dashed border-brand-line bg-muted/50 px-6 py-16 text-center'>
-              <p className='text-2xl font-bold text-brand-navy'>
-                {t('noToys')}
-              </p>
+            <div className='flex flex-col items-center gap-4 border border-dashed border-brand-ink/25 px-6 py-16 text-center'>
+              <p className='display-title text-2xl'>{t('noToys')}</p>
               <p className='text-brand-gray'>{t('noToysHint')}</p>
               <Link href='/search' className='btn-pill'>
                 {t('showAll')}
@@ -525,13 +581,14 @@ const SearchPage = async (props: {
               ))}
             </div>
           ) : (
-            <div className='grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 xl:gap-5'>
+            <div className='grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-5 xl:gap-x-10 xl:gap-y-12'>
               {items.map((product) => (
                 <ProductCard
                   key={product.id}
                   product={product}
                   bag={bag}
                   withAddToBag
+                  sizes='(min-width: 1280px) 270px, (min-width: 640px) 25vw, 46vw'
                 />
               ))}
             </div>

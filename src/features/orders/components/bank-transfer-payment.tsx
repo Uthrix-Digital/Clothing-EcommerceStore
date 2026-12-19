@@ -137,7 +137,7 @@ const BankTransferPayment = ({
   return (
     <div className='flex flex-col gap-6'>
       {/* The admin matches a WhatsApp slip to this order by its number */}
-      <div className='rounded-[10px] border border-brand-green/40 bg-brand-green/5 px-4 py-3'>
+      <div className=' border border-brand-green/40 bg-brand-green/5 px-4 py-3'>
         <p className='text-sm text-brand-ink2'>{t('orderNumber')}</p>
         <p className='font-mono text-2xl font-bold tracking-wider text-brand-ink'>
           {orderRef}
@@ -183,7 +183,7 @@ const BankTransferPayment = ({
 
         {file ? (
           <div className='flex flex-col gap-3'>
-            <div className='flex items-center gap-3 rounded-[10px] border border-brand-line p-3'>
+            <div className='flex items-center gap-3 border border-brand-line p-3'>
               {previewUrl ? (
                 // A local object URL: next/image can't optimise it
                 // eslint-disable-next-line @next/next/no-img-element
@@ -217,7 +217,7 @@ const BankTransferPayment = ({
               type='button'
               onClick={upload}
               disabled={isPending}
-              className='flex h-12 items-center justify-center gap-2 rounded-full bg-brand-teal font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-70 md:h-11'
+              className='flex h-12 items-center justify-center gap-2 bg-brand-teal font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-70 md:h-11'
             >
               {isPending && <Loader className='size-4 animate-spin' />}
               {hasSlip ? t('replace') : t('upload')}
@@ -228,7 +228,7 @@ const BankTransferPayment = ({
             type='button'
             onClick={() => inputRef.current?.click()}
             disabled={isPending}
-            className='flex h-12 items-center justify-center gap-2 rounded-full border border-dashed border-brand-teal font-bold text-brand-teal transition-colors hover:bg-brand-teal/5 disabled:opacity-50 md:h-11'
+            className='flex h-12 items-center justify-center gap-2 border border-dashed border-brand-teal font-bold text-brand-teal transition-colors hover:bg-brand-teal/5 disabled:opacity-50 md:h-11'
           >
             <Upload className='size-4' />
             {hasSlip ? t('uploadDifferent') : t('uploadPayment')}
@@ -252,7 +252,7 @@ const BankTransferPayment = ({
               href={whatsappHref}
               target='_blank'
               rel='noopener noreferrer'
-              className='flex h-12 items-center justify-center gap-2 rounded-full border border-brand-green font-bold text-brand-green transition-colors hover:bg-brand-green/10 md:h-11'
+              className='flex h-12 items-center justify-center gap-2 border border-brand-green font-bold text-brand-green transition-colors hover:bg-brand-green/10 md:h-11'
             >
               <MessageCircle className='size-4' />
               {t('whatsapp')}

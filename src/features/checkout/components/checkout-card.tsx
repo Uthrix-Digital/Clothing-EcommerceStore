@@ -17,13 +17,13 @@ const CheckoutCard = ({
   return (
     <section
       className={cn(
-        'flex flex-col gap-6 rounded-2xl border border-brand-line bg-white p-5 md:p-7',
+        'flex flex-col gap-6 border border-brand-line p-5 md:p-10',
         className
       )}
     >
       <div className='flex items-start justify-between gap-4'>
         <div className='flex flex-col gap-2'>
-          <h2 className='text-xl font-bold leading-tight text-brand-navy md:text-[22px]'>
+          <h2 className='text-base font-medium uppercase leading-tight tracking-[0.06em] text-brand-ink [font-stretch:112%]'>
             {title}
           </h2>
           {subtitle && <p className='text-sm text-brand-body'>{subtitle}</p>}
