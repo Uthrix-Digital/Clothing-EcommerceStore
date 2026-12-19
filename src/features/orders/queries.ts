@@ -15,7 +15,7 @@ import {
   OrderStatus,
   PAID_ORDER_STATUSES,
 } from '@/features/orders/status';
-import type { OrderSource } from '@/features/orders/channels';
+import type { FulfilmentStage, OrderSource } from '@/features/orders/channels';
 
 // Get order by id
 export async function getOrderById(orderId: string) {
@@ -166,21 +166,26 @@ async function orderSearchFilter(
 
 // Get all orders, optionally filtered by search text and status.
 // `awaitingTransfer` lists bank transfer orders still waiting for the admin
-// to confirm the money, oldest first (the queue to work through).
+// to confirm the money, oldest first (the queue to work through). `open`
+// lists pending and paid orders; `fulfilment` narrows to one stage.
 export async function getAllOrders({
   limit = PAGE_SIZE,
   page,
   query,
   status,
   source,
+  fulfilment,
   awaitingTransfer = false,
+  open = false,
 }: {
   limit?: number;
   page: number;
   query?: string;
   status?: OrderStatus;
   source?: OrderSource;
+  fulfilment?: FulfilmentStage;
   awaitingTransfer?: boolean;
+  open?: boolean;
 }) {
   await requireAdmin();
 
@@ -190,10 +195,13 @@ export async function getAllOrders({
     ...(text ? await orderSearchFilter(text) : {}),
     ...(awaitingTransfer
       ? { status: 'PENDING', paymentMethod: BANK_TRANSFER }
-      : status
-        ? { status }
-        : {}),
+      : open
+        ? { status: { in: OPEN_ORDER_STATUSES } }
+        : status
+          ? { status }
+          : {}),
     ...(source ? { source } : {}),
+    ...(fulfilment ? { fulfilment } : {}),
   };
 
   const [data, dataCount] = await Promise.all([

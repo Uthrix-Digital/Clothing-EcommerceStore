@@ -38,6 +38,8 @@ import {
   transitionOrderStatus,
 } from '@/features/orders/service';
 import { isOrderStatus, ORDER_STATUS_LABELS } from '@/features/orders/status';
+import { formatOrderRef } from '@/features/orders/reference';
+import { balanceDue, orderCustomerName } from '@/features/orders/channels';
 
 // Refresh both views of an order (the admin's and the customer's) and the
 // pages that show stock
@@ -445,3 +447,75 @@ export async function updateOrderDetails(
     return { success: false, message: formatError(error) };
   }
 }
+
+// The admin orders list's quick view. A read, but the dialog that shows it is
+// a client component, so it lives here behind requireAdmin.
+export async function getOrderQuickView(orderId: string) {
+  await requireAdmin();
+
+  if (!z.string().uuid().safeParse(orderId).success) return null;
+
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: {
+      orderitems: { orderBy: { name: 'asc' } },
+      user: { select: { name: true, email: true } },
+    },
+    omit: { paymentResult: true },
+  });
+  if (!order) return null;
+
+  const address = (order.shippingAddress ?? {}) as Record<string, unknown>;
+  const text = (key: string) =>
+    typeof address[key] === 'string' && address[key]
+      ? String(address[key])
+      : '';
+  const money = {
+    totalPrice: String(order.totalPrice),
+    advancePaid: String(order.advancePaid),
+  };
+
+  return {
+    id: order.id,
+    ref: formatOrderRef(order.id),
+    invoiceNumber: order.invoiceNumber,
+    source: order.source,
+    status: order.status,
+    fulfilment: order.fulfilment,
+    deliveryMethod: order.deliveryMethod,
+    paymentMethod: order.paymentMethod,
+    createdAt: order.createdAt,
+    paidAt: order.paidAt,
+    deliveredAt: order.deliveredAt,
+    customer: orderCustomerName(order),
+    email: order.user?.email ?? null,
+    phone: text('phone') || null,
+    address: [
+      text('streetAddress'),
+      text('city'),
+      text('postalCode'),
+      text('country'),
+    ]
+      .filter(Boolean)
+      .join(', '),
+    notes: order.notes,
+    items: order.orderitems.map((item) => ({
+      id: item.id,
+      name: item.name,
+      image: item.image,
+      qty: item.qty,
+      price: String(item.price),
+      size: item.size,
+      color: item.color,
+    })),
+    itemsPrice: String(order.itemsPrice),
+    shippingPrice: String(order.shippingPrice),
+    taxPrice: String(order.taxPrice),
+    ...money,
+    balance: balanceDue({ status: order.status, ...money }),
+  };
+}
+
+export type OrderQuickView = NonNullable<
+  Awaited<ReturnType<typeof getOrderQuickView>>
+>;

@@ -42,6 +42,8 @@ import {
 } from '@/features/orders/channels';
 import {
   getActionQueue,
+  getAdminCounters,
+  getFulfilmentPipeline,
   getCategoryBreakdown,
   getKpis,
   getMonthlyReport,
@@ -71,6 +73,7 @@ import TrendChart from '@/features/dashboard/components/admin/trend-chart';
 import ShareList from '@/features/dashboard/components/admin/share-list';
 import TopProductsTable from '@/features/dashboard/components/admin/top-products-table';
 import MonthlyReportTable from '@/features/dashboard/components/admin/monthly-report-table';
+import FulfilmentPipeline from '@/features/dashboard/components/admin/fulfilment-pipeline';
 
 export const metadata: Metadata = {
   title: 'Admin Dashboard',
@@ -142,6 +145,8 @@ const AdminOverviewPage = async (props: {
     monthly,
     queue,
     summary,
+    pipeline,
+    counters,
   ] = await Promise.all([
     getKpis(period),
     getSalesTrend(period),
@@ -153,6 +158,8 @@ const AdminOverviewPage = async (props: {
     getMonthlyReport(year),
     getActionQueue(),
     getOrderSummary(),
+    getFulfilmentPipeline(),
+    getAdminCounters(),
   ]);
 
   const { current, previous } = kpis;
@@ -207,13 +214,53 @@ const AdminOverviewPage = async (props: {
           detail={money(queue.toDeliver.value)}
         />
         <QueueTile
-          href='/admin/products'
+          href='/admin/products?stock=low'
           icon={<AlertTriangleIcon className='size-5' />}
           title='Low on stock'
-          count={summary.lowStock.length}
+          count={counters.lowStock}
           detail={`${LOW_STOCK_THRESHOLD} or fewer left`}
         />
       </section>
+
+      <div className='grid gap-4 xl:grid-cols-12'>
+        <Card className='xl:col-span-8'>
+          <CardHeader className='flex flex-row items-center justify-between space-y-0'>
+            <div className='space-y-1'>
+              <CardTitle>Open orders by stage</CardTitle>
+              <CardDescription>
+                Where every pending or paid order is right now
+              </CardDescription>
+            </div>
+            <Link
+              href='/admin/orders?status=open'
+              className='text-sm font-medium text-brand-teal hover:underline'
+            >
+              View all
+            </Link>
+          </CardHeader>
+          <CardContent>
+            <FulfilmentPipeline stages={pipeline} />
+          </CardContent>
+        </Card>
+        <Card className='xl:col-span-4'>
+          <CardHeader>
+            <CardTitle>Where orders come from</CardTitle>
+            <CardDescription>Sales by channel, this period</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ShareList
+              empty='No sales in this period'
+              rows={sources.map((row) => ({
+                key: row.source,
+                label: ORDER_SOURCE_LABELS[row.source],
+                value: money(row.revenue),
+                detail: `${formatNumber(row.orders)} orders`,
+                share: row.share,
+              }))}
+            />
+          </CardContent>
+        </Card>
+      </div>
 
       <div className='grid items-start gap-4 xl:grid-cols-12'>
         <section
@@ -394,23 +441,6 @@ const AdminOverviewPage = async (props: {
         </div>
         <div className='flex flex-col gap-4 xl:col-span-4'>
           <AdsSummaryCard summary={ads} />
-          <Card>
-            <CardHeader>
-              <CardTitle>Where orders come from</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ShareList
-                empty='No sales in this period'
-                rows={sources.map((row) => ({
-                  key: row.source,
-                  label: ORDER_SOURCE_LABELS[row.source],
-                  value: money(row.revenue),
-                  detail: `${formatNumber(row.orders)} orders`,
-                  share: row.share,
-                }))}
-              />
-            </CardContent>
-          </Card>
           <Card>
             <CardHeader>
               <CardTitle>Revenue by category</CardTitle>

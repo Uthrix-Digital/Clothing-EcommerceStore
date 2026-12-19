@@ -17,6 +17,7 @@ import {
 } from '@/features/checkout/payment-methods';
 import OrderActions from '@/features/orders/components/admin/order-actions';
 import OrderStatusBadge from '@/features/orders/components/admin/order-status-badge';
+import OrderProgress from '@/features/orders/components/admin/order-progress';
 import VerifiedBadge from '@/features/users/components/verified-badge';
 import { formatCurrency, formatDateTime, round2 } from '@/lib/utils';
 import { formatOrderRef } from '@/features/orders/reference';
@@ -97,6 +98,8 @@ const AdminOrderDetail = ({
           totalPrice={totalPrice}
         />
       </div>
+
+      <OrderProgress order={order} />
 
       <div className='grid items-start gap-6 lg:grid-cols-3'>
         <Card className='lg:col-span-2'>

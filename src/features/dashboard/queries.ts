@@ -15,6 +15,10 @@ import {
 import { fillSeries, toNumber, withShare } from '@/features/dashboard/metrics';
 import type {
   ActionQueue,
+  AdminCounters,
+  CustomerStats,
+  PipelineStage,
+  ProductSales,
   CategoryPerformance,
   KpiSet,
   MonthlyReportRow,
@@ -24,7 +28,12 @@ import type {
   SourceBreakdown,
   TrendPoint,
 } from '@/features/dashboard/types';
-import type { OrderSource } from '@/features/orders/channels';
+import {
+  FULFILMENT_STAGES,
+  type OrderSource,
+} from '@/features/orders/channels';
+import { OPEN_ORDER_STATUSES } from '@/features/orders/status';
+import { LOW_STOCK_THRESHOLD } from '@/features/products/constants';
 import {
   getExpenseTotal,
   getMonthlyExpenses,
@@ -374,5 +383,139 @@ export async function getActionQueue(): Promise<ActionQueue> {
       count: toDeliver._count._all,
       value: money(toDeliver._sum.totalPrice),
     },
+  };
+}
+
+// The admin top bar's counters. Cheap counts only: they load on every admin
+// page.
+export async function getAdminCounters(): Promise<AdminCounters> {
+  await requireAdmin();
+
+  const [openOrders, awaitingTransfer, lowStock] = await Promise.all([
+    prisma.order.count({ where: { status: { in: OPEN_ORDER_STATUSES } } }),
+    prisma.order.count({
+      where: { status: 'PENDING', paymentMethod: BANK_TRANSFER },
+    }),
+    prisma.product.count({ where: { stock: { lte: LOW_STOCK_THRESHOLD } } }),
+  ]);
+
+  return { openOrders, awaitingTransfer, lowStock };
+}
+
+// Open orders by fulfilment stage, in stage order (every stage listed, even
+// when empty, so the pipeline keeps its shape)
+export async function getFulfilmentPipeline(): Promise<PipelineStage[]> {
+  await requireAdmin();
+
+  const groups = await prisma.order.groupBy({
+    by: ['fulfilment', 'status'],
+    where: { status: { in: OPEN_ORDER_STATUSES } },
+    _count: { _all: true },
+    _sum: { totalPrice: true },
+  });
+
+  return FULFILMENT_STAGES.map((stage) => {
+    const rows = groups.filter((g) => g.fulfilment === stage);
+    return {
+      stage,
+      orders: rows.reduce((n, g) => n + g._count._all, 0),
+      unpaid: rows
+        .filter((g) => g.status === 'PENDING')
+        .reduce((n, g) => n + g._count._all, 0),
+      value: money(
+        rows.reduce((sum, g) => sum + toNumber(money(g._sum.totalPrice)), 0)
+      ),
+    };
+  });
+}
+
+// Units sold and item revenue per product since `since` (sales as everywhere
+// here: paid or delivered, dated when paid). Products with no sales are left
+// out of the map.
+export async function getProductSales(
+  productIds: string[],
+  since: Date
+): Promise<Map<string, ProductSales>> {
+  await requireAdmin();
+  if (productIds.length === 0) return new Map();
+
+  const rows = await prisma.$queryRaw<
+    Array<{ productId: string; units: number; revenue: Money }>
+  >`
+    SELECT i."productId",
+           sum(i."qty")::int AS "units",
+           sum(i."qty" * i."price") AS "revenue"
+    FROM "OrderItem" i JOIN "Order" o ON o."id" = i."orderId"
+    WHERE ${SOLD} AND ${SALE_AT} >= ${since}
+      AND i."productId" IN (${Prisma.join(productIds.map((id) => Prisma.sql`${id}::uuid`))})
+    GROUP BY i."productId"`;
+
+  return new Map(
+    rows.map((row) => [
+      row.productId,
+      { units: row.units, revenue: money(row.revenue) },
+    ])
+  );
+}
+
+// Each account's buying: orders placed (not counting cancelled ones), money
+// paid, and when they last ordered
+export async function getCustomerStats(
+  userIds: string[]
+): Promise<Map<string, CustomerStats>> {
+  await requireAdmin();
+  if (userIds.length === 0) return new Map();
+
+  const [placed, paid] = await Promise.all([
+    prisma.order.groupBy({
+      by: ['userId'],
+      where: { userId: { in: userIds }, status: { not: 'CANCELLED' } },
+      _count: { _all: true },
+      _max: { createdAt: true },
+    }),
+    prisma.order.groupBy({
+      by: ['userId'],
+      where: { userId: { in: userIds }, status: { in: ['PAID', 'DELIVERED'] } },
+      _sum: { totalPrice: true },
+    }),
+  ]);
+
+  const spent = new Map(
+    paid.map((row) => [row.userId, money(row._sum.totalPrice)])
+  );
+  return new Map(
+    placed
+      .filter((row) => row.userId)
+      .map((row) => [
+        row.userId as string,
+        {
+          orders: row._count._all,
+          spent: spent.get(row.userId) ?? '0',
+          lastOrderAt: row._max.createdAt,
+        },
+      ])
+  );
+}
+
+// Headline figures for the customers list: accounts, how many have bought,
+// how many came back, and recent sign-ups
+export async function getCustomerSummary(since: Date) {
+  await requireAdmin();
+
+  const [accounts, newAccounts, buyers] = await Promise.all([
+    prisma.user.count(),
+    prisma.user.count({ where: { createdAt: { gte: since } } }),
+    prisma.order.groupBy({
+      by: ['userId'],
+      where: { userId: { not: null }, status: { in: ['PAID', 'DELIVERED'] } },
+      _count: { _all: true },
+    }),
+  ]);
+
+  return {
+    accounts,
+    newAccounts,
+    buyers: buyers.length,
+    repeatBuyers: buyers.filter((row) => row._count._all > 1).length,
   };
 }
