@@ -31,11 +31,12 @@ const RailPiece = forwardRef<
     onClick={onClick}
     style={initialStyle}
     // The hook's top (2% down) is the pivot the garment swings from
-    className='absolute left-1/2 top-0 -ml-[calc(var(--rail-w)/2)] h-[calc(var(--rail-w)*1.3)] w-[var(--rail-w)] origin-[50%_2%] cursor-pointer select-none focus-visible:outline-none [will-change:transform]'
+    className='group absolute left-1/2 can-hover:hover:z-10 top-0 -ml-[calc(var(--rail-w)/2)] h-[calc(var(--rail-w)*1.3)] w-[var(--rail-w)] origin-[50%_2%] cursor-pointer select-none focus-visible:outline-none [will-change:transform]'
   >
     {product.cutout ? (
       <span
-        className='absolute inset-x-0 block aspect-[4/5]'
+        // Zooms in under a mouse, from the hook so it stays on the rod
+        className='absolute inset-x-0 block aspect-[4/5] origin-top transition-transform duration-500 ease-out can-hover:group-hover:scale-[1.12] motion-reduce:transition-none'
         style={{ top: `calc(var(--rail-w) * ${RAIL_LAYOUT.garmentTop})` }}
       >
         <Image
@@ -59,7 +60,7 @@ const RailPiece = forwardRef<
         />
         <span
           className={cn(
-            'absolute inset-x-[10%] block aspect-[4/5] overflow-hidden border border-brand-line bg-brand-photo',
+            'absolute inset-x-[10%] block aspect-[4/5] origin-top overflow-hidden border border-brand-line bg-brand-photo transition-transform duration-500 ease-out can-hover:group-hover:scale-[1.08] motion-reduce:transition-none',
             'shadow-[0_18px_30px_-12px_rgba(0,0,0,0.3)]'
           )}
           style={{ top: `calc(var(--rail-w) * ${RAIL_LAYOUT.cardTop})` }}

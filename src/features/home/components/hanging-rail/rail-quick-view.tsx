@@ -20,9 +20,10 @@ import { Bag } from '@/features/bag/types';
 import { track } from '@/features/analytics/track';
 import { formatCurrency } from '@/lib/utils';
 
-// "View piece": the centred garment in a side sheet, with its options and
-// Add to bag, so the customer can buy without leaving the home page. The
-// sheet's arrows move the rail too.
+// "View piece": the whole page blurs behind the centred garment, shown big,
+// with a side panel of its details, options and Add to bag, so the
+// customer can buy without leaving the home page. The arrows move the
+// rail too.
 const RailQuickView = ({
   products,
   index,
@@ -66,24 +67,26 @@ const RailQuickView = ({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side='right'
-        className='w-full gap-0 overflow-y-auto bg-[#F1F1EF] p-0 outline-none data-[side=right]:w-full data-[side=right]:sm:max-w-[min(64rem,100vw)] md:flex-row md:overflow-hidden'
+        className='w-full gap-0 overflow-y-auto border-0 bg-white/85 p-0 shadow-none outline-none backdrop-blur-md data-[side=right]:w-full data-[side=right]:sm:max-w-none md:flex-row md:overflow-hidden'
       >
-        <div className='relative h-[42vh] w-full shrink-0 bg-brand-photo md:h-full md:w-1/2'>
+        {/* The garment, big, over the blurred page */}
+        <div className='relative h-[55vh] w-full shrink-0 md:h-full md:flex-1'>
           <Image
             key={product.id}
             src={product.cutout ?? product.image}
             alt={product.name}
             fill
-            sizes='(min-width: 768px) 32rem, 100vw'
+            priority
+            sizes='(min-width: 768px) calc(100vw - 28rem), 100vw'
             className={
               product.cutout
-                ? 'object-contain p-8 [filter:drop-shadow(0_20px_18px_rgba(0,0,0,0.16))] md:p-14'
-                : 'object-cover'
+                ? 'object-contain px-6 pb-4 pt-8 [filter:drop-shadow(0_28px_24px_rgba(0,0,0,0.18))] md:px-16 md:py-12'
+                : 'object-contain p-6 md:p-16'
             }
           />
         </div>
 
-        <div className='flex min-h-0 flex-1 flex-col md:h-full'>
+        <div className='flex min-h-0 flex-col border-t border-brand-line bg-white md:h-full md:w-[28rem] md:shrink-0 md:border-l md:border-t-0'>
           <div className='flex flex-1 flex-col gap-5 p-6 md:overflow-y-auto md:p-10'>
             <div className='flex items-center gap-3 pr-10'>
               <button
