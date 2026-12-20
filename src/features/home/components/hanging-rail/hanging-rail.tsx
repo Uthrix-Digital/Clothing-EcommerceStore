@@ -41,6 +41,9 @@ const HangingRail = ({
   // Short lists repeat so the rod never shows an empty end
   const slots = count * loopCopies(count, VISIBLE_EACH_SIDE);
   const [quickView, setQuickView] = useState(false);
+  // The product the quick view shows: set on open, so it doesn't flick
+  // through the pieces the rail passes while it slides to the clicked one
+  const [viewing, setViewing] = useState(0);
 
   const rail = useHangingRail({
     count,
@@ -103,8 +106,10 @@ const HangingRail = ({
               initialStyle={initialStyles[slot]}
               onClick={() => {
                 if (rail.consumeDrag()) return;
-                if (rail.isCentred(slot)) setQuickView(true);
-                else rail.goToSlot(slot);
+                // One click: bring it to the centre and open it at once
+                if (!rail.isCentred(slot)) rail.goToSlot(slot);
+                setViewing(item);
+                setQuickView(true);
               }}
             />
           );
@@ -153,7 +158,10 @@ const HangingRail = ({
 
         <button
           type='button'
-          onClick={() => setQuickView(true)}
+          onClick={() => {
+            setViewing(rail.active);
+            setQuickView(true);
+          }}
           className='btn-pill-dark col-span-2 uppercase tracking-[0.12em] md:col-span-1 md:justify-self-end'
         >
           View piece
@@ -175,11 +183,17 @@ const HangingRail = ({
 
       <RailQuickView
         products={products}
-        index={rail.active}
+        index={viewing}
         open={quickView}
         onOpenChange={setQuickView}
-        onPrev={rail.prev}
-        onNext={rail.next}
+        onPrev={() => {
+          rail.prev();
+          setViewing((index) => (index - 1 + count) % count);
+        }}
+        onNext={() => {
+          rail.next();
+          setViewing((index) => (index + 1) % count);
+        }}
         bag={bag}
       />
     </section>
