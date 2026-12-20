@@ -47,8 +47,9 @@ export async function uploadProductImage(formData: FormData) {
   }
 }
 
-// Upload a "Hanger photo" (Product.railImage): fitted into the rail's frame
-// (rail-image.ts) and stored as a transparent WebP under products/
+// Upload a "Hanger photo" (Product.railImage) as a transparent WebP under
+// products/. The admin's editor sends it already placed in the rail's frame
+// (`placed`); any other cut-out is fitted into it (rail-image.ts).
 export async function uploadRailImage(formData: FormData) {
   await requireAdmin();
 
@@ -65,7 +66,8 @@ export async function uploadRailImage(formData: FormData) {
     }
 
     const { image, small } = await fitRailImage(
-      Buffer.from(await file.arrayBuffer())
+      Buffer.from(await file.arrayBuffer()),
+      { placed: formData.get('placed') === '1' }
     );
     const key = `products/${crypto.randomUUID()}.webp`;
     await files.upload(key, new Uint8Array(image), {
@@ -77,7 +79,7 @@ export async function uploadRailImage(formData: FormData) {
       success: true,
       message: small
         ? 'Uploaded, but the photo is small: it may look soft on big screens'
-        : 'Hanger photo fitted and uploaded',
+        : 'Hanger photo saved',
       url: fileUrl(key),
     };
   } catch (error) {

@@ -124,3 +124,38 @@ describe('fitRailImage', () => {
     await expect(fitRailImage(jpeg)).rejects.toThrow('transparent background');
   });
 });
+
+describe('fitRailImage placed', () => {
+  it('keeps a placed frame where the admin put the garment', async () => {
+    const input = await cutout(RAIL_IMAGE_WIDTH, RAIL_IMAGE_HEIGHT, {
+      left: 300,
+      top: 100,
+      width: 200,
+      height: 300,
+    });
+    const { image, small } = await fitRailImage(input, { placed: true });
+    expect(small).toBe(false);
+    const meta = await sharp(image).metadata();
+    expect([meta.width, meta.height]).toEqual([
+      RAIL_IMAGE_WIDTH,
+      RAIL_IMAGE_HEIGHT,
+    ]);
+    const { info } = await sharp(image)
+      .trim({ background: { r: 0, g: 0, b: 0, alpha: 0 }, threshold: 1 })
+      .toBuffer({ resolveWithObject: true });
+    expect(info.trimOffsetLeft).toBe(-300);
+    expect(info.trimOffsetTop).toBe(-100);
+  });
+
+  it('refuses a placed photo of the wrong size', async () => {
+    const input = await cutout(500, 500, {
+      left: 10,
+      top: 10,
+      width: 50,
+      height: 50,
+    });
+    await expect(fitRailImage(input, { placed: true })).rejects.toThrow(
+      /1000 × 1250/
+    );
+  });
+});

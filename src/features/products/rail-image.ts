@@ -15,14 +15,19 @@ const CLEAR_ALPHA = 8;
 // trims the empty border, scales the garment to the widest fit, centres it
 // and puts its top on the frame's top edge. Returns a transparent WebP, and
 // whether the garment was small enough to look soft once scaled up.
+// `placed`: the admin's editor already placed the garment in a full frame,
+// so it is kept as it is (only checked and re-encoded).
 // Throws a readable message for images without a transparent background.
 export async function fitRailImage(
-  input: Buffer
+  input: Buffer,
+  { placed = false }: { placed?: boolean } = {}
 ): Promise<{ image: Buffer; small: boolean }> {
   let image;
+  let width: number | undefined;
+  let height: number | undefined;
   try {
     image = sharp(input, { failOn: 'error' }).rotate().ensureAlpha();
-    await image.metadata();
+    ({ width, height } = await image.metadata());
   } catch {
     throw new Error('That file is not an image we can read');
   }
@@ -36,6 +41,18 @@ export async function fitRailImage(
   }
   if (alpha.max <= CLEAR_ALPHA) {
     throw new Error('The hanger photo is empty');
+  }
+
+  if (placed) {
+    if (width !== RAIL_IMAGE_WIDTH || height !== RAIL_IMAGE_HEIGHT) {
+      throw new Error(
+        `A placed hanger photo must be ${RAIL_IMAGE_WIDTH} × ${RAIL_IMAGE_HEIGHT} px`
+      );
+    }
+    const kept = await image
+      .webp({ quality: 90, alphaQuality: 100, effort: 5 })
+      .toBuffer();
+    return { image: kept, small: false };
   }
 
   // Trim to the garment: the bounding box of the pixels that show
