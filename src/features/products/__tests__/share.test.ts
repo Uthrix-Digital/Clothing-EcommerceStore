@@ -1,9 +1,9 @@
 import { SHARE_NETWORKS, shareHref } from '@/features/products/share';
 
 const page = {
-  url: 'https://kokokids.lk/product/cloud-felt-pillows',
-  text: 'Cloud Felt Pillows, Rs 2,500.00 at kokokids',
-  image: 'https://kokokids.lk/api/files/products/a.png',
+  url: 'https://Ritazzo.lk/product/cloud-felt-pillows',
+  text: 'Cloud Felt Pillows, Rs 2,500.00 at Ritazzo',
+  image: 'https://Ritazzo.lk/api/files/products/a.png',
 };
 
 const params = (href: string) => new URL(href).searchParams;

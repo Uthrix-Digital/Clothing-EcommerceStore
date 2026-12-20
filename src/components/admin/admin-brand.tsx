@@ -16,7 +16,7 @@ const AdminBrand = () => (
       className='h-20 w-auto'
     />
     <span className='flex flex-col leading-tight'>
-      <span className='text-sm font-bold'>kokokids-store</span>
+      <span className='text-sm font-bold'>Ritazzo-store</span>
       <span className='text-xs text-muted-foreground'>Admin</span>
     </span>
   </Link>

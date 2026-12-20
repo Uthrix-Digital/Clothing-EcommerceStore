@@ -1,4 +1,4 @@
-/* kokokids service worker.
+/* Ritazzo service worker.
  *
  * Rule: never cache anything personal. Pages, RSC payloads, server actions,
  * /api/* (auth, product images) and admin all go straight to the network.

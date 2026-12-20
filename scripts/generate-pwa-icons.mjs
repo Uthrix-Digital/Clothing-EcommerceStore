@@ -1,5 +1,5 @@
 // Builds the PWA / home-screen icons from the brand wordmark.
-// The logo is wide ("KokoKids" + tagline), so the icon stacks "Koko" over
+// The logo is wide ("Ritazzo" + tagline), so the icon stacks "Koko" over
 // "Kids" on a white square. Run after changing the logo:
 //   node scripts/generate-pwa-icons.mjs
 import sharp from 'sharp';

@@ -7,7 +7,7 @@ import {
 const valid = {
   bankName: '  Commercial Bank  ',
   branch: '',
-  accountName: 'kokokids',
+  accountName: 'Ritazzo',
   accountNumber: ' 8001  234-567 ',
   position: '2',
   isActive: true,
@@ -18,7 +18,7 @@ describe('insertBankAccountSchema', () => {
     expect(insertBankAccountSchema.parse(valid)).toEqual({
       bankName: 'Commercial Bank',
       branch: null,
-      accountName: 'kokokids',
+      accountName: 'Ritazzo',
       accountNumber: '8001 234-567',
       position: 2,
       isActive: true,

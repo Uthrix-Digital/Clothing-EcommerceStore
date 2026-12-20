@@ -21,19 +21,19 @@ function resolveSiteUrl() {
 // footer, contact/legal pages, emails). Name, description and URL can be
 // overridden per environment with the NEXT_PUBLIC_* env vars.
 export const siteConfig = {
-  name: process.env.NEXT_PUBLIC_APP_NAME || 'kokokids',
+  name: process.env.NEXT_PUBLIC_APP_NAME || 'Ritazzo',
   // Meta description for pages without their own: 120-160 characters,
   // naming what the store sells and where (search snippets, share cards).
   description:
     process.env.NEXT_PUBLIC_APP_DESCRIPTION ||
-    'Shop toys and thoughtful gifts for babies and kids online at kokokids. Island-wide delivery across Sri Lanka, cash on delivery or bank transfer, easy returns.',
+    'Shop toys and thoughtful gifts for babies and kids online at Ritazzo. Island-wide delivery across Sri Lanka, cash on delivery or bank transfer, easy returns.',
   tagline: 'Little things, big joy.',
   url: resolveSiteUrl(),
   // Where the store delivers (SEO copy, structured data, llms.txt)
   country: { name: 'Sri Lanka', code: 'LK' },
   // Online-only store: no physical address.
   contact: {
-    email: 'hello@kokokids.lk',
+    email: 'hello@Ritazzo.lk',
     phone: '0725480084',
     hours: {
       days: 'Monday to Sunday',

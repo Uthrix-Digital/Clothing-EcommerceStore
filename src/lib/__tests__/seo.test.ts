@@ -118,7 +118,7 @@ const product = {
   description: 'A soft handmade teddy.',
   category: 'Soft Toys',
   categorySlug: 'soft-toys',
-  brand: 'kokokids',
+  brand: 'Ritazzo',
   images: ['/api/files/products/a.jpg'],
   price: '1500.00',
   stock: 3,

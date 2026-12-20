@@ -1,6 +1,6 @@
 # Mobile app (PWA) plan
 
-Goal: on phones, kokokids should look and feel like an installed app (home-screen
+Goal: on phones, Ritazzo should look and feel like an installed app (home-screen
 icon, full-screen, bottom tab bar, sticky actions, offline fallback). On tablet and
 desktop the site stays exactly as it is today.
 
@@ -114,7 +114,7 @@ are. Declining the browser prompt counts as a dismissal.
 
 `src/components/pwa/install-prompt.tsx` (client, `md:hidden`, hidden when
 `display-mode: standalone`):
-- **Android/Chromium:** capture `beforeinstallprompt`, `preventDefault()`, and show a small dismissible banner ("Get the kokokids app") with an Install button that calls `prompt()`.
+- **Android/Chromium:** capture `beforeinstallprompt`, `preventDefault()`, and show a small dismissible banner ("Get the Ritazzo app") with an Install button that calls `prompt()`.
 - **iOS Safari:** no API exists. Show a one-time sheet: "Tap Share, then Add to Home Screen".
 - **When:** not on the first page view. Show it after the second visit or after the first add-to-bag, and never during checkout. Remember dismissal for 30 days in `localStorage`.
 - The Next.js docs advise against a custom install button because it does not work on iOS. That is why the iOS path is instructions only, and the browser's own prompt still works.

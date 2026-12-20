@@ -49,7 +49,7 @@ function withValidDir(attribs: sanitizeHtml.Attributes) {
 const siteHost = new URL(siteConfig.url).hostname.replace(/^www\./, '');
 const OWN_HOSTS = new Set([siteHost, `www.${siteHost}`]);
 
-// https://kokokids.lk/search?q=x → /search?q=x, so a link to the store
+// https://Ritazzo.lk/search?q=x → /search?q=x, so a link to the store
 // itself stays in the tab and passes rank like any other internal link
 function toInternalPath(href: string) {
   try {
