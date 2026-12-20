@@ -5,7 +5,7 @@
 // 1000 × 1250 px (4:5), transparent. By default the garment is trimmed to
 // its edges, scaled to the widest fit (SIDE_MARGIN px clear on each side,
 // never taller than the frame), centred left to right, with its collar and
-// shoulders on the top edge, where the rail's hanger holds it. The admin
+// shoulders (or its hanger's hook) on the top edge, where the rod is. The admin
 // can then move and resize it (RailAdjust) within the frame.
 export const RAIL_IMAGE_WIDTH = 1000;
 export const RAIL_IMAGE_HEIGHT = 1250;

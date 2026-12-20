@@ -2,9 +2,7 @@
 
 import Image from 'next/image';
 import { X } from 'lucide-react';
-import Hanger, {
-  HANGER_LAYOUT,
-} from '@/features/home/components/hanging-rail/hanger';
+import { RAIL_LAYOUT } from '@/features/home/components/hanging-rail/rail-layout';
 
 // How a hanger photo hangs on the home page's best sellers rail: the same
 // hanger and placement as the store, at a small size, over a checkerboard
@@ -16,20 +14,13 @@ const RailImagePreview = ({
   src: string | null;
   onRemove: () => void;
 }) => (
-  <div className='relative h-[198px] w-36 shrink-0 overflow-hidden rounded-md border bg-[repeating-conic-gradient(#ececec_0%_25%,#fff_0%_50%)] bg-[length:16px_16px] [--rail-w:9rem]'>
-    <div className='absolute inset-x-0 top-[calc(var(--rail-w)*0.022)] h-[2px] bg-neutral-400' />
-    <Hanger
-      className='absolute top-0'
-      style={{
-        left: `${HANGER_LAYOUT.inset * 100}%`,
-        right: `${HANGER_LAYOUT.inset * 100}%`,
-      }}
-    />
+  <div className='relative h-[180px] w-36 shrink-0 overflow-hidden rounded-md border bg-[repeating-conic-gradient(#ececec_0%_25%,#fff_0%_50%)] bg-[length:16px_16px] [--rail-w:9rem]'>
+    <div className='absolute inset-x-0 top-[calc(var(--rail-w)*0.022)] z-10 h-[2px] bg-neutral-400' />
     {src ? (
       <>
         <span
           className='absolute inset-x-0 block aspect-[4/5]'
-          style={{ top: `calc(var(--rail-w) * ${HANGER_LAYOUT.garmentTop})` }}
+          style={{ top: `calc(var(--rail-w) * ${RAIL_LAYOUT.garmentTop})` }}
         >
           <Image
             src={src}

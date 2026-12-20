@@ -80,7 +80,7 @@ const HangingRail = ({
         aria-roledescription='carousel'
         aria-label={title}
         tabIndex={0}
-        className='relative h-[calc(var(--rail-w)*1.42)] cursor-grab touch-pan-y select-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:cursor-grabbing'
+        className='relative h-[calc(var(--rail-w)*1.34)] cursor-grab touch-pan-y select-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:cursor-grabbing'
         {...rail.trackHandlers}
       >
         {/* The rod, on the hooks' level */}

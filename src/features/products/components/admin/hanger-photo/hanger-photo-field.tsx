@@ -7,9 +7,10 @@ import { Button } from '@/components/ui/button';
 import RailImagePreview from '@/features/products/components/admin/rail-image-preview';
 import HangerPhotoEditor from '@/features/products/components/admin/hanger-photo/hanger-photo-editor';
 
-// The product form's "Hanger photo": made from one of the product's photos
-// or any uploaded photo (background removed in the browser), placed under
-// the hanger in the editor, and adjustable later
+// The product form's "Hanger photo": the garment on its hanger, made from
+// one of the product's photos or any uploaded photo (background removed in
+// the browser unless already transparent), placed in the editor, and
+// adjustable later
 const HangerPhotoField = ({
   value,
   productImages,
@@ -27,8 +28,8 @@ const HangerPhotoField = ({
       <RailImagePreview src={value} onRemove={() => onChange(null)} />
       <div className='flex min-w-0 flex-col gap-3'>
         <p className='text-sm text-muted-foreground'>
-          Pick any photo of the garment: we remove the background and hang it
-          for you.
+          Use a photo of the garment on its hanger. A transparent PNG is kept as
+          it is; other photos get their background removed.
         </p>
         {productImages.length > 0 ? (
           <div className='flex flex-wrap gap-2'>

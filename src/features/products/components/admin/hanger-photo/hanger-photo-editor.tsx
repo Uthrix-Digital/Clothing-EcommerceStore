@@ -13,9 +13,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { uploadRailImage } from '@/features/products/actions';
-import Hanger, {
-  HANGER_LAYOUT,
-} from '@/features/home/components/hanging-rail/hanger';
+import { RAIL_LAYOUT } from '@/features/home/components/hanging-rail/rail-layout';
 import {
   DEFAULT_RAIL_ADJUST,
   RAIL_IMAGE_WIDTH,
@@ -33,7 +31,7 @@ import {
 import { preloadBackgroundRemoval } from '@/features/products/components/admin/hanger-photo/remove-background';
 
 // Width of the on-screen frame; the rail piece is the same shape
-// (HANGER_LAYOUT: hanger on top, the 4:5 frame just below its neck)
+// (RAIL_LAYOUT: the 4:5 photo from the top, the rod through its hook)
 const STAGE_W = 280;
 const K = STAGE_W / RAIL_IMAGE_WIDTH;
 const KEY_STEP = 10;
@@ -44,7 +42,7 @@ type State =
   | { step: 'ready'; garment: HTMLCanvasElement; url: string };
 
 // Turns any photo into a hanger photo: removes the background in the
-// browser, fits the garment under the hanger, lets the admin drag it and
+// browser, fits the garment (on its hanger) to the frame, lets the admin drag it and
 // resize it, then uploads the placed 1000 × 1250 image
 const HangerPhotoEditor = ({
   source,
@@ -162,7 +160,8 @@ const HangerPhotoEditor = ({
         <DialogHeader>
           <DialogTitle>Hanger photo</DialogTitle>
           <DialogDescription>
-            Drag the garment to move it. Its collar should sit under the hook.
+            Drag to move it. The hanger&apos;s hook should touch the rod at the
+            top.
           </DialogDescription>
         </DialogHeader>
 
@@ -170,7 +169,7 @@ const HangerPhotoEditor = ({
           className='relative mx-auto touch-none select-none overflow-hidden rounded-md border bg-[repeating-conic-gradient(#ececec_0%_25%,#fff_0%_50%)] bg-[length:16px_16px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50'
           style={{
             width: STAGE_W,
-            height: STAGE_W * (HANGER_LAYOUT.garmentTop + 1.25),
+            height: STAGE_W * (RAIL_LAYOUT.garmentTop + 1.25),
           }}
           tabIndex={state.step === 'ready' ? 0 : -1}
           role='group'
@@ -189,22 +188,11 @@ const HangerPhotoEditor = ({
             move(...delta);
           }}
         >
-          <div
-            className='absolute inset-x-0 h-[2px] bg-neutral-400'
-            style={{ top: STAGE_W * HANGER_LAYOUT.rodTop }}
-          />
-          <Hanger
-            className='absolute top-0'
-            style={{
-              left: STAGE_W * HANGER_LAYOUT.inset,
-              right: STAGE_W * HANGER_LAYOUT.inset,
-            }}
-          />
           {/* The frame the garment hangs in */}
           <div
-            className='absolute inset-x-0 border-t border-dashed border-neutral-300'
+            className='absolute inset-x-0'
             style={{
-              top: STAGE_W * HANGER_LAYOUT.garmentTop,
+              top: STAGE_W * RAIL_LAYOUT.garmentTop,
               height: STAGE_W * 1.25,
             }}
           >
@@ -239,6 +227,11 @@ const HangerPhotoEditor = ({
               />
             ) : null}
           </div>
+          {/* The rod, in front so the hook can be lined up with it */}
+          <div
+            className='pointer-events-none absolute inset-x-0 h-[2px] bg-neutral-500/80'
+            style={{ top: STAGE_W * RAIL_LAYOUT.rodTop }}
+          />
           {state.step === 'working' ? (
             <div className='absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white/70 text-sm text-neutral-600'>
               <Loader2 className='size-5 animate-spin' />

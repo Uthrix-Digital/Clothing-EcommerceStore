@@ -37,7 +37,7 @@ export type RailProduct = {
   // First photo: the bag line's image, and the rail's card when there is
   // no cut-out
   image: string;
-  // Transparent cut-out (Product.railImage), hung straight on the hanger
+  // Transparent cut-out (Product.railImage), hook at the top, hung on the rod
   cutout: string | null;
   options: ProductOptions;
 };
