@@ -13,15 +13,17 @@ import {
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { uploadRailImage } from '@/features/products/actions';
-import Hanger from '@/features/home/components/hanging-rail/hanger';
+import Hanger, {
+  HANGER_LAYOUT,
+} from '@/features/home/components/hanging-rail/hanger';
 import {
   DEFAULT_RAIL_ADJUST,
   RAIL_IMAGE_WIDTH,
-  RAIL_SCALE_MAX,
   RAIL_SCALE_MIN,
   RailAdjust,
   clampRailAdjust,
   placeRailGarment,
+  railMaxScale,
 } from '@/features/products/rail-image-spec';
 import {
   cutOutGarment,
@@ -31,7 +33,7 @@ import {
 import { preloadBackgroundRemoval } from '@/features/products/components/admin/hanger-photo/remove-background';
 
 // Width of the on-screen frame; the rail piece is the same shape
-// (hanger on top, the 4:5 frame starting a quarter of its width down)
+// (HANGER_LAYOUT: hanger on top, the 4:5 frame just below its neck)
 const STAGE_W = 280;
 const K = STAGE_W / RAIL_IMAGE_WIDTH;
 const KEY_STEP = 10;
@@ -107,8 +109,17 @@ const HangerPhotoEditor = ({
   const soft =
     state.step === 'ready' && place && place.width > state.garment.width * 1.5;
 
+  const size =
+    state.step === 'ready'
+      ? { width: state.garment.width, height: state.garment.height }
+      : null;
+  const maxScale = size ? railMaxScale(size.width, size.height) : 1;
+
+  const change = (next: RailAdjust) => {
+    if (size) setAdjust(clampRailAdjust(next, size.width, size.height));
+  };
   const move = (dx: number, dy: number, from = adjust) =>
-    setAdjust(clampRailAdjust({ ...from, x: from.x + dx, y: from.y + dy }));
+    change({ ...from, x: from.x + dx, y: from.y + dy });
 
   const save = () => {
     if (state.step !== 'ready') return;
@@ -157,7 +168,10 @@ const HangerPhotoEditor = ({
 
         <div
           className='relative mx-auto touch-none select-none overflow-hidden rounded-md border bg-[repeating-conic-gradient(#ececec_0%_25%,#fff_0%_50%)] bg-[length:16px_16px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50'
-          style={{ width: STAGE_W, height: STAGE_W * 0.25 + STAGE_W * 1.25 }}
+          style={{
+            width: STAGE_W,
+            height: STAGE_W * (HANGER_LAYOUT.garmentTop + 1.25),
+          }}
           tabIndex={state.step === 'ready' ? 0 : -1}
           role='group'
           aria-label='Garment position. Use the arrow keys to move it.'
@@ -175,12 +189,24 @@ const HangerPhotoEditor = ({
             move(...delta);
           }}
         >
-          <div className='absolute inset-x-0 top-[6px] h-[2px] bg-neutral-400' />
-          <Hanger className='absolute inset-x-[10%] top-0 text-neutral-900' />
+          <div
+            className='absolute inset-x-0 h-[2px] bg-neutral-400'
+            style={{ top: STAGE_W * HANGER_LAYOUT.rodTop }}
+          />
+          <Hanger
+            className='absolute top-0'
+            style={{
+              left: STAGE_W * HANGER_LAYOUT.inset,
+              right: STAGE_W * HANGER_LAYOUT.inset,
+            }}
+          />
           {/* The frame the garment hangs in */}
           <div
             className='absolute inset-x-0 border-t border-dashed border-neutral-300'
-            style={{ top: STAGE_W * 0.25, height: STAGE_W * 1.25 }}
+            style={{
+              top: STAGE_W * HANGER_LAYOUT.garmentTop,
+              height: STAGE_W * 1.25,
+            }}
           >
             {state.step === 'ready' && place ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -234,17 +260,12 @@ const HangerPhotoEditor = ({
             id='hanger-size'
             type='range'
             min={RAIL_SCALE_MIN}
-            max={RAIL_SCALE_MAX}
+            max={maxScale}
             step={0.01}
             value={adjust.scale}
             disabled={state.step !== 'ready'}
             onChange={(event) =>
-              setAdjust(
-                clampRailAdjust({
-                  ...adjust,
-                  scale: Number(event.target.value),
-                })
-              )
+              change({ ...adjust, scale: Number(event.target.value) })
             }
             className='h-2 flex-1 cursor-pointer accent-neutral-900'
           />

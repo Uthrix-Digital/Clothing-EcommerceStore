@@ -3,7 +3,9 @@
 import { forwardRef } from 'react';
 import Image from 'next/image';
 import { RailProduct } from '@/features/products/types';
-import Hanger from '@/features/home/components/hanging-rail/hanger';
+import Hanger, {
+  HANGER_LAYOUT,
+} from '@/features/home/components/hanging-rail/hanger';
 import { cn } from '@/lib/utils';
 
 // One garment on the rail: our hanger, and either the product's cut-out
@@ -33,9 +35,18 @@ const RailPiece = forwardRef<
     // The hook's top (2% down) is the pivot the garment swings from
     className='absolute left-1/2 top-0 -ml-[calc(var(--rail-w)/2)] h-[calc(var(--rail-w)*1.42)] w-[var(--rail-w)] origin-[50%_2%] cursor-pointer select-none focus-visible:outline-none [will-change:transform]'
   >
-    <Hanger className='absolute inset-x-[10%] top-0 text-brand-ink' />
+    <Hanger
+      className='absolute top-0'
+      style={{
+        left: `${HANGER_LAYOUT.inset * 100}%`,
+        right: `${HANGER_LAYOUT.inset * 100}%`,
+      }}
+    />
     {product.cutout ? (
-      <span className='absolute inset-x-0 top-[calc(var(--rail-w)*0.25)] block aspect-[4/5]'>
+      <span
+        className='absolute inset-x-0 block aspect-[4/5]'
+        style={{ top: `calc(var(--rail-w) * ${HANGER_LAYOUT.garmentTop})` }}
+      >
         <Image
           src={product.cutout}
           alt={copy ? '' : product.name}
@@ -49,7 +60,7 @@ const RailPiece = forwardRef<
     ) : (
       <span
         className={cn(
-          'absolute inset-x-[10%] top-[calc(var(--rail-w)*0.3)] block aspect-[4/5] overflow-hidden border border-brand-line bg-brand-photo',
+          'absolute inset-x-[10%] top-[calc(var(--rail-w)*0.14)] block aspect-[4/5] overflow-hidden border border-brand-line bg-brand-photo',
           'shadow-[0_18px_30px_-12px_rgba(0,0,0,0.3)]'
         )}
       >

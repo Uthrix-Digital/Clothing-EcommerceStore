@@ -6,7 +6,7 @@
 // its edges, scaled to the widest fit (SIDE_MARGIN px clear on each side,
 // never taller than the frame), centred left to right, with its collar and
 // shoulders on the top edge, where the rail's hanger holds it. The admin
-// can then move and resize it (RailAdjust).
+// can then move and resize it (RailAdjust) within the frame.
 export const RAIL_IMAGE_WIDTH = 1000;
 export const RAIL_IMAGE_HEIGHT = 1250;
 export const RAIL_IMAGE_SIDE_MARGIN = 40;
@@ -14,11 +14,11 @@ export const RAIL_IMAGE_SIDE_MARGIN = 40;
 export const RAIL_IMAGE_MIN_WIDTH = 600;
 
 // The admin's tweak on top of the automatic fit: scale is a multiple of
-// the fitted size, x/y move the garment in frame pixels
+// the fitted size, x/y move the garment in frame pixels. The garment always
+// stays whole inside the frame: anything outside it would be cut off.
 export type RailAdjust = { scale: number; x: number; y: number };
 export const DEFAULT_RAIL_ADJUST: RailAdjust = { scale: 1, x: 0, y: 0 };
 export const RAIL_SCALE_MIN = 0.5;
-export const RAIL_SCALE_MAX = 1.5;
 
 export type RailPlacement = {
   left: number;
@@ -37,13 +37,34 @@ export function railFitScale(width: number, height: number): number {
   return Math.min(boxWidth / width, RAIL_IMAGE_HEIGHT / height);
 }
 
-// Keeps an adjustment sane: scale within limits, and the garment's centre
-// inside the frame so it can't be dragged out of sight
-export function clampRailAdjust(adjust: RailAdjust): RailAdjust {
+// The biggest admin scale that still keeps the garment inside the frame
+export function railMaxScale(width: number, height: number): number {
+  const fit = railFitScale(width, height);
+  return Math.min(
+    RAIL_IMAGE_WIDTH / (width * fit),
+    RAIL_IMAGE_HEIGHT / (height * fit)
+  );
+}
+
+// Keeps an adjustment inside the frame: scale within limits, and the whole
+// garment (width × height source pixels) inside the 1000 × 1250 frame
+export function clampRailAdjust(
+  adjust: RailAdjust,
+  width: number,
+  height: number
+): RailAdjust {
+  const scale = clamp(
+    adjust.scale,
+    RAIL_SCALE_MIN,
+    railMaxScale(width, height)
+  );
+  const s = railFitScale(width, height) * scale;
+  const spareX = Math.max(0, (RAIL_IMAGE_WIDTH - width * s) / 2);
+  const spareY = Math.max(0, RAIL_IMAGE_HEIGHT - height * s);
   return {
-    scale: clamp(adjust.scale, RAIL_SCALE_MIN, RAIL_SCALE_MAX),
-    x: clamp(adjust.x, -RAIL_IMAGE_WIDTH / 2, RAIL_IMAGE_WIDTH / 2),
-    y: clamp(adjust.y, -RAIL_IMAGE_HEIGHT / 2, RAIL_IMAGE_HEIGHT / 2),
+    scale,
+    x: clamp(adjust.x, -spareX, spareX),
+    y: clamp(adjust.y, 0, spareY),
   };
 }
 
@@ -53,7 +74,7 @@ export function placeRailGarment(
   height: number,
   adjust: RailAdjust = DEFAULT_RAIL_ADJUST
 ): RailPlacement {
-  const { scale, x, y } = clampRailAdjust(adjust);
+  const { scale, x, y } = clampRailAdjust(adjust, width, height);
   const s = railFitScale(width, height) * scale;
   const w = width * s;
   const h = height * s;

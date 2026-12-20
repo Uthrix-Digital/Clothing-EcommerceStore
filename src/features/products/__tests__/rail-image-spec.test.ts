@@ -2,7 +2,7 @@ import {
   RAIL_IMAGE_HEIGHT,
   RAIL_IMAGE_SIDE_MARGIN,
   RAIL_IMAGE_WIDTH,
-  RAIL_SCALE_MAX,
+  RAIL_SCALE_MIN,
   alphaBounds,
   clampRailAdjust,
   hasClearBorder,
@@ -52,12 +52,28 @@ describe('placeRailGarment', () => {
 });
 
 describe('clampRailAdjust', () => {
-  it('limits scale and keeps the garment centre in the frame', () => {
-    expect(clampRailAdjust({ scale: 9, x: 5000, y: -5000 })).toEqual({
-      scale: RAIL_SCALE_MAX,
-      x: RAIL_IMAGE_WIDTH / 2,
-      y: -RAIL_IMAGE_HEIGHT / 2,
-    });
+  it('keeps the whole garment inside the frame', () => {
+    // 400 × 300 fits 920 wide; at most 1000 / 920 bigger
+    const big = clampRailAdjust({ scale: 9, x: 5000, y: -5000 }, 400, 300);
+    expect(big.scale).toBeCloseTo(RAIL_IMAGE_WIDTH / 920);
+    expect(big.x).toBeCloseTo(0);
+    expect(big.y).toBe(0);
+    const place = placeRailGarment(400, 300, big);
+    expect(place.left).toBeCloseTo(0);
+    expect(place.left + place.width).toBeCloseTo(RAIL_IMAGE_WIDTH);
+  });
+
+  it('lets a smaller garment move only as far as the frame edges', () => {
+    const small = clampRailAdjust({ scale: 0.5, x: 5000, y: 5000 }, 400, 300);
+    const place = placeRailGarment(400, 300, small);
+    expect(place.left + place.width).toBeCloseTo(RAIL_IMAGE_WIDTH);
+    expect(place.top + place.height).toBeCloseTo(RAIL_IMAGE_HEIGHT);
+  });
+
+  it('never scales below the minimum', () => {
+    expect(clampRailAdjust({ scale: 0, x: 0, y: 0 }, 400, 300).scale).toBe(
+      RAIL_SCALE_MIN
+    );
   });
 });
 
