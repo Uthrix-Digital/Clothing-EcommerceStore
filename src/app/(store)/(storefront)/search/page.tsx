@@ -303,25 +303,35 @@ const SearchPage = async (props: {
   const firstIndex = (Number(page) - 1) * PAGE_SIZE + 1;
 
   // Quick links above the products: new in, best sellers, then every
-  // category and subcategory
-  const shortcuts: { label: string; href: string; active: boolean }[] = [
+  // category and subcategory. Best sellers is every product by rating, so
+  // it never shares a URL with a category link that keeps the current sort.
+  const shortcuts: {
+    key: string;
+    label: string;
+    href: string;
+    active: boolean;
+  }[] = [
     {
+      key: 'new-arrivals',
       label: newArrivalsLabel,
       href: getFilterUrl({ c: NEW_ARRIVALS_CATEGORY }),
       active: isNewArrivals,
     },
     {
+      key: 'best-sellers',
       label: 'Best sellers',
-      href: getFilterUrl({ s: 'rating' }),
-      active: sort === 'rating',
+      href: getFilterUrl({ c: 'all', s: 'rating' }),
+      active: sort === 'rating' && !hasCategory,
     },
     ...categories.flatMap((x) => [
       {
+        key: `category-${x.id}`,
         label: x.name,
         href: getFilterUrl({ c: x.slug }),
         active: category === x.slug && !hasSub,
       },
       ...x.subcategories.map((y) => ({
+        key: `subcategory-${y.id}`,
         label: y.name,
         href: getFilterUrl({ c: x.slug, sb: y.slug }),
         active: category === x.slug && hasSub && sub === y.slug,
@@ -431,7 +441,7 @@ const SearchPage = async (props: {
             >
               <ul className='grid w-max grid-flow-col grid-rows-2 gap-x-3.5 gap-y-1.5'>
                 {shortcuts.map((link) => (
-                  <li key={link.href}>
+                  <li key={link.key}>
                     <Link
                       href={link.href}
                       aria-current={link.active ? 'page' : undefined}

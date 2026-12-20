@@ -204,7 +204,7 @@ const AdminProductsPage = async (props: {
                       </Link>
                       <span className='text-xs text-muted-foreground'>
                         {product.category.name}
-                      </span>                      
+                      </span>
                     </div>
                   </div>
                 </TableCell>
