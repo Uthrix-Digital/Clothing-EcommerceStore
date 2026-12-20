@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  brushImpulse,
   dragTarget,
   isSettled,
   itemAt,
@@ -14,10 +13,6 @@ import {
   RailTuning,
   RESTING,
   stepRail,
-  stepSwing,
-  STILL,
-  Swing,
-  swingSettled,
   targetFor,
 } from '@/features/home/components/hanging-rail/rail-physics';
 
@@ -81,10 +76,6 @@ export function useHangingRail({
   } | null>(null);
   // Set after a drag, so the click that ends it doesn't open a piece
   const suppressClick = useRef(false);
-  // Following a mouse: each piece's own sway when the cursor brushes past,
-  // and the cursor's last position to measure its speed
-  const swings = useRef<Swing[]>([]);
-  const lastMouse = useRef<{ x: number; time: number } | null>(null);
 
   const [active, setActive] = useState(0);
   const [hovered, setHovered] = useState(false);
@@ -109,8 +100,7 @@ export function useHangingRail({
       // Pieces nearer the centre lag a touch, so the row doesn't swing as one
       const style = pieceTransform(
         offset,
-        angle * (1 - Math.min(Math.abs(offset), 3) * 0.08) +
-          (swings.current[slot]?.angle ?? 0)
+        angle * (1 - Math.min(Math.abs(offset), 3) * 0.08)
       );
       element.style.transform = style.transform;
       element.style.opacity = style.opacity;
@@ -132,20 +122,9 @@ export function useHangingRail({
           ? RAIL_TUNING_REDUCED
           : RAIL_TUNING;
       state.current = stepRail(state.current, target.current, dt, tuning);
-      let swaying = false;
-      swings.current.forEach((swing, slot) => {
-        if (swingSettled(swing)) return;
-        const next = stepSwing(swing, dt);
-        swings.current[slot] = swingSettled(next) ? STILL : next;
-        swaying = true;
-      });
       draw();
 
-      if (
-        !drag.current &&
-        !swaying &&
-        isSettled(state.current, target.current)
-      ) {
+      if (!drag.current && isSettled(state.current, target.current)) {
         state.current = { position: target.current, ...RESTING };
         draw();
         frame.current = null;
@@ -290,42 +269,9 @@ export function useHangingRail({
     [count]
   );
 
-  // A mouse over the rail (not dragging): garments it brushes past sway.
-  // The rail itself doesn't follow the cursor
-  const followMouse = useCallback(
-    (event: React.PointerEvent<HTMLElement>) => {
-      if (event.pointerType !== 'mouse' || reduced.current) return;
-      const previous = lastMouse.current;
-      lastMouse.current = { x: event.clientX, time: event.timeStamp };
-      if (previous) {
-        const elapsed = Math.max(event.timeStamp - previous.time, 8) / 1000;
-        const vx = (event.clientX - previous.x) / elapsed;
-        pieces.current.forEach((element, slot) => {
-          if (!element || element.style.visibility === 'hidden') return;
-          const box = element.getBoundingClientRect();
-          if (event.clientY < box.top || event.clientY > box.bottom) return;
-          const push = brushImpulse(
-            vx,
-            Math.abs(event.clientX - (box.left + box.width / 2)),
-            box.width * 0.6
-          );
-          if (push === 0) return;
-          const swing = swings.current[slot] ?? STILL;
-          swings.current[slot] = {
-            angle: swing.angle,
-            angularVelocity: swing.angularVelocity + push,
-          };
-        });
-      }
-      kick();
-    },
-    [kick]
-  );
-
   const onPointerMove = useCallback(
     (event: React.PointerEvent<HTMLElement>) => {
       const current = drag.current;
-      if (!current?.moved) followMouse(event);
       if (!current || current.pointerId !== event.pointerId) return;
       const dx = event.clientX - current.startX;
       if (!current.moved) {
@@ -342,7 +288,7 @@ export function useHangingRail({
       target.current = current.startPosition - dx / current.step;
       kick();
     },
-    [kick, followMouse]
+    [kick]
   );
 
   const endDrag = useCallback(
@@ -394,7 +340,6 @@ export function useHangingRail({
       onPointerLeave: (event: React.PointerEvent<HTMLElement>) => {
         if (event.pointerType !== 'mouse') return;
         setHovered(false);
-        lastMouse.current = null;
       },
     },
     sectionHandlers: {
