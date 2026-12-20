@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { siteConfig } from '@/config/site';
 import {
   getAllProducts,
-  getBestSellers,
   getFeaturedProducts,
 } from '@/features/products/queries';
 import { getStoreCategories } from '@/features/categories/queries';
@@ -20,6 +19,7 @@ import {
 import NewThisWeek from '@/features/home/components/new-this-week';
 import CollectionsShowcase from '@/features/home/components/collections-showcase';
 import HangingRail from '@/features/home/components/hanging-rail/hanging-rail';
+import { getBestSellersRail } from '@/features/best-sellers/queries';
 import PromoBanners from '@/features/home/components/promo-banners';
 import Testimonials from '@/features/home/components/testimonials';
 import { getFeaturedReviews } from '@/features/reviews/queries';
@@ -75,7 +75,7 @@ const Homepage = async () => {
     getAllProducts({ query: 'all', page: 1, limit: 24, sort: 'rating' }),
     getFeaturedReviews(),
     getLatestPosts(),
-    getBestSellers(),
+    getBestSellersRail(),
     // Shared with the header (cached per request)
     getHeaderBag(),
   ]);
@@ -112,7 +112,14 @@ const Homepage = async () => {
         }))}
         bag={bag}
       />
-      <HangingRail products={bestSellers} bag={bag} />
+      {bestSellers && (
+        <HangingRail
+          products={bestSellers.products}
+          title={bestSellers.title}
+          autoplayMs={bestSellers.autoplayMs}
+          bag={bag}
+        />
+      )}
       {slides.length > 0 && <HeroCarousel slides={slides} />}
       <PromoBanners banners={promoBanners} />
       <PhotoGallery

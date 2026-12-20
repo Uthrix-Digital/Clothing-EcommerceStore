@@ -4,7 +4,7 @@ import { prisma } from '@/lib/db/prisma';
 import { formatError } from '@/lib/utils';
 import { revalidatePath, updateTag } from 'next/cache';
 import { CATEGORIES_CACHE_TAG } from '@/features/categories/constants';
-import { BEST_SELLERS_CACHE_TAG } from '@/features/products/constants';
+import { BEST_SELLERS_CACHE_TAG } from '@/features/best-sellers/constants';
 import { after } from 'next/server';
 import { notifyIndexNow } from '@/lib/indexnow';
 import {

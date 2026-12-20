@@ -71,6 +71,7 @@ model Product {
   stockMovements    StockMovement[]
   watchlistItems    WatchlistItem[]
   ageRanges         ProductAgeRange[]
+  bestSellerPick    BestSellerPick?
 
   @@index([categoryId])
   @@index([subcategoryId])
@@ -627,4 +628,31 @@ model BlogPost {
 
   @@index([isPublished, publishedAt(sort: Desc)])
   @@index([category])
+}
+
+// Settings of the home page's "The best sellers" hanging rail
+// (features/best-sellers). One row, id 1; without it the defaults apply.
+model BestSellersSettings {
+  id              Int      @id @default(1)
+  isActive        Boolean  @default(true)
+  title           String   @default("The best sellers")
+  // Fill the rail after the hand-picked products with the automatic best
+  // sellers (then featured, then best rated)
+  autoFill        Boolean  @default(true)
+  maxProducts     Int      @default(10)
+  // Sales window of the automatic best sellers
+  salesDays       Int      @default(90)
+  autoplaySeconds Int      @default(4)
+  updatedAt       DateTime @default(now()) @updatedAt @db.Timestamp(6)
+}
+
+// A product an admin pinned to the best sellers rail; shown first, by
+// position. Deleting the product removes the pick.
+model BestSellerPick {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  productId String   @unique @db.Uuid
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  position  Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now()) @db.Timestamp(6)
 }

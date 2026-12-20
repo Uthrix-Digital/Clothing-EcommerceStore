@@ -17,8 +17,6 @@ import {
 } from '@/features/home/components/hanging-rail/rail-physics';
 import { formatCurrency } from '@/lib/utils';
 
-// Seconds between automatic steps
-const AUTOPLAY_MS = 4000;
 // Pieces that can show on each side of the centre on the widest screens
 const VISIBLE_EACH_SIDE = 4;
 
@@ -30,11 +28,14 @@ const VISIBLE_EACH_SIDE = 4;
 const HangingRail = ({
   products,
   bag,
-  title = 'The best sellers',
+  title,
+  autoplayMs,
 }: {
   products: RailProduct[];
   bag?: Bag;
-  title?: string;
+  // Both set on /admin/banners/best-sellers
+  title: string;
+  autoplayMs: number;
 }) => {
   const count = products.length;
   // Short lists repeat so the rod never shows an empty end
@@ -44,7 +45,7 @@ const HangingRail = ({
   const rail = useHangingRail({
     count,
     slots,
-    interval: AUTOPLAY_MS,
+    interval: autoplayMs,
     paused: quickView,
   });
   const current = products[rail.active];

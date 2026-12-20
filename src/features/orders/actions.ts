@@ -29,7 +29,7 @@ import {
   uploadPaymentSlip,
 } from '@/features/orders/payment-slips';
 import { revalidatePath, updateTag } from 'next/cache';
-import { BEST_SELLERS_CACHE_TAG } from '@/features/products/constants';
+import { BEST_SELLERS_CACHE_TAG } from '@/features/best-sellers/constants';
 import { requireAdmin, requireUser } from '@/lib/auth/guards';
 import {
   createManualOrder,

@@ -1,15 +1,9 @@
 import 'server-only';
 
 import { cache } from 'react';
-import { unstable_cache } from 'next/cache';
 import { prisma } from '@/lib/db/prisma';
 import { convertToPlainObject } from '@/lib/utils';
 import {
-  BEST_SELLERS_CACHE_SECONDS,
-  BEST_SELLERS_CACHE_TAG,
-  BEST_SELLERS_DAYS,
-  BEST_SELLERS_LIMIT,
-  BEST_SELLERS_MIN,
   LATEST_PRODUCTS_LIMIT,
   LOW_STOCK_THRESHOLD,
   NEW_ARRIVALS_CATEGORY,
@@ -23,7 +17,6 @@ import {
   productOptions,
 } from '@/features/products/options';
 import { parseProductVideos } from '@/features/products/videos';
-import type { RailProduct } from '@/features/products/types';
 
 // Get latest products
 export async function getLatestProducts() {
@@ -299,87 +292,3 @@ export async function getProductOptions() {
     })
   );
 }
-
-const railProductSelect = {
-  id: true,
-  slug: true,
-  name: true,
-  brand: true,
-  price: true,
-  stock: true,
-  description: true,
-  images: true,
-  railImage: true,
-  hasColors: true,
-  colors: true,
-  hasSizes: true,
-  sizes: true,
-  hasSizeChart: true,
-  sizeChart: true,
-  category: { select: { name: true } },
-} satisfies Prisma.ProductSelect;
-
-// The home page's "The best sellers" rail: in-stock products ranked by units
-// sold in paid or delivered orders over the last BEST_SELLERS_DAYS (the
-// dashboard's sale rule), topped up with featured, then best rated
-// products. Empty when fewer than BEST_SELLERS_MIN qualify, so the section
-// hides. Cached across requests under BEST_SELLERS_CACHE_TAG.
-export const getBestSellers = unstable_cache(
-  async (): Promise<RailProduct[]> => {
-    const since = new Date(Date.now() - BEST_SELLERS_DAYS * 86_400_000);
-    const sold = await prisma.$queryRaw<{ productId: string }[]>`
-      SELECT i."productId"
-      FROM "OrderItem" i
-      JOIN "Order" o ON o."id" = i."orderId"
-      JOIN "Product" p ON p."id" = i."productId"
-      WHERE o."status" IN ('PAID', 'DELIVERED')
-        AND COALESCE(o."paidAt", o."createdAt") >= ${since}
-        AND p."stock" > 0
-      GROUP BY i."productId"
-      ORDER BY sum(i."qty") DESC, sum(i."qty" * i."price") DESC
-      LIMIT ${BEST_SELLERS_LIMIT}`;
-    const soldIds = sold.map((row) => row.productId);
-
-    const [bestSellers, topUp] = await Promise.all([
-      prisma.product.findMany({
-        where: { id: { in: soldIds } },
-        select: railProductSelect,
-      }),
-      soldIds.length < BEST_SELLERS_LIMIT
-        ? prisma.product.findMany({
-            where: { stock: { gt: 0 }, id: { notIn: soldIds } },
-            orderBy: [
-              { isFeatured: 'desc' },
-              { rating: 'desc' },
-              { createdAt: 'desc' },
-            ],
-            take: BEST_SELLERS_LIMIT - soldIds.length,
-            select: railProductSelect,
-          })
-        : [],
-    ]);
-
-    const byId = new Map(bestSellers.map((p) => [p.id, p]));
-    const products = [
-      ...soldIds.flatMap((id) => byId.get(id) ?? []),
-      ...topUp,
-    ].filter((p) => p.images.length > 0 || p.railImage);
-    if (products.length < BEST_SELLERS_MIN) return [];
-
-    return products.map((p) => ({
-      id: p.id,
-      slug: p.slug,
-      name: p.name,
-      brand: p.brand,
-      category: p.category.name,
-      price: String(p.price),
-      stock: p.stock,
-      description: p.description,
-      image: p.images[0] ?? p.railImage!,
-      cutout: p.railImage,
-      options: productOptions(p),
-    }));
-  },
-  ['home-best-sellers-v1'],
-  { tags: [BEST_SELLERS_CACHE_TAG], revalidate: BEST_SELLERS_CACHE_SECONDS }
-);
