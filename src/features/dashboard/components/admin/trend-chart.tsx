@@ -15,7 +15,7 @@ import { formatCurrency, formatNumber } from '@/lib/utils';
 import type { TrendPoint } from '@/features/dashboard/types';
 
 const AXIS = { stroke: '#7F7F7F', fontSize: 12, tickLine: false } as const;
-const BRAND = '#0F83B2';
+const SERIES = '#000000';
 
 // One measure per chart (never two y-axes): revenue as an area, orders as
 // bars. Hover shows the exact value for the bucket.
@@ -32,7 +32,7 @@ const TrendChart = ({
       : formatNumber(value);
   const tooltip = (
     <Tooltip
-      cursor={{ fill: 'rgba(15,131,178,0.08)', stroke: '#D4D4D4' }}
+      cursor={{ fill: 'rgba(0,0,0,0.06)', stroke: '#D4D4D4' }}
       formatter={(value: number) => [
         format(value),
         metric === 'revenue' ? 'Revenue' : 'Orders',
@@ -72,9 +72,9 @@ const TrendChart = ({
           <Area
             type='monotone'
             dataKey='revenue'
-            stroke={BRAND}
+            stroke={SERIES}
             strokeWidth={2}
-            fill={BRAND}
+            fill={SERIES}
             fillOpacity={0.12}
             activeDot={{ r: 4 }}
           />
@@ -85,7 +85,7 @@ const TrendChart = ({
           {tooltip}
           <Bar
             dataKey='orders'
-            fill={BRAND}
+            fill={SERIES}
             radius={[4, 4, 0, 0]}
             maxBarSize={32}
           />
