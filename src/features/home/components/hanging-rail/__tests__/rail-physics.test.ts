@@ -1,4 +1,10 @@
 import {
+  brushImpulse,
+  cursorLean,
+  MAX_LEAN,
+  stepSwing,
+  Swing,
+  swingSettled,
   dragTarget,
   isSettled,
   itemAt,
@@ -117,5 +123,31 @@ describe('loopCopies', () => {
     expect(loopCopies(3, 3)).toBe(3);
     expect(loopCopies(4, 2)).toBe(2);
     expect(loopCopies(0, 3)).toBe(0);
+  });
+});
+
+describe('following the cursor', () => {
+  it('leans the rail towards the cursor, within limits', () => {
+    expect(cursorLean(1)).toBeCloseTo(-MAX_LEAN);
+    expect(cursorLean(-1)).toBeCloseTo(MAX_LEAN);
+    expect(cursorLean(0)).toBeCloseTo(0);
+    expect(cursorLean(5)).toBeCloseTo(-MAX_LEAN);
+  });
+
+  it('pushes only garments within reach, hardest at the centre', () => {
+    expect(brushImpulse(800, 200, 100)).toBe(0);
+    const near = Math.abs(brushImpulse(800, 10, 100));
+    const far = Math.abs(brushImpulse(800, 80, 100));
+    expect(near).toBeGreaterThan(far);
+    expect(Math.sign(brushImpulse(800, 0, 100))).toBe(-1);
+    expect(Math.abs(brushImpulse(1e6, 0, 100))).toBe(90);
+  });
+
+  it('lets a brushed garment sway and come to rest', () => {
+    let swing: Swing = { angle: 0, angularVelocity: 60 };
+    swing = stepSwing(swing, 0.1);
+    expect(Math.abs(swing.angle)).toBeGreaterThan(1);
+    for (let i = 0; i < 600; i++) swing = stepSwing(swing, 1 / 60);
+    expect(swingSettled(swing)).toBe(true);
   });
 });

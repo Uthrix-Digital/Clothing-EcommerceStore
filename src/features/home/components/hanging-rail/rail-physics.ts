@@ -156,3 +156,60 @@ function mod(n: number, m: number) {
 function clamp(n: number, min: number, max: number) {
   return Math.min(max, Math.max(min, n));
 }
+
+// --- Following the cursor -------------------------------------------------
+// Under a mouse the rail leans a little towards the cursor, and a garment
+// the cursor brushes past swings on its own, as if touched.
+
+// Pieces the rail leans at most (cursor at the track's edge)
+export const MAX_LEAN = 0.32;
+
+// How far the rail leans for a cursor at `nx` (-1 left edge … 1 right edge
+// of the track): the pieces move towards the cursor
+export function cursorLean(nx: number, maxLean = MAX_LEAN) {
+  return -clamp(nx, -1, 1) * maxLean;
+}
+
+export type Swing = { angle: number; angularVelocity: number };
+export const STILL: Swing = { angle: 0, angularVelocity: 0 };
+
+export type SwingTuning = {
+  stiffness: number;
+  damping: number;
+  maxAngle: number;
+};
+// A looser pendulum than the rail's, so a brushed garment sways a few times
+export const BRUSH_TUNING: SwingTuning = {
+  stiffness: 38,
+  damping: 2.6,
+  maxAngle: 9,
+};
+
+export function stepSwing(
+  swing: Swing,
+  dt: number,
+  t: SwingTuning = BRUSH_TUNING
+): Swing {
+  let { angle, angularVelocity } = swing;
+  let left = Math.min(Math.max(dt, 0), 0.25);
+  while (left > 1e-9) {
+    const h = Math.min(left, MAX_STEP);
+    angularVelocity += (-t.stiffness * angle - t.damping * angularVelocity) * h;
+    angle = clamp(angle + angularVelocity * h, -t.maxAngle, t.maxAngle);
+    left -= h;
+  }
+  return { angle, angularVelocity };
+}
+
+export function swingSettled(swing: Swing) {
+  return Math.abs(swing.angle) < 0.02 && Math.abs(swing.angularVelocity) < 0.05;
+}
+
+// The push (degrees per second) a cursor moving at `vx` px/s gives a
+// garment whose centre is `distance` px away; nothing beyond `reach`. A
+// cursor moving right swings the hem right (a negative CSS rotation).
+export function brushImpulse(vx: number, distance: number, reach: number) {
+  if (reach <= 0 || distance >= reach) return 0;
+  const falloff = 1 - distance / reach;
+  return clamp(-vx * 0.05 * falloff, -90, 90);
+}
