@@ -26,10 +26,16 @@ export async function deleteUnusedProductImages(urls: string[]) {
           OR: [
             { images: { hasSome: candidates } },
             { banner: { in: candidates } },
+            { railImage: { in: candidates } },
             { sizeChart: { in: candidates } },
           ],
         },
-        select: { images: true, banner: true, sizeChart: true },
+        select: {
+          images: true,
+          banner: true,
+          railImage: true,
+          sizeChart: true,
+        },
       }),
       // Photos inside a colour live in the colors JSON column, video clips
       // and their covers in the videos one
@@ -64,6 +70,7 @@ export async function deleteUnusedProductImages(urls: string[]) {
       ...products.flatMap((p) => [
         ...p.images,
         p.banner ?? '',
+        p.railImage ?? '',
         p.sizeChart ?? '',
       ]),
       ...colorImages.map((row) => row.url),
@@ -80,12 +87,13 @@ export async function deleteUnusedProductImages(urls: string[]) {
   }
 }
 
-// Every stored file URL a product holds: gallery, banner, colour photos,
-// size chart (kept while their switch is off, so they count too) and video
-// clips with their covers.
+// Every stored file URL a product holds: gallery, banner, rail cut-out,
+// colour photos, size chart (kept while their switch is off, so they count
+// too) and video clips with their covers.
 export function productImageUrls(product: {
   images: string[];
   banner: string | null;
+  railImage?: string | null;
   colors?: unknown;
   sizeChart?: string | null;
   videos?: unknown;
@@ -93,6 +101,7 @@ export function productImageUrls(product: {
   return [
     ...product.images,
     ...(product.banner ? [product.banner] : []),
+    ...(product.railImage ? [product.railImage] : []),
     ...colorImageUrls(product.colors),
     ...(product.sizeChart ? [product.sizeChart] : []),
     ...videoFileUrls(product.videos),

@@ -38,6 +38,8 @@ const productFields = z.object({
   images: z.array(z.string()).min(1, 'Product must have at least one image'),
   isFeatured: z.boolean(),
   banner: z.string().nullable(),
+  // Cut-out photo for the home page's hanging rail (optional)
+  railImage: z.string().min(1).nullable().default(null),
   price: currency,
   hasColors: z.boolean().default(false),
   colors: productColorsSchema.default([]),

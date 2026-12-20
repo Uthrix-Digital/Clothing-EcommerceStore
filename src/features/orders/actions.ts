@@ -28,7 +28,8 @@ import {
   deletePaymentSlip,
   uploadPaymentSlip,
 } from '@/features/orders/payment-slips';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
+import { BEST_SELLERS_CACHE_TAG } from '@/features/products/constants';
 import { requireAdmin, requireUser } from '@/lib/auth/guards';
 import {
   createManualOrder,
@@ -49,6 +50,8 @@ function revalidateOrderPages(orderId: string) {
   // Paying or cancelling changes stock
   revalidatePath('/admin/products');
   revalidatePath('/product/[slug]', 'page');
+  // The home page's best sellers count paid orders
+  updateTag(BEST_SELLERS_CACHE_TAG);
 }
 
 // The slip file a form sent, or null. A file input with nothing chosen

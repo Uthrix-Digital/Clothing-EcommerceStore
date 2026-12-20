@@ -4,6 +4,7 @@ import { prisma } from '@/lib/db/prisma';
 import { formatError } from '@/lib/utils';
 import { revalidatePath, updateTag } from 'next/cache';
 import { CATEGORIES_CACHE_TAG } from '@/features/categories/constants';
+import { BEST_SELLERS_CACHE_TAG } from '@/features/products/constants';
 import { after } from 'next/server';
 import { notifyIndexNow } from '@/lib/indexnow';
 import {
@@ -102,6 +103,7 @@ export async function confirmProductVideoUpload(url: string) {
 function revalidateProductPages(...slugs: string[]) {
   // Which categories the store lists depends on their products
   updateTag(CATEGORIES_CACHE_TAG);
+  updateTag(BEST_SELLERS_CACHE_TAG);
   revalidatePath('/admin/products');
   revalidatePath('/sitemap.xml');
   revalidatePath('/llms.txt');

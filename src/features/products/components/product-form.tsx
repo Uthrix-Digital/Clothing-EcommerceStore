@@ -158,6 +158,7 @@ const ProductForm = ({
   ];
   const isFeatured = form.watch('isFeatured');
   const banner = form.watch('banner');
+  const railImage = form.watch('railImage');
 
   return (
     <Form {...form}>
@@ -504,6 +505,58 @@ const ProductForm = ({
             )}
           />
         </div>
+        {/* Cut-out for the home page's best sellers rail */}
+        <FormField
+          control={form.control}
+          name='railImage'
+          render={() => (
+            <FormItem className='w-full'>
+              <FormLabel>Hanger photo (optional)</FormLabel>
+              <Card>
+                <CardContent className='mt-2 flex flex-wrap items-center gap-4'>
+                  {railImage ? (
+                    <div className='relative'>
+                      <Image
+                        src={railImage}
+                        alt='Hanger photo'
+                        className='h-28 w-24 rounded-sm bg-[repeating-conic-gradient(#e5e5e5_0%_25%,#fff_0%_50%)] bg-[length:16px_16px] object-contain'
+                        width={96}
+                        height={112}
+                      />
+                      <RemoveImageButton
+                        label='Remove hanger photo'
+                        onClick={() =>
+                          form.setValue('railImage', null, {
+                            shouldDirty: true,
+                          })
+                        }
+                      />
+                    </div>
+                  ) : (
+                    <FormControl>
+                      <ImageUpload
+                        label='Upload hanger photo'
+                        onUploaded={(url) =>
+                          form.setValue('railImage', url, {
+                            shouldDirty: true,
+                          })
+                        }
+                      />
+                    </FormControl>
+                  )}
+                  <FormDescription className='max-w-md'>
+                    A transparent PNG or WebP of the garment laid flat, cut out
+                    with no background and no hanger. The home page&apos;s
+                    &ldquo;The best sellers&rdquo; rail hangs it on its own
+                    hanger. Without one, the rail shows the first photo as a
+                    framed card.
+                  </FormDescription>
+                </CardContent>
+              </Card>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
         <ProductVideosField form={form} />
         <ProductOptionsFields form={form} />
         <div>

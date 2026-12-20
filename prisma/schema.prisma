@@ -42,6 +42,10 @@ model Product {
   numReviews        Int               @default(0)
   isFeatured        Boolean           @default(false)
   banner            String?
+  // Optional cut-out photo (transparent PNG/WebP of the garment, no hanger)
+  // for the home page's "Best sellers" hanging rail. Without it the rail
+  // hangs the first photo as a framed card.
+  railImage         String?
   // Options the customer picks on the product page. Each list has an on/off
   // switch so an admin can hide it without losing what was entered. Off (the
   // default) means the product sells as one item, as before.
