@@ -205,17 +205,6 @@ const AdminProductsPage = async (props: {
                       <span className='text-xs text-muted-foreground'>
                         {product.category.name}
                       </span>
-                      <SinhalaMissingBadge
-                        count={
-                          missingSinhala({
-                            name: [product.name, product.nameSi],
-                            description: [
-                              product.description,
-                              product.descriptionSi,
-                            ],
-                          }).length
-                        }
-                      />
                     </div>
                   </div>
                 </TableCell>
