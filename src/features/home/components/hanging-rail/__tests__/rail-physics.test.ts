@@ -100,9 +100,9 @@ describe('stepRail', () => {
 
 describe('pieceLook', () => {
   it('makes the centred piece the biggest', () => {
-    expect(pieceLook(0).scale).toBeCloseTo(1.06);
-    expect(pieceLook(1).scale).toBeCloseTo(0.92);
-    expect(pieceLook(0.5).scale).toBeCloseTo(0.99);
+    expect(pieceLook(0).scale).toBeCloseTo(1.03);
+    expect(pieceLook(1).scale).toBeCloseTo(0.97);
+    expect(pieceLook(0.5).scale).toBeCloseTo(1);
     expect(pieceLook(0).zIndex).toBeGreaterThan(pieceLook(2).zIndex);
   });
 });

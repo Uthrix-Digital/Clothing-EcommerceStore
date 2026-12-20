@@ -124,12 +124,12 @@ export function targetFor(index: number, position: number, count: number) {
   return Math.round(position + loopOffset(index, position, count));
 }
 
-// Size and fade by distance from the centre: the centred piece is a little
-// bigger, the rest a little smaller and lighter
+// Size and fade by distance from the centre: every garment shows at nearly
+// the same size (the centred one only a touch bigger), far ones lighter
 export function pieceLook(offset: number) {
   const nearness = Math.max(0, 1 - Math.abs(offset));
   return {
-    scale: 0.92 + 0.14 * nearness,
+    scale: 0.97 + 0.06 * nearness,
     opacity: Math.abs(offset) > 2.6 ? 0.85 : 1,
     zIndex: 10 - Math.min(9, Math.round(Math.abs(offset) * 2)),
   };

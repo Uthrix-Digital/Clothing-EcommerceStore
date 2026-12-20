@@ -68,7 +68,7 @@ const HangingRail = ({
   return (
     <section
       aria-labelledby='best-sellers-title'
-      className='flex flex-col gap-6 overflow-hidden !pb-0 !pt-20 [--rail-step:calc(var(--rail-w)*1.15)] [--rail-w:56vw] sm:[--rail-w:36vw] md:gap-8 md:!pt-32 md:[--rail-w:26vw] lg:[--rail-w:20vw] xl:[--rail-w:15.5rem]'
+      className='flex flex-col gap-6 overflow-hidden !pb-0 !pt-20 [--rail-step:calc(var(--rail-w)*1.08)] [--rail-w:74vw] sm:[--rail-w:46vw] md:gap-8 md:!pt-32 md:[--rail-w:34vw] lg:[--rail-w:26vw] xl:[--rail-w:21rem]'
       {...rail.sectionHandlers}
     >
       <div className='wrapper !py-0'>
