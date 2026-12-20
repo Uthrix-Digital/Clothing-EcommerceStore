@@ -16,10 +16,15 @@ const ImageUpload = ({
   onUploaded,
   label = 'Upload image',
   upload = uploadProductImage,
+  accept = 'image/jpeg,image/png,image/webp,image/gif,image/avif',
+  showMessage = false,
 }: {
   onUploaded: (url: string) => void;
   label?: string;
   upload?: UploadAction;
+  accept?: string;
+  // Toast the action's success message too (it may carry a warning)
+  showMessage?: boolean;
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isPending, startTransition] = useTransition();
@@ -39,6 +44,7 @@ const ImageUpload = ({
         toast({ variant: 'destructive', description: res.message });
         return;
       }
+      if (showMessage) toast({ description: res.message });
       onUploaded(res.url);
     });
   };
@@ -48,7 +54,7 @@ const ImageUpload = ({
       <input
         ref={inputRef}
         type='file'
-        accept='image/jpeg,image/png,image/webp,image/gif,image/avif'
+        accept={accept}
         className='hidden'
         onChange={handleChange}
       />

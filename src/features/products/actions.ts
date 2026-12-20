@@ -13,7 +13,14 @@ import {
 } from '@/features/products/schemas';
 import { z } from 'zod';
 import { requireAdmin } from '@/lib/auth/guards';
-import { fileUrl, files, uploadPublicImage } from '@/lib/storage';
+import {
+  fileUrl,
+  files,
+  IMAGE_MAX_BYTES,
+  IMMUTABLE_CACHE,
+  uploadPublicImage,
+} from '@/lib/storage';
+import { fitRailImage } from '@/features/products/rail-image';
 import { sanitizeRichText } from '@/lib/rich-text';
 import {
   checkUploadedVideo,
@@ -35,6 +42,44 @@ export async function uploadProductImage(formData: FormData) {
   try {
     const url = await uploadPublicImage(formData.get('file'), 'products/');
     return { success: true, message: 'Image uploaded', url };
+  } catch (error) {
+    return { success: false, message: formatError(error) };
+  }
+}
+
+// Upload a "Hanger photo" (Product.railImage): fitted into the rail's frame
+// (rail-image.ts) and stored as a transparent WebP under products/
+export async function uploadRailImage(formData: FormData) {
+  await requireAdmin();
+
+  try {
+    const file = formData.get('file');
+    if (!(file instanceof File) || file.size === 0) {
+      throw new Error('Choose an image to upload');
+    }
+    if (!['image/png', 'image/webp'].includes(file.type)) {
+      throw new Error('The hanger photo must be a transparent PNG or WebP');
+    }
+    if (file.size > IMAGE_MAX_BYTES) {
+      throw new Error('Images must be 4 MB or smaller');
+    }
+
+    const { image, small } = await fitRailImage(
+      Buffer.from(await file.arrayBuffer())
+    );
+    const key = `products/${crypto.randomUUID()}.webp`;
+    await files.upload(key, new Uint8Array(image), {
+      contentType: 'image/webp',
+      cacheControl: IMMUTABLE_CACHE,
+    });
+
+    return {
+      success: true,
+      message: small
+        ? 'Uploaded, but the photo is small: it may look soft on big screens'
+        : 'Hanger photo fitted and uploaded',
+      url: fileUrl(key),
+    };
   } catch (error) {
     return { success: false, message: formatError(error) };
   }

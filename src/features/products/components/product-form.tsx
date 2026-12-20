@@ -33,7 +33,16 @@ import slugify from 'slugify';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { createProduct, updateProduct } from '@/features/products/actions';
+import {
+  createProduct,
+  updateProduct,
+  uploadRailImage,
+} from '@/features/products/actions';
+import RailImagePreview from '@/features/products/components/admin/rail-image-preview';
+import {
+  RAIL_IMAGE_HEIGHT,
+  RAIL_IMAGE_WIDTH,
+} from '@/features/products/rail-image-spec';
 import ImageUpload from '@/features/products/components/image-upload';
 import { Card, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
@@ -513,29 +522,36 @@ const ProductForm = ({
             <FormItem className='w-full'>
               <FormLabel>Hanger photo (optional)</FormLabel>
               <Card>
-                <CardContent className='mt-2 flex flex-wrap items-center gap-4'>
-                  {railImage ? (
-                    <div className='relative'>
-                      <Image
-                        src={railImage}
-                        alt='Hanger photo'
-                        className='h-28 w-24 rounded-sm bg-[repeating-conic-gradient(#e5e5e5_0%_25%,#fff_0%_50%)] bg-[length:16px_16px] object-contain'
-                        width={96}
-                        height={112}
-                      />
-                      <RemoveImageButton
-                        label='Remove hanger photo'
-                        onClick={() =>
-                          form.setValue('railImage', null, {
-                            shouldDirty: true,
-                          })
-                        }
-                      />
-                    </div>
-                  ) : (
+                <CardContent className='mt-2 flex flex-col gap-5 sm:flex-row sm:items-start'>
+                  <RailImagePreview
+                    src={railImage ?? null}
+                    onRemove={() =>
+                      form.setValue('railImage', null, { shouldDirty: true })
+                    }
+                  />
+                  <div className='flex flex-col gap-3'>
+                    <FormDescription className='max-w-md'>
+                      The garment on its own, laid flat, with the background
+                      removed and no hanger: a transparent PNG or WebP, ideally{' '}
+                      {RAIL_IMAGE_WIDTH} × {RAIL_IMAGE_HEIGHT} px or bigger, up
+                      to 4 MB. Any size works: on upload the empty border is
+                      trimmed and the garment is fitted into a{' '}
+                      {RAIL_IMAGE_WIDTH} × {RAIL_IMAGE_HEIGHT} frame, as wide as
+                      it fits, centred, with the collar at the top where the
+                      hanger holds it. It hangs on the home page&apos;s
+                      &ldquo;The best sellers&rdquo; rail; without it the rail
+                      shows the first photo as a framed card.
+                    </FormDescription>
                     <FormControl>
                       <ImageUpload
-                        label='Upload hanger photo'
+                        label={
+                          railImage
+                            ? 'Replace hanger photo'
+                            : 'Upload hanger photo'
+                        }
+                        upload={uploadRailImage}
+                        accept='image/png,image/webp'
+                        showMessage
                         onUploaded={(url) =>
                           form.setValue('railImage', url, {
                             shouldDirty: true,
@@ -543,14 +559,7 @@ const ProductForm = ({
                         }
                       />
                     </FormControl>
-                  )}
-                  <FormDescription className='max-w-md'>
-                    A transparent PNG or WebP of the garment laid flat, cut out
-                    with no background and no hanger. The home page&apos;s
-                    &ldquo;The best sellers&rdquo; rail hangs it on its own
-                    hanger. Without one, the rail shows the first photo as a
-                    framed card.
-                  </FormDescription>
+                  </div>
                 </CardContent>
               </Card>
               <FormMessage />
