@@ -4,6 +4,7 @@ import { prisma } from '@/lib/db/prisma';
 import { formatError } from '@/lib/utils';
 import { revalidatePath, updateTag } from 'next/cache';
 import { CATEGORIES_CACHE_TAG } from '@/features/categories/constants';
+import { BEST_SELLERS_CACHE_TAG } from '@/features/best-sellers/constants';
 import { after } from 'next/server';
 import { notifyIndexNow } from '@/lib/indexnow';
 import {
@@ -12,7 +13,14 @@ import {
 } from '@/features/products/schemas';
 import { z } from 'zod';
 import { requireAdmin } from '@/lib/auth/guards';
-import { fileUrl, files, uploadPublicImage } from '@/lib/storage';
+import {
+  fileUrl,
+  files,
+  IMAGE_MAX_BYTES,
+  IMMUTABLE_CACHE,
+  uploadPublicImage,
+} from '@/lib/storage';
+import { fitRailImage } from '@/features/products/rail-image';
 import { sanitizeRichText } from '@/lib/rich-text';
 import {
   checkUploadedVideo,
@@ -34,6 +42,46 @@ export async function uploadProductImage(formData: FormData) {
   try {
     const url = await uploadPublicImage(formData.get('file'), 'products/');
     return { success: true, message: 'Image uploaded', url };
+  } catch (error) {
+    return { success: false, message: formatError(error) };
+  }
+}
+
+// Upload a "Hanger photo" (Product.railImage) as a transparent WebP under
+// products/. The admin's editor sends it already placed in the rail's frame
+// (`placed`); any other cut-out is fitted into it (rail-image.ts).
+export async function uploadRailImage(formData: FormData) {
+  await requireAdmin();
+
+  try {
+    const file = formData.get('file');
+    if (!(file instanceof File) || file.size === 0) {
+      throw new Error('Choose an image to upload');
+    }
+    if (!['image/png', 'image/webp'].includes(file.type)) {
+      throw new Error('The hanger photo must be a transparent PNG or WebP');
+    }
+    if (file.size > IMAGE_MAX_BYTES) {
+      throw new Error('Images must be 4 MB or smaller');
+    }
+
+    const { image, small } = await fitRailImage(
+      Buffer.from(await file.arrayBuffer()),
+      { placed: formData.get('placed') === '1' }
+    );
+    const key = `products/${crypto.randomUUID()}.webp`;
+    await files.upload(key, new Uint8Array(image), {
+      contentType: 'image/webp',
+      cacheControl: IMMUTABLE_CACHE,
+    });
+
+    return {
+      success: true,
+      message: small
+        ? 'Uploaded, but the photo is small: it may look soft on big screens'
+        : 'Hanger photo saved',
+      url: fileUrl(key),
+    };
   } catch (error) {
     return { success: false, message: formatError(error) };
   }
@@ -102,6 +150,7 @@ export async function confirmProductVideoUpload(url: string) {
 function revalidateProductPages(...slugs: string[]) {
   // Which categories the store lists depends on their products
   updateTag(CATEGORIES_CACHE_TAG);
+  updateTag(BEST_SELLERS_CACHE_TAG);
   revalidatePath('/admin/products');
   revalidatePath('/sitemap.xml');
   revalidatePath('/llms.txt');

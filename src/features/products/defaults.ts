@@ -15,6 +15,7 @@ export const productDefaultValues = {
   stock: 0,
   isFeatured: false,
   banner: null,
+  railImage: null,
   hasColors: false,
   colors: [],
   hasSizes: false,

@@ -18,6 +18,8 @@ import {
 } from '@/features/banners/queries';
 import NewThisWeek from '@/features/home/components/new-this-week';
 import CollectionsShowcase from '@/features/home/components/collections-showcase';
+import HangingRail from '@/features/home/components/hanging-rail/hanging-rail';
+import { getBestSellersRail } from '@/features/best-sellers/queries';
 import PromoBanners from '@/features/home/components/promo-banners';
 import Testimonials from '@/features/home/components/testimonials';
 import { getFeaturedReviews } from '@/features/reviews/queries';
@@ -33,16 +35,18 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     // 50-60 characters, with what the store sells and where. The description
     // is the site default (meta.siteDescription).
-    title: { absolute: `${siteConfig.name} | Branded Clothing Online in Sri Lanka` },
+    title: {
+      absolute: `${siteConfig.name} | Branded Clothing Online in Sri Lanka`,
+    },
     alternates: pageAlternates('/'),
   };
 }
 
 // Home page, following the Figma design: the "New collection" hero with
 // the newest products, "New this week", the collections with category tabs,
-// then the store's own content (campaign slides, promo banners,
-// "Our approach" photos, reviews, articles, newsletter and the about/FAQ
-// block that search engines read).
+// "The best sellers" hanging rail, then the store's own content (campaign
+// slides, promo banners, "Our approach" photos, reviews, articles,
+// newsletter and the about/FAQ block that search engines read).
 const Homepage = async () => {
   const [
     slides,
@@ -54,6 +58,7 @@ const Homepage = async () => {
     topRated,
     reviews,
     posts,
+    bestSellers,
     bag,
   ] = await Promise.all([
     getActiveHeroSlides(),
@@ -70,6 +75,7 @@ const Homepage = async () => {
     getAllProducts({ query: 'all', page: 1, limit: 24, sort: 'rating' }),
     getFeaturedReviews(),
     getLatestPosts(),
+    getBestSellersRail(),
     // Shared with the header (cached per request)
     getHeaderBag(),
   ]);
@@ -106,6 +112,14 @@ const Homepage = async () => {
         }))}
         bag={bag}
       />
+      {bestSellers && (
+        <HangingRail
+          products={bestSellers.products}
+          title={bestSellers.title}
+          autoplayMs={bestSellers.autoplayMs}
+          bag={bag}
+        />
+      )}
       {slides.length > 0 && <HeroCarousel slides={slides} />}
       <PromoBanners banners={promoBanners} />
       <PhotoGallery

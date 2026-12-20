@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { insertProductSchema } from '@/features/products/schemas';
-import type { ProductColor } from '@/features/products/options';
+import type { ProductColor, ProductOptions } from '@/features/products/options';
 import type { ProductVideo } from '@/features/products/videos';
 
 // A product as pages pass it around. `colors` is the raw JSON column on
@@ -21,4 +21,23 @@ export type Product = Omit<
 export type ProductWithColors = Product & {
   colors: ProductColor[];
   videos: ProductVideo[];
+};
+
+// A product on the home page's "The best sellers" hanging rail
+// (getBestSellers): only what the rail and its quick view show
+export type RailProduct = {
+  id: string;
+  slug: string;
+  name: string;
+  brand: string;
+  category: string;
+  price: string;
+  stock: number;
+  description: string;
+  // First photo: the bag line's image, and the rail's card when there is
+  // no cut-out
+  image: string;
+  // Transparent cut-out (Product.railImage), hook at the top, hung on the rod
+  cutout: string | null;
+  options: ProductOptions;
 };

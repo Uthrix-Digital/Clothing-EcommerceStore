@@ -34,6 +34,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { createProduct, updateProduct } from '@/features/products/actions';
+import HangerPhotoField from '@/features/products/components/admin/hanger-photo/hanger-photo-field';
 import ImageUpload from '@/features/products/components/image-upload';
 import { Card, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
@@ -158,6 +159,7 @@ const ProductForm = ({
   ];
   const isFeatured = form.watch('isFeatured');
   const banner = form.watch('banner');
+  const railImage = form.watch('railImage');
 
   return (
     <Form {...form}>
@@ -504,6 +506,30 @@ const ProductForm = ({
             )}
           />
         </div>
+        {/* Cut-out for the home page's best sellers rail */}
+        <FormField
+          control={form.control}
+          name='railImage'
+          render={() => (
+            <FormItem className='w-full'>
+              <FormLabel>Hanger photo (optional)</FormLabel>
+              <Card>
+                <CardContent className='mt-2'>
+                  <FormControl>
+                    <HangerPhotoField
+                      value={railImage ?? null}
+                      productImages={images}
+                      onChange={(url) =>
+                        form.setValue('railImage', url, { shouldDirty: true })
+                      }
+                    />
+                  </FormControl>
+                </CardContent>
+              </Card>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
         <ProductVideosField form={form} />
         <ProductOptionsFields form={form} />
         <div>

@@ -1,0 +1,158 @@
+// Pure maths for the "The best sellers" hanging rail (no DOM, so it is
+// unit-tested). The rail is a loop: `position` is a float index of the piece
+// at the centre and grows without bound; pieces wrap around it.
+//
+// Motion is two springs stepped each animation frame:
+// - the rail slides `position` towards `target` (a whole number),
+// - the garments swing like pendulums hung from the rod: the rail's
+//   acceleration pushes them back, then they settle.
+
+export type RailState = {
+  position: number;
+  velocity: number; // pieces per second
+  angle: number; // swing, degrees
+  angularVelocity: number; // degrees per second
+};
+
+export type RailTuning = {
+  stiffness: number;
+  damping: number;
+  swingStiffness: number;
+  swingDamping: number;
+  // Degrees of swing per (piece / s²) of rail acceleration
+  swingGain: number;
+  maxAngle: number;
+};
+
+export const RAIL_TUNING: RailTuning = {
+  stiffness: 90,
+  damping: 19,
+  swingStiffness: 60,
+  swingDamping: 4.5,
+  swingGain: 1.2,
+  maxAngle: 6,
+};
+
+// Reduced motion: a quick slide that doesn't overshoot, and no swing
+export const RAIL_TUNING_REDUCED: RailTuning = {
+  stiffness: 220,
+  damping: 30,
+  swingStiffness: 60,
+  swingDamping: 4.5,
+  swingGain: 0,
+  maxAngle: 0,
+};
+
+export const RESTING: Omit<RailState, 'position'> = {
+  velocity: 0,
+  angle: 0,
+  angularVelocity: 0,
+};
+
+// The longest frame we simulate in one go (a background tab can hand us a
+// huge gap); longer frames are split into steps of this size.
+const MAX_STEP = 1 / 60;
+
+export function stepRail(
+  state: RailState,
+  target: number,
+  dt: number,
+  tuning: RailTuning = RAIL_TUNING
+): RailState {
+  let next = state;
+  let left = Math.min(Math.max(dt, 0), 0.25);
+  while (left > 1e-9) {
+    const h = Math.min(left, MAX_STEP);
+    next = singleStep(next, target, h, tuning);
+    left -= h;
+  }
+  return next;
+}
+
+function singleStep(
+  state: RailState,
+  target: number,
+  h: number,
+  t: RailTuning
+): RailState {
+  const acceleration =
+    t.stiffness * (target - state.position) - t.damping * state.velocity;
+  // Semi-implicit Euler: stable for these stiffnesses at 60 fps
+  const velocity = state.velocity + acceleration * h;
+  const position = state.position + velocity * h;
+
+  const swingForce =
+    -t.swingStiffness * state.angle -
+    t.swingDamping * state.angularVelocity -
+    t.swingGain * acceleration * 10;
+  const angularVelocity = state.angularVelocity + swingForce * h;
+  const angle = clamp(
+    state.angle + angularVelocity * h,
+    -t.maxAngle,
+    t.maxAngle
+  );
+
+  return { position, velocity, angle, angularVelocity };
+}
+
+// True once the rail and the swing have come to rest at the target
+export function isSettled(state: RailState, target: number) {
+  return (
+    Math.abs(target - state.position) < 0.0005 &&
+    Math.abs(state.velocity) < 0.005 &&
+    Math.abs(state.angle) < 0.02 &&
+    Math.abs(state.angularVelocity) < 0.05
+  );
+}
+
+// Where piece `index` sits relative to the centre, in pieces, on a loop of
+// `count`: in [-count / 2, count / 2)
+export function loopOffset(index: number, position: number, count: number) {
+  if (count <= 0) return 0;
+  const raw = index - position;
+  return raw - count * Math.floor(raw / count + 0.5);
+}
+
+// The real item (0 … count - 1) at a float position on the loop
+export function itemAt(position: number, count: number) {
+  if (count <= 0) return 0;
+  return mod(Math.round(position), count);
+}
+
+// The target that brings item `index` to the centre the short way round
+export function targetFor(index: number, position: number, count: number) {
+  return Math.round(position + loopOffset(index, position, count));
+}
+
+// Size and fade by distance from the centre: every garment shows at nearly
+// the same size (the centred one only a touch bigger), far ones lighter
+export function pieceLook(offset: number) {
+  const nearness = Math.max(0, 1 - Math.abs(offset));
+  return {
+    scale: 0.97 + 0.06 * nearness,
+    opacity: Math.abs(offset) > 2.6 ? 0.85 : 1,
+    zIndex: 10 - Math.min(9, Math.round(Math.abs(offset) * 2)),
+  };
+}
+
+// Where a drag should land: the nearest piece, nudged by how fast it was
+// thrown (pieces per second), at most `maxSkip` pieces past the release
+export function dragTarget(position: number, velocity: number, maxSkip = 3) {
+  const projected = position + clamp(velocity * 0.18, -maxSkip, maxSkip);
+  return Math.round(projected);
+}
+
+// How many copies of the list the loop needs so there is no gap at the
+// edges: enough slots to cover `visible` pieces on each side of the centre
+export function loopCopies(count: number, visible: number) {
+  if (count <= 0) return 0;
+  return Math.max(1, Math.ceil((2 * visible + 1) / count));
+}
+
+function mod(n: number, m: number) {
+  return ((n % m) + m) % m;
+}
+
+function clamp(n: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, n));
+}

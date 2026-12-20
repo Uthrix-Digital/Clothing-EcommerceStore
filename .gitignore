@@ -48,3 +48,6 @@ next-env.d.ts
 .swc
 .neon
 .env*
+
+# onnxruntime-web wasm, copied on postinstall (scripts/copy-ort-wasm.mjs)
+/public/ort
