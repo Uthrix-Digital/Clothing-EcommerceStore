@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   brushImpulse,
-  cursorLean,
   dragTarget,
   isSettled,
   itemAt,
@@ -82,10 +81,8 @@ export function useHangingRail({
   } | null>(null);
   // Set after a drag, so the click that ends it doesn't open a piece
   const suppressClick = useRef(false);
-  // Following a mouse: how far the rail leans towards the cursor (pieces),
-  // each piece's own sway when the cursor brushes past, and the cursor's
-  // last position to measure its speed
-  const lean = useRef(0);
+  // Following a mouse: each piece's own sway when the cursor brushes past,
+  // and the cursor's last position to measure its speed
   const swings = useRef<Swing[]>([]);
   const lastMouse = useRef<{ x: number; time: number } | null>(null);
 
@@ -134,8 +131,7 @@ export function useHangingRail({
         : reduced.current
           ? RAIL_TUNING_REDUCED
           : RAIL_TUNING;
-      const goal = target.current + (drag.current ? 0 : lean.current);
-      state.current = stepRail(state.current, goal, dt, tuning);
+      state.current = stepRail(state.current, target.current, dt, tuning);
       let swaying = false;
       swings.current.forEach((swing, slot) => {
         if (swingSettled(swing)) return;
@@ -145,8 +141,12 @@ export function useHangingRail({
       });
       draw();
 
-      if (!drag.current && !swaying && isSettled(state.current, goal)) {
-        state.current = { position: goal, ...RESTING };
+      if (
+        !drag.current &&
+        !swaying &&
+        isSettled(state.current, target.current)
+      ) {
+        state.current = { position: target.current, ...RESTING };
         draw();
         frame.current = null;
         lastTime.current = null;
@@ -275,7 +275,6 @@ export function useHangingRail({
       if (event.button !== 0 || count < 2) return;
       const piece = pieces.current.find(Boolean);
       const step = piece ? piece.offsetWidth * 1.15 : 200;
-      lean.current = 0;
       drag.current = {
         pointerId: event.pointerId,
         startX: event.clientX,
@@ -291,17 +290,11 @@ export function useHangingRail({
     [count]
   );
 
-  // A mouse over the rail (not dragging): the rail leans towards it, and
-  // garments it brushes past sway
+  // A mouse over the rail (not dragging): garments it brushes past sway.
+  // The rail itself doesn't follow the cursor
   const followMouse = useCallback(
     (event: React.PointerEvent<HTMLElement>) => {
       if (event.pointerType !== 'mouse' || reduced.current) return;
-      const rect = event.currentTarget.getBoundingClientRect();
-      if (rect.width > 0) {
-        lean.current = cursorLean(
-          ((event.clientX - rect.left) / rect.width) * 2 - 1
-        );
-      }
       const previous = lastMouse.current;
       lastMouse.current = { x: event.clientX, time: event.timeStamp };
       if (previous) {
@@ -401,9 +394,7 @@ export function useHangingRail({
       onPointerLeave: (event: React.PointerEvent<HTMLElement>) => {
         if (event.pointerType !== 'mouse') return;
         setHovered(false);
-        lean.current = 0;
         lastMouse.current = null;
-        kick();
       },
     },
     sectionHandlers: {

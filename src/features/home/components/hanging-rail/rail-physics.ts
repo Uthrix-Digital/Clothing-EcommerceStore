@@ -158,17 +158,8 @@ function clamp(n: number, min: number, max: number) {
 }
 
 // --- Following the cursor -------------------------------------------------
-// Under a mouse the rail leans a little towards the cursor, and a garment
-// the cursor brushes past swings on its own, as if touched.
-
-// Pieces the rail leans at most (cursor at the track's edge)
-export const MAX_LEAN = 0.32;
-
-// How far the rail leans for a cursor at `nx` (-1 left edge … 1 right edge
-// of the track): the pieces move towards the cursor
-export function cursorLean(nx: number, maxLean = MAX_LEAN) {
-  return -clamp(nx, -1, 1) * maxLean;
-}
+// The rail itself stays put under a mouse; a garment the cursor brushes
+// past swings on its own, as if touched.
 
 export type Swing = { angle: number; angularVelocity: number };
 export const STILL: Swing = { angle: 0, angularVelocity: 0 };

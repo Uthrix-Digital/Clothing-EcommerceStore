@@ -1,7 +1,5 @@
 import {
   brushImpulse,
-  cursorLean,
-  MAX_LEAN,
   stepSwing,
   Swing,
   swingSettled,
@@ -127,13 +125,6 @@ describe('loopCopies', () => {
 });
 
 describe('following the cursor', () => {
-  it('leans the rail towards the cursor, within limits', () => {
-    expect(cursorLean(1)).toBeCloseTo(-MAX_LEAN);
-    expect(cursorLean(-1)).toBeCloseTo(MAX_LEAN);
-    expect(cursorLean(0)).toBeCloseTo(0);
-    expect(cursorLean(5)).toBeCloseTo(-MAX_LEAN);
-  });
-
   it('pushes only garments within reach, hardest at the centre', () => {
     expect(brushImpulse(800, 200, 100)).toBe(0);
     const near = Math.abs(brushImpulse(800, 10, 100));
